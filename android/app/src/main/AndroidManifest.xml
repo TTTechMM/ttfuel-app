@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to ttfuel-api. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="ttfuel_app"
         android:name="${applicationName}"
