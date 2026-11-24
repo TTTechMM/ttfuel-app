@@ -15,26 +15,40 @@ const apiBaseUrl = String.fromEnvironment(
 /// it with a scripted fake.
 final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);
 
-/// The single client for `ttfuel-api`. Returns each response's `data`.
+/// The single client for `ttfuel-api`. Each call hands the response's `data`
+/// to [decode]; any failure, including a response the app can't read, comes
+/// out as an [ApiFailure].
 class ApiClient {
   ApiClient(this._dio);
 
   final Dio _dio;
 
-  Future<Object?> get(String path) => _send(() => _dio.get<Object?>(path));
+  Future<T> get<T>(String path, {required T Function(Object? data) decode}) =>
+      _send(() => _dio.get<Object?>(path), decode);
 
-  Future<Object?> post(String path, Map<String, Object?> body) =>
-      _send(() => _dio.post<Object?>(path, data: body));
+  Future<T> post<T>(
+    String path,
+    Map<String, Object?> body, {
+    required T Function(Object? data) decode,
+  }) => _send(() => _dio.post<Object?>(path, data: body), decode);
 
-  Future<Object?> delete(String path) =>
-      _send(() => _dio.delete<Object?>(path));
+  Future<void> delete(String path) =>
+      _send(() => _dio.delete<Object?>(path), (_) {});
 
-  Future<Object?> _send(Future<Response<Object?>> Function() request) async {
+  Future<T> _send<T>(
+    Future<Response<Object?>> Function() request,
+    T Function(Object? data) decode,
+  ) async {
+    final Response<Object?> response;
     try {
-      final response = await request();
-      return (response.data as Map<String, Object?>)['data'];
+      response = await request();
     } on DioException catch (e) {
       throw ApiFailure.from(e);
+    }
+    try {
+      return decode((response.data as Map<String, Object?>)['data']);
+    } on TypeError {
+      throw const UnknownFailure(null);
     }
   }
 }

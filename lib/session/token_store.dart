@@ -5,6 +5,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class TokenPair {
   const TokenPair({required this.access, required this.refresh});
 
+  /// Reads the `data` of a `POST /auth/token` or `/auth/refresh` response.
+  factory TokenPair.fromJson(Object? json) {
+    final map = json as Map<String, Object?>;
+    return TokenPair(
+      access: map['accessToken'] as String,
+      refresh: map['refreshToken'] as String,
+    );
+  }
+
   final String access;
   final String refresh;
 }

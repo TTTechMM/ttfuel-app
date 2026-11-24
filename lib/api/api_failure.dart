@@ -19,7 +19,7 @@ sealed class ApiFailure implements Exception {
     final body = e.response?.data;
     final message = body is Map ? body['message'] as String? : null;
     return switch (e.response?.statusCode) {
-      400 => FieldErrors(message, _fieldErrors(body)),
+      400 => Rejected(message, _fieldErrors(body)),
       401 => Unauthorized(message),
       403 => Forbidden(message),
       404 => NotFound(message),
@@ -29,11 +29,11 @@ sealed class ApiFailure implements Exception {
   }
 }
 
-/// `400`: validation or a business rule refused the request. [errors] maps
+/// `400`: validation or a business rule rejected the request. [errors] maps
 /// camelCase field names to their messages; it is empty when the refusal
 /// isn't tied to a field.
-final class FieldErrors extends ApiFailure {
-  const FieldErrors(super.message, this.errors);
+final class Rejected extends ApiFailure {
+  const Rejected(super.message, this.errors);
 
   final Map<String, List<String>> errors;
 }
@@ -43,7 +43,7 @@ final class Forbidden extends ApiFailure {
   const Forbidden(super.message);
 }
 
-/// `404`: the record doesn't exist, or isn't visible to this person.
+/// `404`: it doesn't exist, or isn't visible to this person.
 final class NotFound extends ApiFailure {
   const NotFound(super.message);
 }

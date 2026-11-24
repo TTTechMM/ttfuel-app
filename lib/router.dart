@@ -18,13 +18,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final session = ref.read(sessionProvider);
-      final at = state.matchedLocation;
+      final location = state.matchedLocation;
       if (session.isLoading && !session.hasValue) return '/';
       if (session.hasError && !session.hasValue) return '/unavailable';
       final signedIn = session.value != null;
-      if (!signedIn) return at == '/sign-in' ? null : '/sign-in';
-      if (const {'/', '/sign-in', '/unavailable'}.contains(at)) return '/home';
-      return null;
+      if (!signedIn) return location == '/sign-in' ? null : '/sign-in';
+      const entryPoints = {'/', '/sign-in', '/unavailable'};
+      return entryPoints.contains(location) ? '/home' : null;
     },
     routes: [
       GoRoute(
@@ -45,28 +45,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => ShellScreen(shell: shell),
+        builder: (_, _, shell) => ShellScreen(shell: shell, tabs: _tabs),
         branches: [
-          for (final (path, title) in [
-            ('/home', 'Home'),
-            ('/transactions', 'Transactions'),
-            ('/stations', 'Stations'),
-          ])
+          for (final tab in _tabs)
             StatefulShellBranch(
               routes: [
-                GoRoute(
-                  path: path,
-                  builder: (_, _) => PlaceholderTab(title: title),
-                ),
+                GoRoute(path: tab.path, builder: (c, _) => tab.build(c)),
               ],
             ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
-            ],
-          ),
         ],
       ),
     ],
   );
 });
+
+/// The bottom tabs, in order.
+final _tabs = [
+  const ShellTab('/home', 'Home', Icons.home_outlined),
+  const ShellTab('/transactions', 'Transactions', Icons.receipt_long_outlined),
+  const ShellTab('/stations', 'Stations', Icons.local_gas_station_outlined),
+  ShellTab('/more', 'More', Icons.menu, (_) => const MoreScreen()),
+];

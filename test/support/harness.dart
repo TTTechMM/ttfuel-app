@@ -26,9 +26,8 @@ class FakeApi implements HttpClientAdapter {
       _routes['$method $path'] = const _Reply.offline();
 
   /// Requests sent to `METHOD /path`.
-  List<RequestOptions> sent(String method, String path) => requests
-      .where((r) => r.method == method && _path(r) == path)
-      .toList();
+  List<RequestOptions> sent(String method, String path) =>
+      requests.where((r) => r.method == method && _path(r) == path).toList();
 
   String _path(RequestOptions r) => r.uri.path.replaceFirst('/api/v1', '');
 
@@ -124,18 +123,20 @@ Map<String, Object?> tokenPairJson({
   'refreshTokenExpiresIn': 2592000,
 });
 
-Map<String, Object?> meJson({String role = 'owner', String name = 'Aung Aung'}) =>
-    envelope({
-      'id': 1,
-      'name': name,
-      'email': '$role@gmail.com',
-      'phone': '09123456789',
-      'role': role,
-      'status': 'active',
-      'address': null,
-      'companyId': 7,
-      'company': {'id': 7, 'name': 'TT Fuel Co'},
-    });
+Map<String, Object?> meJson({
+  String role = 'owner',
+  String name = 'Aung Aung',
+}) => envelope({
+  'id': 1,
+  'name': name,
+  'email': '$role@gmail.com',
+  'phone': '09123456789',
+  'role': role,
+  'status': 'active',
+  'address': null,
+  'companyId': 7,
+  'company': {'id': 7, 'name': 'TT Fuel Co'},
+});
 
 Finder fieldLabelled(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(TextField));

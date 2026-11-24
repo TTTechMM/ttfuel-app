@@ -3,19 +3,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import 'token_store.dart';
 
+/// Which of the two signed-in roles a person has.
+enum Role {
+  owner('Owner'),
+  manager('Manager');
+
+  const Role(this.label);
+
+  final String label;
+
+  static Role fromApi(Object? value) => values.firstWhere(
+    (r) => r.name == value,
+    orElse: () => throw TypeError(),
+  );
+}
+
 /// The signed-in owner or manager.
 class CurrentUser {
   const CurrentUser({required this.name, required this.role});
 
-  factory CurrentUser.fromJson(Map<String, Object?> json) => CurrentUser(
-    name: json['name'] as String,
-    role: json['role'] as String,
-  );
+  factory CurrentUser.fromJson(Object? json) {
+    final map = json as Map<String, Object?>;
+    return CurrentUser(
+      name: map['name'] as String,
+      role: Role.fromApi(map['role']),
+    );
+  }
 
   final String name;
 
-  /// `owner` or `manager`.
-  final String role;
+  final Role role;
 }
 
 /// The session: `null` when signed out.
@@ -32,16 +49,17 @@ class SessionController extends AsyncNotifier<CurrentUser?> {
 
   /// Signs in with an email or phone exactly as typed.
   Future<void> signIn(String login, String password) async {
-    final data =
-        await _api.post('/auth/token', {'login': login, 'password': password})
-            as Map<String, Object?>;
-    await _tokens.write(
-      TokenPair(
-        access: data['accessToken'] as String,
-        refresh: data['refreshToken'] as String,
-      ),
-    );
-    state = AsyncData(await _loadMe());
+    final pair = await _api.post('/auth/token', {
+      'login': login,
+      'password': password,
+    }, decode: TokenPair.fromJson);
+    await _tokens.write(pair);
+    try {
+      state = AsyncData(await _loadMe());
+    } on Object {
+      await _tokens.clear();
+      rethrow;
+    }
   }
 
   /// Forgets the tokens on this phone. The API has no sign-out endpoint.
@@ -50,8 +68,8 @@ class SessionController extends AsyncNotifier<CurrentUser?> {
     state = const AsyncData(null);
   }
 
-  Future<CurrentUser> _loadMe() async =>
-      CurrentUser.fromJson(await _api.get('/auth/me') as Map<String, Object?>);
+  Future<CurrentUser> _loadMe() =>
+      _api.get('/auth/me', decode: CurrentUser.fromJson);
 }
 
 final sessionProvider = AsyncNotifierProvider<SessionController, CurrentUser?>(

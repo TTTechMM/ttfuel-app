@@ -21,7 +21,10 @@ void main() {
     final tokens = InMemoryTokenStore();
     await pumpApp(tester, api: api, tokens: tokens);
 
-    await tester.enterText(fieldLabelled('Email or phone'), ' owner@gmail.com ');
+    await tester.enterText(
+      fieldLabelled('Email or phone'),
+      ' owner@gmail.com ',
+    );
     await tester.enterText(fieldLabelled('Password'), 'password');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
@@ -50,7 +53,9 @@ void main() {
 
   testWidgets('wrong credentials say so and stay on sign-in', (tester) async {
     final api = FakeApi()
-      ..on('POST', '/auth/token', 401, {'message': 'These credentials do not match our records.'});
+      ..on('POST', '/auth/token', 401, {
+        'message': 'These credentials do not match our records.',
+      });
     final tokens = InMemoryTokenStore();
     await pumpApp(tester, api: api, tokens: tokens);
 
@@ -85,4 +90,24 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'if loading the profile fails, sign-in leaves no session behind',
+    (tester) async {
+      final api = FakeApi()
+        ..on('POST', '/auth/token', 200, tokenPairJson())
+        ..offline('GET', '/auth/me');
+      final tokens = InMemoryTokenStore();
+      await pumpApp(tester, api: api, tokens: tokens);
+
+      await signIn(tester);
+
+      expect(tokens.tokens, isNull);
+      expect(fieldLabelled('Password'), findsOneWidget);
+      expect(
+        find.text('No connection. Check your internet and try again.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

@@ -1,11 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+/// One bottom tab: where it lives, how it's labelled, and what it shows.
+class ShellTab {
+  const ShellTab(this.path, this.label, this.icon, [this.screen]);
+
+  final String path;
+  final String label;
+  final IconData icon;
+
+  /// The tab's screen; `null` until its ticket lands.
+  final WidgetBuilder? screen;
+
+  Widget build(BuildContext context) =>
+      screen?.call(context) ?? PlaceholderTab(title: label);
+}
+
 /// The bottom tab bar around the four main areas.
 class ShellScreen extends StatelessWidget {
-  const ShellScreen({super.key, required this.shell});
+  const ShellScreen({super.key, required this.shell, required this.tabs});
 
   final StatefulNavigationShell shell;
+  final List<ShellTab> tabs;
 
   @override
   Widget build(BuildContext context) {
@@ -14,17 +30,9 @@ class ShellScreen extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: shell.goBranch,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            label: 'Transactions',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.local_gas_station_outlined),
-            label: 'Stations',
-          ),
-          NavigationDestination(icon: Icon(Icons.menu), label: 'More'),
+        destinations: [
+          for (final tab in tabs)
+            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
         ],
       ),
     );

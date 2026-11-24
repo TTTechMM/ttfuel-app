@@ -17,7 +17,7 @@ class MoreScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.account_circle_outlined),
               title: Text(user.name),
-              subtitle: Text(user.role == 'owner' ? 'Owner' : 'Manager'),
+              subtitle: Text(user.role.label),
             ),
           const Divider(),
           ListTile(

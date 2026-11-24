@@ -9,11 +9,7 @@ void main() {
   ) async {
     final api = FakeApi()
       ..on('GET', '/auth/me', 200, meJson(role: 'manager', name: 'Su Su'));
-    await pumpApp(
-      tester,
-      api: api,
-      tokens: InMemoryTokenStore(signedInTokens),
-    );
+    await pumpApp(tester, api: api, tokens: InMemoryTokenStore(signedInTokens));
 
     expect(fieldLabelled('Password'), findsNothing);
     await tester.tap(find.text('More'));
@@ -55,7 +51,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('No connection. Check your internet and try again.'),
-        findsNothing);
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsNothing,
+    );
   });
 }
