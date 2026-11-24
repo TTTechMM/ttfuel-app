@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../session/session_renewer.dart';
 import '../session/token_store.dart';
 import 'api_failure.dart';
 
@@ -53,10 +54,16 @@ class ApiClient {
   }
 }
 
-final apiClientProvider = Provider<ApiClient>((ref) {
+/// A dio pointed at the API, with no interceptors.
+Dio bareDio(Ref ref) {
   final dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
   final adapter = ref.watch(httpAdapterProvider);
   if (adapter != null) dio.httpClientAdapter = adapter;
+  return dio;
+}
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  final dio = bareDio(ref);
   final tokens = ref.watch(tokenStoreProvider);
   dio.interceptors.add(
     InterceptorsWrapper(
@@ -67,7 +74,37 @@ final apiClientProvider = Provider<ApiClient>((ref) {
         }
         handler.next(options);
       },
+      onError: (error, handler) async {
+        final request = error.requestOptions;
+        final sentWith = request.headers['Authorization'] as String?;
+        if (error.response?.statusCode != 401 ||
+            sentWith == null ||
+            request.extra[_retried] == true) {
+          return handler.next(error);
+        }
+        try {
+          await ref
+              .read(sessionRenewerProvider)
+              .renew(replacing: sentWith.replaceFirst('Bearer ', ''));
+        } on Object {
+          // Refused, offline, or storage failed: the original error stands.
+          return handler.next(error);
+        }
+        // onRequest sets the header again from whatever is stored now.
+        final retry = request.copyWith(
+          headers: {...request.headers}..remove('Authorization'),
+          extra: {...request.extra, _retried: true},
+        );
+        try {
+          handler.resolve(await dio.fetch<Object?>(retry));
+        } on DioException catch (retryError) {
+          handler.next(retryError);
+        }
+      },
     ),
   );
   return ApiClient(dio);
 });
+
+/// Marks a request already retried after a renewal, so it can't loop.
+const _retried = 'retriedAfterRenewal';

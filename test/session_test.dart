@@ -8,6 +8,7 @@ void main() {
     tester,
   ) async {
     final api = FakeApi()
+      ..on('POST', '/auth/refresh', 200, tokenPairJson())
       ..on('GET', '/auth/me', 200, meJson(role: 'manager', name: 'Su Su'));
     await pumpApp(tester, api: api, tokens: InMemoryTokenStore(signedInTokens));
 
@@ -22,7 +23,9 @@ void main() {
   testWidgets('signing out clears the tokens and returns to sign-in', (
     tester,
   ) async {
-    final api = FakeApi()..on('GET', '/auth/me', 200, meJson());
+    final api = FakeApi()
+      ..on('POST', '/auth/refresh', 200, tokenPairJson())
+      ..on('GET', '/auth/me', 200, meJson());
     final tokens = InMemoryTokenStore(signedInTokens);
     await pumpApp(tester, api: api, tokens: tokens);
 
@@ -33,10 +36,11 @@ void main() {
 
     expect(tokens.tokens, isNull);
     expect(fieldLabelled('Password'), findsOneWidget);
+    expect(find.textContaining('session has ended'), findsNothing);
   });
 
   testWidgets('a relaunch with no connection offers Retry', (tester) async {
-    final api = FakeApi()..offline('GET', '/auth/me');
+    final api = FakeApi()..offline('POST', '/auth/refresh');
     final tokens = InMemoryTokenStore(signedInTokens);
     await pumpApp(tester, api: api, tokens: tokens);
 
@@ -46,7 +50,9 @@ void main() {
     );
     expect(tokens.tokens, isNotNull);
 
-    api.on('GET', '/auth/me', 200, meJson());
+    api
+      ..on('POST', '/auth/refresh', 200, tokenPairJson())
+      ..on('GET', '/auth/me', 200, meJson());
     await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
     await tester.pumpAndSettle();
 

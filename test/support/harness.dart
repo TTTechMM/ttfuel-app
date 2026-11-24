@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,12 +15,33 @@ import 'package:ttfuel_app/session/token_store.dart';
 /// can inspect every request the app sent.
 class FakeApi implements HttpClientAdapter {
   final _routes = <String, _Reply>{};
+  final _once = <String, List<_Reply>>{};
+  final _held = <String, Completer<void>>{};
   final requests = <RequestOptions>[];
 
   /// Answer `METHOD /path` (path relative to the API base) with [status] and
   /// a JSON [body].
   void on(String method, String path, int status, [Object? body]) =>
-      _routes['$method $path'] = _Reply.json(status, body);
+      onFor(method, path, status, body);
+
+  /// Like [on], but only for requests sent with the access token [bearer].
+  void onFor(
+    String method,
+    String path,
+    int status,
+    Object? body, {
+    String? bearer,
+  }) => _routes[_key(method, path, bearer)] = _Reply.json(status, body);
+
+  /// Answer the next `METHOD /path` with [status] and [body], before falling
+  /// back to the standing reply. Queued replies are used in order.
+  void once(String method, String path, int status, [Object? body]) =>
+      (_once[_key(method, path)] ??= []).add(_Reply.json(status, body));
+
+  /// Hold replies to `METHOD /path` until the returned completer completes,
+  /// so a test can act while that request is in flight.
+  Completer<void> hold(String method, String path) =>
+      _held[_key(method, path)] = Completer<void>();
 
   /// Answer `METHOD /path` as if the phone had no connection.
   void offline(String method, String path) =>
@@ -29,7 +51,13 @@ class FakeApi implements HttpClientAdapter {
   List<RequestOptions> sent(String method, String path) =>
       requests.where((r) => r.method == method && _path(r) == path).toList();
 
+  /// How many times `POST /auth/refresh` was called.
+  int get renewals => sent('POST', '/auth/refresh').length;
+
   String _path(RequestOptions r) => r.uri.path.replaceFirst('/api/v1', '');
+
+  String _key(String method, String path, [String? bearer]) =>
+      bearer == null ? '$method $path' : '$method $path @$bearer';
 
   @override
   Future<ResponseBody> fetch(
@@ -37,8 +65,17 @@ class FakeApi implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    requests.add(options);
-    final reply = _routes['${options.method} ${_path(options)}'];
+    requests.add(options.copyWith(headers: {...options.headers}));
+    final auth = options.headers['Authorization'] as String?;
+    final bearer = auth?.replaceFirst('Bearer ', '');
+    final queued = _once[_key(options.method, _path(options))];
+    final reply =
+        (queued != null && queued.isNotEmpty ? queued.removeAt(0) : null) ??
+        _routes[_key(options.method, _path(options), bearer)] ??
+        _routes[_key(options.method, _path(options))];
+    // Let concurrent requests overlap, as they would on a real network.
+    await Future<void>.delayed(Duration.zero);
+    await _held[_key(options.method, _path(options))]?.future;
     if (reply == null) {
       throw StateError('No fake reply for ${options.method} ${_path(options)}');
     }
@@ -111,6 +148,15 @@ Future<void> pumpApp(
 Map<String, Object?> envelope(Object? data) => {'message': 'OK', 'data': data};
 
 const signedInTokens = TokenPair(access: 'access-1', refresh: 'refresh-1');
+
+/// What `POST /auth/refresh` hands back for [signedInTokens].
+final renewedTokenJson = tokenPairJson(
+  access: 'access-2',
+  refresh: 'refresh-2',
+);
+
+/// The API's body for a `401`.
+const unauthenticated = {'message': 'Unauthenticated.'};
 
 Map<String, Object?> tokenPairJson({
   String access = 'access-1',

@@ -43,6 +43,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (ref.watch(sessionEndedProvider) && _error == null) ...[
+            const Text('Your session has ended. Please sign in again.'),
+            const SizedBox(height: 16),
+          ],
           TextField(
             controller: _login,
             decoration: const InputDecoration(

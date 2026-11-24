@@ -2,12 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'router.dart';
+import 'session/session.dart';
 
-class TtFuelApp extends ConsumerWidget {
+class TtFuelApp extends ConsumerStatefulWidget {
   const TtFuelApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TtFuelApp> createState() => _TtFuelAppState();
+}
+
+class _TtFuelAppState extends ConsumerState<TtFuelApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(sessionProvider.notifier).renew(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'TT Fuel',
       routerConfig: ref.watch(routerProvider),
