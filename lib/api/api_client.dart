@@ -54,9 +54,15 @@ class ApiClient {
   }
 }
 
+/// How long to wait for a connection before calling the phone [Offline].
+/// Without it, Android takes about a minute to give up on a dead network.
+const connectTimeout = Duration(seconds: 20);
+
 /// A dio pointed at the API, with no interceptors.
 Dio bareDio(Ref ref) {
-  final dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
+  final dio = Dio(
+    BaseOptions(baseUrl: apiBaseUrl, connectTimeout: connectTimeout),
+  );
   final adapter = ref.watch(httpAdapterProvider);
   if (adapter != null) dio.httpClientAdapter = adapter;
   return dio;

@@ -133,6 +133,7 @@ Future<void> pumpApp(
 }) async {
   await tester.pumpWidget(
     ProviderScope(
+      retry: noAutomaticRetry,
       overrides: [
         httpAdapterProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens ?? InMemoryTokenStore()),

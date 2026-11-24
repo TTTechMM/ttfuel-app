@@ -49,6 +49,8 @@ void main() {
       findsOneWidget,
     );
     expect(tokens.tokens, isNotNull);
+    // Shown at once: no automatic retries before the person taps Retry.
+    expect(api.renewals, 1);
 
     api
       ..on('POST', '/auth/refresh', 200, tokenPairJson())

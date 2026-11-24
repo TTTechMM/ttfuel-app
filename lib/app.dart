@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'router.dart';
 import 'session/session.dart';
 
+/// Riverpod's `retry`: never retry a failed provider on its own. A failure
+/// shows at once with a Retry button (ADR-0001), instead of the app spinning
+/// through ten backed-off attempts first.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 class TtFuelApp extends ConsumerStatefulWidget {
   const TtFuelApp({super.key});
 
