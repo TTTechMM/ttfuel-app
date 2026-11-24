@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ttfuel_app/api/api_client.dart';
 import 'package:ttfuel_app/app.dart';
 import 'package:ttfuel_app/clock.dart';
+import 'package:ttfuel_app/language.dart';
 import 'package:ttfuel_app/session/token_store.dart';
 
 /// Seam 1: the HTTP boundary. Each test scripts the responses it needs and
@@ -121,14 +122,31 @@ class InMemoryTokenStore implements TokenStore {
   Future<void> clear() async => tokens = null;
 }
 
+/// Also seam 2: the language choice, kept on the phone beside the tokens.
+class InMemoryLanguageStore implements LanguageStore {
+  InMemoryLanguageStore([this.language]);
+  AppLanguage? language;
+
+  @override
+  Future<AppLanguage?> read() async => language;
+
+  @override
+  Future<void> write(AppLanguage language) async => this.language = language;
+}
+
 /// Seam 3: a fixed "now" (10:00 Yangon time, 22 Nov 2026).
 final fixedNow = DateTime.utc(2026, 11, 22, 3, 30);
 
-/// Boots the real app with the three seams replaced.
+/// Boots the real app with the three seams replaced. Seam 2 covers all
+/// storage on the phone: the tokens and the language choice.
+///
+/// The app starts in English unless [language] says otherwise, so most tests
+/// read in English; pass an empty [InMemoryLanguageStore] for a fresh install.
 Future<void> pumpApp(
   WidgetTester tester, {
   required FakeApi api,
   InMemoryTokenStore? tokens,
+  InMemoryLanguageStore? language,
   DateTime? now,
 }) async {
   await tester.pumpWidget(
@@ -137,11 +155,29 @@ Future<void> pumpApp(
       overrides: [
         httpAdapterProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens ?? InMemoryTokenStore()),
+        languageStoreProvider.overrideWithValue(
+          language ?? InMemoryLanguageStore(AppLanguage.en),
+        ),
         clockProvider.overrideWithValue(() => now ?? fixedNow),
       ],
       child: const TtFuelApp(),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// Sends the app to the background and back, as on Android.
+Future<void> leaveAndReturn(WidgetTester tester) async {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
   await tester.pumpAndSettle();
 }
 

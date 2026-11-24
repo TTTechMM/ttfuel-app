@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ttfuel_app/api/api_client.dart';
@@ -159,21 +158,6 @@ void main() {
       expect(find.text(sessionEnded), findsOneWidget);
     },
   );
-
-  Future<void> leaveAndReturn(WidgetTester tester) async {
-    // The steps Android reports when the app goes to the background and back.
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await tester.pumpAndSettle();
-  }
 
   FakeApi apiRenewingOnLaunch() => FakeApi()
     ..once('POST', '/auth/refresh', 200, renewedTokenJson)

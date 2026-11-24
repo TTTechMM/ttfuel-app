@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "appTitle": "TT Fuel",
+  "tabHome": "Home",
+  "tabTransactions": "Transactions",
+  "tabStations": "Stations",
+  "tabMore": "More",
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "emailOrPhone": "Email or phone",
+  "phoneHint": "09…",
+  "password": "Password",
+  "sessionEnded": "Your session has ended. Please sign in again.",
+  "wrongCredentials": "Wrong email/phone or password.",
+  "noConnection": "No connection. Check your internet and try again.",
+  "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+  "somethingWentWrong": "Something went wrong. Please try again.",
+  "retry": "Retry",
+  "language": "Language",
+  "@language": {"description": "The More item and screen for choosing the app language."}
+}

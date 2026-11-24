@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
@@ -50,7 +51,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final tab in _tabs)
             StatefulShellBranch(
               routes: [
-                GoRoute(path: tab.path, builder: (c, _) => tab.build(c)),
+                GoRoute(
+                  path: tab.path,
+                  builder: (c, _) => tab.build(c),
+                  routes: tab.routes,
+                ),
               ],
             ),
         ],
@@ -61,8 +66,23 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The bottom tabs, in order.
 final _tabs = [
-  const ShellTab('/home', 'Home', Icons.home_outlined),
-  const ShellTab('/transactions', 'Transactions', Icons.receipt_long_outlined),
-  const ShellTab('/stations', 'Stations', Icons.local_gas_station_outlined),
-  ShellTab('/more', 'More', Icons.menu, (_) => const MoreScreen()),
+  ShellTab('/home', (l) => l.tabHome, Icons.home_outlined),
+  ShellTab(
+    '/transactions',
+    (l) => l.tabTransactions,
+    Icons.receipt_long_outlined,
+  ),
+  ShellTab('/stations', (l) => l.tabStations, Icons.local_gas_station_outlined),
+  ShellTab(
+    '/more',
+    (l) => l.tabMore,
+    Icons.menu,
+    screen: (_) => const MoreScreen(),
+    routes: [
+      GoRoute(
+        path: LanguageScreen.path,
+        builder: (_, _) => const LanguageScreen(),
+      ),
+    ],
+  ),
 ];

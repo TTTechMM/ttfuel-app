@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'l10n/app_localizations.dart';
+import 'language.dart';
 import 'router.dart';
 import 'session/session.dart';
 
@@ -8,6 +10,9 @@ import 'session/session.dart';
 /// shows at once with a Retry button (ADR-0001), instead of the app spinning
 /// through ten backed-off attempts first.
 Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
+/// Bundled so Burmese renders the same on every phone (see pubspec.yaml).
+const appFontFamily = 'NotoSansMyanmar';
 
 class TtFuelApp extends ConsumerStatefulWidget {
   const TtFuelApp({super.key});
@@ -35,8 +40,13 @@ class _TtFuelAppState extends ConsumerState<TtFuelApp> {
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(currentLanguageProvider);
     return MaterialApp.router(
-      title: 'TT Fuel',
+      onGenerateTitle: (context) => L10n.of(context).appTitle,
+      locale: language.locale,
+      supportedLocales: L10n.supportedLocales,
+      localizationsDelegates: L10n.localizationsDelegates,
+      theme: ThemeData(fontFamily: appFontFamily),
       routerConfig: ref.watch(routerProvider),
     );
   }

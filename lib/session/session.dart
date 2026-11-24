@@ -7,12 +7,8 @@ import 'token_store.dart';
 
 /// Which of the two signed-in roles a person has.
 enum Role {
-  owner('Owner'),
-  manager('Manager');
-
-  const Role(this.label);
-
-  final String label;
+  owner,
+  manager;
 
   static Role fromApi(Object? value) => values.firstWhere(
     (r) => r.name == value,

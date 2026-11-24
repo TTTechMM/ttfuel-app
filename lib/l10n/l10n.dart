@@ -1,0 +1,19 @@
+import 'package:flutter/widgets.dart';
+
+import '../session/session.dart';
+import 'app_localizations.dart';
+
+export 'app_localizations.dart';
+
+extension L10nOfContext on BuildContext {
+  /// The UI strings in the current app language.
+  L10n get l10n => L10n.of(this);
+}
+
+/// How domain values (defined without any UI strings) are named on screen.
+extension DomainLabels on L10n {
+  String roleLabel(Role role) => switch (role) {
+    Role.owner => roleOwner,
+    Role.manager => roleManager,
+  };
+}

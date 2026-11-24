@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../language.dart';
 import '../session/session_renewer.dart';
 import '../session/token_store.dart';
 import 'api_failure.dart';
@@ -58,13 +59,23 @@ class ApiClient {
 /// Without it, Android takes about a minute to give up on a dead network.
 const connectTimeout = Duration(seconds: 20);
 
-/// A dio pointed at the API, with no interceptors.
+/// A dio pointed at the API that asks for messages in the app's language,
+/// and does nothing else to requests.
 Dio bareDio(Ref ref) {
   final dio = Dio(
     BaseOptions(baseUrl: apiBaseUrl, connectTimeout: connectTimeout),
   );
   final adapter = ref.watch(httpAdapterProvider);
   if (adapter != null) dio.httpClientAdapter = adapter;
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final language = await ref.read(languageProvider.future);
+        options.headers['Accept-Language'] = language.name;
+        handler.next(options);
+      },
+    ),
+  );
   return dio;
 }
 

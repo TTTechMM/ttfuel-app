@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_failure.dart';
+import '../l10n/l10n.dart';
 
 /// What to tell the person about a failure no specific screen handles.
-String failureMessage(Object error) => switch (error) {
-  Offline() => 'No connection. Check your internet and try again.',
-  RateLimited() => 'Too many attempts. Please wait a minute and try again.',
+/// The API's own message is already in the app language (`Accept-Language`).
+String failureMessage(L10n l10n, Object error) => switch (error) {
+  Offline() => l10n.noConnection,
+  RateLimited() => l10n.tooManyAttempts,
   ApiFailure(:final message?) => message,
-  _ => 'Something went wrong. Please try again.',
+  _ => l10n.somethingWentWrong,
 };
 
 /// A full-screen failure with a Retry button.
@@ -30,9 +32,12 @@ class FailureView extends StatelessWidget {
               size: 48,
             ),
             const SizedBox(height: 16),
-            Text(failureMessage(error), textAlign: TextAlign.center),
+            Text(
+              failureMessage(context.l10n, error),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+            FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ),
       ),

@@ -1,0 +1,70 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class L10nEn extends L10n {
+  L10nEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'TT Fuel';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabTransactions => 'Transactions';
+
+  @override
+  String get tabStations => 'Stations';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get emailOrPhone => 'Email or phone';
+
+  @override
+  String get phoneHint => '09…';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get sessionEnded => 'Your session has ended. Please sign in again.';
+
+  @override
+  String get wrongCredentials => 'Wrong email/phone or password.';
+
+  @override
+  String get noConnection =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get tooManyAttempts =>
+      'Too many attempts. Please wait a minute and try again.';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get language => 'Language';
+}
