@@ -9,26 +9,62 @@ import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 import 'user.dart';
+import 'user_detail_screen.dart';
 
 /// Adds an employee, or for an owner also a manager. Only a manager signs
 /// in, so only a manager is asked for an email and a password.
-class CreateUserScreen extends ConsumerStatefulWidget {
+class CreateUserScreen extends StatelessWidget {
   const CreateUserScreen({super.key});
 
   /// The route's path under Users.
   static const path = 'new';
 
   @override
-  ConsumerState<CreateUserScreen> createState() => _CreateUserScreenState();
+  Widget build(BuildContext context) => const _UserForm();
 }
 
-class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _phone = TextEditingController();
-  final _address = TextEditingController();
+/// Changes a user's details. Leaving a manager's password blank keeps it.
+class EditUserScreen extends ConsumerWidget {
+  const EditUserScreen({super.key, required this.id});
+
+  final int id;
+
+  /// The route's path under a user's detail.
+  static const path = 'edit';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return switch (ref.watch(userProvider(id))) {
+      AsyncData(:final value) => _UserForm(key: ObjectKey(value), user: value),
+      AsyncError(:final error) => Scaffold(
+        appBar: AppBar(),
+        body: UserLoadFailure(id: id, error: error),
+      ),
+      _ => Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+    };
+  }
+}
+
+class _UserForm extends ConsumerStatefulWidget {
+  const _UserForm({super.key, this.user});
+
+  /// The user being edited, or null when adding one.
+  final ManagedUser? user;
+
+  @override
+  ConsumerState<_UserForm> createState() => _UserFormState();
+}
+
+class _UserFormState extends ConsumerState<_UserForm> {
+  late final _name = TextEditingController(text: widget.user?.name);
+  late final _email = TextEditingController(text: widget.user?.email);
+  late final _phone = TextEditingController(text: widget.user?.phone);
+  late final _address = TextEditingController(text: widget.user?.address);
   final _password = TextEditingController();
-  var _role = UserRole.employee;
+  late var _role = widget.user?.role ?? UserRole.employee;
   Rejected? _rejected;
   bool _saving = false;
 
@@ -40,26 +76,43 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
     super.dispose();
   }
 
+  bool get _editing => widget.user != null;
+
   bool get _signsIn => _role == UserRole.manager;
 
   Future<void> _save() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final api = ref.read(apiClientProvider);
+    final user = widget.user;
     setState(() {
       _saving = true;
       _rejected = null;
     });
+    final body = {
+      'name': _name.text,
+      'role': _role.name,
+      if (_signsIn) 'email': _email.text,
+      'phone': _phone.text,
+      'address': _address.text,
+      if (_signsIn && (!_editing || _password.text.isNotEmpty))
+        'password': _password.text,
+    };
     try {
-      await ref.read(apiClientProvider).post('/users', {
-        'name': _name.text,
-        'role': _role.name,
-        if (_signsIn) 'email': _email.text,
-        'phone': _phone.text,
-        'address': _address.text,
-        if (_signsIn) 'password': _password.text,
-      }, decode: ManagedUser.fromJson);
+      if (user == null) {
+        await api.post('/users', body, decode: ManagedUser.fromJson);
+      } else {
+        await api.patch(
+          '/users/${user.id}',
+          body,
+          decode: ManagedUser.fromJson,
+        );
+        ref.invalidate(userProvider(user.id));
+      }
       ref.invalidate(usersListProvider);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.userAdded)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(_editing ? l10n.saved : l10n.userAdded)),
+      );
       if (mounted) context.pop();
     } on Rejected catch (rejected) {
       if (mounted) setState(() => _rejected = rejected);
@@ -68,6 +121,10 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
           SnackBar(content: Text(failureMessage(l10n, rejected))),
         );
       }
+    } on NotFound {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.userNotFound)));
+      if (user != null) ref.invalidate(userProvider(user.id));
+      if (mounted) context.pop();
     } on ApiFailure catch (failure) {
       messenger.showSnackBar(
         SnackBar(content: Text(failureMessage(l10n, failure))),
@@ -90,7 +147,7 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
           errorText: _rejected?.errorFor(key),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addUser)),
+      appBar: AppBar(title: Text(_editing ? l10n.editUser : l10n.addUser)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -138,7 +195,11 @@ class _CreateUserScreenState extends ConsumerState<CreateUserScreen> {
             TextField(
               controller: _password,
               obscureText: true,
-              decoration: field(l10n.password, 'password'),
+              decoration: field(
+                l10n.password,
+                'password',
+                hint: _editing ? l10n.passwordKeepHint : null,
+              ),
             ),
           const SizedBox(height: 24),
           FilledButton(
