@@ -5,7 +5,8 @@ const devApiBaseUrl = 'http://10.0.2.2:3000/api/v1';
 
 /// PLACEHOLDER: the production API isn't hosted yet. Replace this with the
 /// real HTTPS URL once it is supplied, or build with
-/// `--dart-define=API_BASE_URL=https://…`.
+/// `--dart-define=API_BASE_URL=https://…`. While the word PLACEHOLDER stays
+/// in this file, prod release builds print a warning (android/app/build.gradle.kts).
 const prodApiBaseUrl = 'https://api.ttfuel.example/api/v1';
 
 /// The API base URL for a build [flavor] (`dev` or `prod`; `null` when built
