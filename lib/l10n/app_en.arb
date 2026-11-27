@@ -46,5 +46,15 @@
   "changePassword": "Change password",
   "currentPassword": "Current password",
   "newPassword": "New password",
-  "passwordChanged": "Password changed. Your other devices have been signed out."
+  "passwordChanged": "Password changed. Your other devices have been signed out.",
+  "searchStations": "Search stations",
+  "noStations": "No stations",
+  "stationEquipment": "{tanks, plural, =1{1 fuel tank} other{{tanks} fuel tanks}} · {pumps, plural, =1{1 fuel pump} other{{pumps} fuel pumps}}",
+  "@stationEquipment": {"placeholders": {"tanks": {"type": "int"}, "pumps": {"type": "int"}}},
+  "fuelTanks": "Fuel tanks",
+  "fuelPumps": "Fuel pumps",
+  "noFuelPumps": "No fuel pumps",
+  "editStation": "Edit station",
+  "currentCostOf": "Current Cost: {amount}",
+  "@currentCostOf": {"description": "What a fuel tank's fuel cost to buy (glossary: Current Cost).", "placeholders": {"amount": {"type": "String"}}}
 }

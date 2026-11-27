@@ -5,6 +5,7 @@ import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
+import '../../widgets/tank_bar.dart';
 import 'home_data.dart';
 import 'home_filter.dart';
 
@@ -177,46 +178,12 @@ class _Stock extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(context.l10n.noFuelTanks),
                     ),
-                  for (final tank in station.tanks) _TankBar(tank),
+                  for (final tank in station.tanks) TankBar(tank),
                 ],
               ),
             ),
           ),
       ],
-    );
-  }
-}
-
-class _TankBar extends StatelessWidget {
-  const _TankBar(this.tank);
-
-  final TankStock tank;
-
-  @override
-  Widget build(BuildContext context) {
-    final stock =
-        '${formatLiters(tank.currentAmount)} / ${formatLiters(tank.capacity)}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(tank.name)),
-              Text(context.l10n.fuelTypeLabel(tank.fuelType)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(
-            value: tank.fill,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(5),
-          ),
-          const SizedBox(height: 4),
-          Text(stock, textAlign: TextAlign.end),
-        ],
-      ),
     );
   }
 }

@@ -148,4 +148,32 @@ class L10nMy extends L10n {
   @override
   String get passwordChanged =>
       'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
+
+  @override
+  String get searchStations => 'ဆီဆိုင် ရှာရန်';
+
+  @override
+  String get noStations => 'ဆီဆိုင် မရှိပါ';
+
+  @override
+  String stationEquipment(int tanks, int pumps) {
+    return 'ဆီတိုင်ကီ $tanks လုံး · ဆီပန့် $pumps လုံး';
+  }
+
+  @override
+  String get fuelTanks => 'ဆီတိုင်ကီများ';
+
+  @override
+  String get fuelPumps => 'ဆီပန့်များ';
+
+  @override
+  String get noFuelPumps => 'ဆီပန့် မရှိပါ';
+
+  @override
+  String get editStation => 'ဆီဆိုင် ပြင်ရန်';
+
+  @override
+  String currentCostOf(String amount) {
+    return 'လက်ရှိကုန်ကျစရိတ်: $amount';
+  }
 }

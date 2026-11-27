@@ -40,9 +40,29 @@ class ApiClient {
   Future<void> delete(String path) =>
       _send(() => _dio.delete<Object?>(path), (_) {});
 
+  /// One page of a list endpoint: its rows, each read by [decodeRow], and
+  /// the next page's number from `meta.nextPage`.
+  Future<Page<T>> getPage<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? row) decodeRow,
+  }) =>
+      _sendBody(() => _dio.get<Object?>(path, queryParameters: query), (body) {
+        final meta = body['meta'] as Map<String, Object?>?;
+        return Page([
+          for (final row in body['data'] as List) decodeRow(row),
+        ], nextPage: meta?['nextPage'] as int?);
+      });
+
   Future<T> _send<T>(
     Future<Response<Object?>> Function() request,
     T Function(Object? data) decode,
+  ) => _sendBody(request, (body) => decode(body['data']));
+
+  /// Sends [request] and hands the whole response envelope to [decode].
+  Future<T> _sendBody<T>(
+    Future<Response<Object?>> Function() request,
+    T Function(Map<String, Object?> body) decode,
   ) async {
     final Response<Object?> response;
     try {
@@ -51,11 +71,20 @@ class ApiClient {
       throw ApiFailure.from(e);
     }
     try {
-      return decode((response.data as Map<String, Object?>)['data']);
+      return decode(response.data as Map<String, Object?>);
     } on TypeError {
       throw const UnknownFailure(null);
     }
   }
+}
+
+/// One page of a list, and the number of the page after it (`null` on the
+/// last page).
+class Page<T> {
+  const Page(this.rows, {this.nextPage});
+
+  final List<T> rows;
+  final int? nextPage;
 }
 
 /// How long to wait for a connection before calling the phone [Offline].

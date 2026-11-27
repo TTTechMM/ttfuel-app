@@ -10,6 +10,8 @@ import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
+import 'features/stations/station_list_screen.dart';
+import 'features/stations/station_routes.dart';
 import 'session/session.dart';
 import 'widgets/failure_view.dart';
 
@@ -81,7 +83,13 @@ final _tabs = [
     (l) => l.tabTransactions,
     Icons.receipt_long_outlined,
   ),
-  ShellTab('/stations', (l) => l.tabStations, Icons.local_gas_station_outlined),
+  ShellTab(
+    '/stations',
+    (l) => l.tabStations,
+    Icons.local_gas_station_outlined,
+    screen: (_) => const StationListScreen(),
+    routes: stationRoutes,
+  ),
   ShellTab(
     '/more',
     (l) => l.tabMore,

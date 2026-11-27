@@ -146,4 +146,44 @@ class L10nEn extends L10n {
   @override
   String get passwordChanged =>
       'Password changed. Your other devices have been signed out.';
+
+  @override
+  String get searchStations => 'Search stations';
+
+  @override
+  String get noStations => 'No stations';
+
+  @override
+  String stationEquipment(int tanks, int pumps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tanks,
+      locale: localeName,
+      other: '$tanks fuel tanks',
+      one: '1 fuel tank',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pumps,
+      locale: localeName,
+      other: '$pumps fuel pumps',
+      one: '1 fuel pump',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get fuelTanks => 'Fuel tanks';
+
+  @override
+  String get fuelPumps => 'Fuel pumps';
+
+  @override
+  String get noFuelPumps => 'No fuel pumps';
+
+  @override
+  String get editStation => 'Edit station';
+
+  @override
+  String currentCostOf(String amount) {
+    return 'Current Cost: $amount';
+  }
 }

@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../formatting.dart';
+import '../../l10n/l10n.dart';
+import '../../widgets/async_section.dart';
+import '../../widgets/tank_bar.dart';
+import 'station_edit_screen.dart';
+import 'stations_data.dart';
+
+/// One station: its phone and address, its fuel tanks (stock, capacity and
+/// Current Cost) and its fuel pumps with the tank each draws from.
+class StationDetailScreen extends ConsumerWidget {
+  const StationDetailScreen({super.key, required this.id});
+
+  final int id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final provider = stationDetailProvider(id);
+    final name = ref.watch(provider).value?.name;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(name ?? l10n.station),
+        actions: [
+          if (name != null)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.editStation,
+              onPressed: () =>
+                  context.go('/stations/$id/${StationEditScreen.path}'),
+            ),
+        ],
+      ),
+      body: PullToRefresh(
+        providers: [provider],
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            AsyncSection(
+              provider: provider,
+              builder: (_, station) => _Detail(station),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail(this.station);
+
+  final StationDetail station;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final titleStyle = Theme.of(context).textTheme.titleLarge;
+    final pumps = [
+      for (final tank in station.tanks)
+        for (final pump in tank.pumps) (pump, tank.stock.name),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.phone_outlined),
+                title: Text(l10n.phone),
+                subtitle: Text(station.phone ?? '–'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.place_outlined),
+                title: Text(l10n.address),
+                subtitle: Text(station.address ?? '–'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(l10n.fuelTanks, style: titleStyle),
+        if (station.tanks.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.noFuelTanks),
+          ),
+        for (final tank in station.tanks)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TankBar(tank.stock),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.currentCostOf(formatMoney(tank.currentCost)),
+                    textAlign: TextAlign.end,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 24),
+        Text(l10n.fuelPumps, style: titleStyle),
+        if (pumps.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.noFuelPumps),
+          ),
+        for (final (pump, tank) in pumps)
+          ListTile(
+            leading: const Icon(Icons.ev_station_outlined),
+            title: Text(pump),
+            subtitle: Text(tank),
+          ),
+      ],
+    );
+  }
+}

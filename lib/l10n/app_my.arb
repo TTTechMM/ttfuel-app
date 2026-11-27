@@ -44,5 +44,15 @@
   "changePassword": "စကားဝှက် ပြောင်းရန်",
   "currentPassword": "လက်ရှိ စကားဝှက်",
   "newPassword": "စကားဝှက် အသစ်",
-  "passwordChanged": "စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။"
+  "passwordChanged": "စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။",
+  "searchStations": "ဆီဆိုင် ရှာရန်",
+  "noStations": "ဆီဆိုင် မရှိပါ",
+  "stationEquipment": "ဆီတိုင်ကီ {tanks} လုံး · ဆီပန့် {pumps} လုံး",
+  "@stationEquipment": {"placeholders": {"tanks": {"type": "int"}, "pumps": {"type": "int"}}},
+  "fuelTanks": "ဆီတိုင်ကီများ",
+  "fuelPumps": "ဆီပန့်များ",
+  "noFuelPumps": "ဆီပန့် မရှိပါ",
+  "editStation": "ဆီဆိုင် ပြင်ရန်",
+  "currentCostOf": "လက်ရှိကုန်ကျစရိတ်: {amount}",
+  "@currentCostOf": {"placeholders": {"amount": {"type": "String"}}}
 }
