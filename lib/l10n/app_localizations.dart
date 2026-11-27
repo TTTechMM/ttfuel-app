@@ -661,24 +661,6 @@ abstract class L10n {
   /// **'Fuel tank actions'**
   String get fuelTankActions;
 
-  /// No description provided for @edit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get edit;
-
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
-
-  /// No description provided for @cancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
-
   /// No description provided for @ok.
   ///
   /// In en, this message translates to:
@@ -799,6 +781,12 @@ abstract class L10n {
   /// **'Edit user'**
   String get editUser;
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
   /// No description provided for @status.
   ///
   /// In en, this message translates to:
@@ -852,6 +840,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Delete {name}? They disappear from lists; their past transactions stay.'**
   String deleteUserConfirm(String name);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
 
   /// No description provided for @userDeleted.
   ///

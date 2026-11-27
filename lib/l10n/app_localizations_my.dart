@@ -303,15 +303,6 @@ class L10nMy extends L10n {
   String get fuelTankActions => 'ဆီတိုင်ကီ လုပ်ဆောင်ချက်များ';
 
   @override
-  String get edit => 'ပြင်ရန်';
-
-  @override
-  String get delete => 'ဖျက်ရန်';
-
-  @override
-  String get cancel => 'မလုပ်တော့ပါ';
-
-  @override
   String get ok => 'အိုကေ';
 
   @override
@@ -377,6 +368,9 @@ class L10nMy extends L10n {
   String get editUser => 'အသုံးပြုသူ ပြင်ရန်';
 
   @override
+  String get edit => 'ပြင်ရန်';
+
+  @override
   String get status => 'အခြေအနေ';
 
   @override
@@ -409,6 +403,12 @@ class L10nMy extends L10n {
   String deleteUserConfirm(String name) {
     return '$name ကို ဖျက်မလား။ စာရင်းများမှ ပျောက်သွားမည်ဖြစ်ပြီး ယခင် အရောင်းအဝယ်များ ဆက်ရှိနေပါမည်။';
   }
+
+  @override
+  String get cancel => 'မလုပ်တော့ပါ';
+
+  @override
+  String get delete => 'ဖျက်ရန်';
 
   @override
   String get userDeleted => 'အသုံးပြုသူ ဖျက်ပြီးပါပြီ။';

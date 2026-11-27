@@ -314,15 +314,6 @@ class L10nEn extends L10n {
   String get fuelTankActions => 'Fuel tank actions';
 
   @override
-  String get edit => 'Edit';
-
-  @override
-  String get delete => 'Delete';
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
   String get ok => 'OK';
 
   @override
@@ -387,6 +378,9 @@ class L10nEn extends L10n {
   String get editUser => 'Edit user';
 
   @override
+  String get edit => 'Edit';
+
+  @override
   String get status => 'Status';
 
   @override
@@ -419,6 +413,12 @@ class L10nEn extends L10n {
   String deleteUserConfirm(String name) {
     return 'Delete $name? They disappear from lists; their past transactions stay.';
   }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
 
   @override
   String get userDeleted => 'User deleted.';
