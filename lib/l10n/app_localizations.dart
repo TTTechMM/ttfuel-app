@@ -547,6 +547,54 @@ abstract class L10n {
   /// **'Deleted on'**
   String get deletedAt;
 
+  /// No description provided for @searchStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stations'**
+  String get searchStations;
+
+  /// No description provided for @noStations.
+  ///
+  /// In en, this message translates to:
+  /// **'No stations'**
+  String get noStations;
+
+  /// No description provided for @stationEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{tanks, plural, =1{1 fuel tank} other{{tanks} fuel tanks}} · {pumps, plural, =1{1 fuel pump} other{{pumps} fuel pumps}}'**
+  String stationEquipment(int tanks, int pumps);
+
+  /// No description provided for @fuelTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tanks'**
+  String get fuelTanks;
+
+  /// No description provided for @fuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pumps'**
+  String get fuelPumps;
+
+  /// No description provided for @noFuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel pumps'**
+  String get noFuelPumps;
+
+  /// No description provided for @editStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit station'**
+  String get editStation;
+
+  /// What a fuel tank's fuel cost to buy (glossary: Current Cost).
+  ///
+  /// In en, this message translates to:
+  /// **'Current Cost: {amount}'**
+  String currentCostOf(String amount);
+
   /// The More item and screen listing the people this role manages.
   ///
   /// In en, this message translates to:

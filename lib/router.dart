@@ -13,6 +13,8 @@ import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
 import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
+import 'features/stations/station_list_screen.dart';
+import 'features/stations/station_routes.dart';
 import 'features/users/create_user_screen.dart';
 import 'features/users/users_screen.dart';
 import 'session/session.dart';
@@ -97,7 +99,13 @@ final _tabs = [
       ),
     ],
   ),
-  ShellTab('/stations', (l) => l.tabStations, Icons.local_gas_station_outlined),
+  ShellTab(
+    '/stations',
+    (l) => l.tabStations,
+    Icons.local_gas_station_outlined,
+    screen: (_) => const StationListScreen(),
+    routes: stationRoutes,
+  ),
   ShellTab(
     '/more',
     (l) => l.tabMore,
