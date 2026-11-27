@@ -240,6 +240,40 @@ class L10nMy extends L10n {
   String get deletedAt => 'ဖျက်ချိန်';
 
   @override
+  String get editNote => 'မှတ်ချက် ပြင်ရန်';
+
+  @override
+  String get noteSaved => 'မှတ်ချက် သိမ်းပြီးပါပြီ။';
+
+  @override
+  String get deleteTransaction => 'အရောင်းအဝယ် ဖျက်ရန်';
+
+  @override
+  String get deleteTransactionQuestion => 'ဤအရောင်းအဝယ်ကို ဖျက်မလား။';
+
+  @override
+  String deleteBuyEffect(String liters, String tank) {
+    return '$tank မှ $liters ထွက်သွားပါမည်။ ပြန်ပြင်၍ မရပါ။';
+  }
+
+  @override
+  String deleteSellEffect(String liters, String tank) {
+    return '$liters ကို $tank သို့ ပြန်ထည့်ပါမည်။ ပြန်ပြင်၍ မရပါ။';
+  }
+
+  @override
+  String get deleteExpenseEffect => 'ဆီလက်ကျန်ကို မထိခိုက်ပါ။ ပြန်ပြင်၍ မရပါ။';
+
+  @override
+  String get delete => 'ဖျက်ရန်';
+
+  @override
+  String get cancel => 'မလုပ်တော့ပါ';
+
+  @override
+  String get transactionDeleted => 'အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။';
+
+  @override
   String get users => 'အသုံးပြုသူများ';
 
   @override

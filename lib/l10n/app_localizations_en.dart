@@ -238,6 +238,41 @@ class L10nEn extends L10n {
   String get deletedAt => 'Deleted on';
 
   @override
+  String get editNote => 'Edit note';
+
+  @override
+  String get noteSaved => 'Note saved.';
+
+  @override
+  String get deleteTransaction => 'Delete transaction';
+
+  @override
+  String get deleteTransactionQuestion => 'Delete this transaction?';
+
+  @override
+  String deleteBuyEffect(String liters, String tank) {
+    return 'This will take $liters out of $tank. This can\'t be undone.';
+  }
+
+  @override
+  String deleteSellEffect(String liters, String tank) {
+    return 'This will return $liters to $tank. This can\'t be undone.';
+  }
+
+  @override
+  String get deleteExpenseEffect =>
+      'This has no effect on stock. This can\'t be undone.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted.';
+
+  @override
   String get users => 'Users';
 
   @override

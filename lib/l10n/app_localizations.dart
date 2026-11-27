@@ -547,6 +547,66 @@ abstract class L10n {
   /// **'Deleted on'**
   String get deletedAt;
 
+  /// No description provided for @editNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get editNote;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved.'**
+  String get noteSaved;
+
+  /// No description provided for @deleteTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction'**
+  String get deleteTransaction;
+
+  /// No description provided for @deleteTransactionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transaction?'**
+  String get deleteTransactionQuestion;
+
+  /// No description provided for @deleteBuyEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This will take {liters} out of {tank}. This can\'t be undone.'**
+  String deleteBuyEffect(String liters, String tank);
+
+  /// No description provided for @deleteSellEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This will return {liters} to {tank}. This can\'t be undone.'**
+  String deleteSellEffect(String liters, String tank);
+
+  /// No description provided for @deleteExpenseEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This has no effect on stock. This can\'t be undone.'**
+  String get deleteExpenseEffect;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted.'**
+  String get transactionDeleted;
+
   /// The More item and screen listing the people this role manages.
   ///
   /// In en, this message translates to:
