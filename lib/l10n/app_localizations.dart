@@ -589,6 +589,96 @@ abstract class L10n {
   /// **'Edit station'**
   String get editStation;
 
+  /// No description provided for @addFuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fuel tank'**
+  String get addFuelTank;
+
+  /// No description provided for @editFuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fuel tank'**
+  String get editFuelTank;
+
+  /// No description provided for @deleteFuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fuel tank'**
+  String get deleteFuelTank;
+
+  /// No description provided for @fuelTankActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank actions'**
+  String get fuelTankActions;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @capacityLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity (L)'**
+  String get capacityLiters;
+
+  /// A fuel tank's capacity is blank, not a number, or below 0.01 liters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 0.01 L.'**
+  String get capacityTooSmall;
+
+  /// Under a disabled fuel type while the fuel tank still holds fuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the tank to change its fuel type'**
+  String get fuelTypeLocked;
+
+  /// No description provided for @fuelTankAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank added.'**
+  String get fuelTankAdded;
+
+  /// No description provided for @fuelTankDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank deleted.'**
+  String get fuelTankDeleted;
+
+  /// No description provided for @deleteFuelTankConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This can\'t be undone.'**
+  String deleteFuelTankConfirm(String name);
+
+  /// No description provided for @cantDeleteFuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t delete fuel tank'**
+  String get cantDeleteFuelTank;
+
   /// What a fuel tank's fuel cost to buy (glossary: Current Cost).
   ///
   /// In en, this message translates to:

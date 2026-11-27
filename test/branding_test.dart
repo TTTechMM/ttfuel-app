@@ -24,9 +24,7 @@ void main() {
     expect(theme.colorScheme.tertiary, brandYellow);
   });
 
-  testWidgets('a phone in dark mode gets the dark brand theme', (
-    tester,
-  ) async {
+  testWidgets('a phone in dark mode gets the dark brand theme', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await pumpApp(tester, api: FakeApi());

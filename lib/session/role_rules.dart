@@ -20,4 +20,7 @@ extension RoleRules on Role {
   /// A manager's expenses never include Company-level Expenses, so they are
   /// station expenses only.
   bool get seesCompanyLevelExpenses => this == Role.owner;
+
+  /// Adding, editing and deleting fuel tanks is the owner's alone.
+  bool get canManageFuelTanks => this == Role.owner;
 }

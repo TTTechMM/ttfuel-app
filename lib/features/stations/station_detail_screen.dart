@@ -6,6 +6,7 @@ import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
+import 'fuel_tank_actions.dart';
 import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
@@ -84,7 +85,12 @@ class _Detail extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Text(l10n.fuelTanks, style: titleStyle),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.fuelTanks, style: titleStyle)),
+            AddFuelTankButton(stationId: station.id),
+          ],
+        ),
         if (station.tanks.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -99,9 +105,16 @@ class _Detail extends StatelessWidget {
                 children: [
                   TankBar(tank.stock),
                   const SizedBox(height: 4),
-                  Text(
-                    l10n.currentCostOf(formatMoney(tank.currentCost)),
-                    textAlign: TextAlign.end,
+                  Row(
+                    children: [
+                      FuelTankMenu(stationId: station.id, tank: tank),
+                      Expanded(
+                        child: Text(
+                          l10n.currentCostOf(formatMoney(tank.currentCost)),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
