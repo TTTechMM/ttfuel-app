@@ -83,8 +83,7 @@ void main() {
       ..on('POST', '/fuel-tanks', 201, tankJson());
     await openHlaing(tester, api);
 
-    await scrollTo(tester, find.text('Add fuel tank'));
-    await tester.tap(find.text('Add fuel tank'));
+    await tester.tap(find.byTooltip('Add fuel tank'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('changed later'), findsNothing);
@@ -106,7 +105,7 @@ void main() {
     });
     expect(find.text('Fuel tank added.'), findsOneWidget);
     // Back on station detail.
-    expect(find.text('Add fuel tank'), findsOneWidget);
+    expect(find.byTooltip('Add fuel tank'), findsOneWidget);
     await loads.expectAllReloaded(tester);
   });
 
@@ -116,8 +115,7 @@ void main() {
     final api = stationsApi()
       ..on('GET', '/stations/1', 200, stationDetailJson());
     await openHlaing(tester, api);
-    await scrollTo(tester, find.text('Add fuel tank'));
-    await tester.tap(find.text('Add fuel tank'));
+    await tester.tap(find.byTooltip('Add fuel tank'));
     await tester.pumpAndSettle();
 
     await tester.enterText(fieldLabelled('Name'), 'Tank C');
@@ -277,7 +275,7 @@ void main() {
     await openHlaing(tester, api);
 
     expect(find.text('Tank A'), findsWidgets);
-    expect(find.text('Add fuel tank'), findsNothing);
+    expect(find.byTooltip('Add fuel tank'), findsNothing);
     expect(find.byTooltip('Fuel tank actions'), findsNothing);
   });
 }

@@ -346,6 +346,46 @@ class L10nMy extends L10n {
   String get userAdded => 'အသုံးပြုသူ ထည့်ပြီးပါပြီ။';
 
   @override
+  String get editUser => 'အသုံးပြုသူ ပြင်ရန်';
+
+  @override
+  String get status => 'အခြေအနေ';
+
+  @override
+  String get userNotFound =>
+      'ဤအသုံးပြုသူ မရှိတော့ပါ သို့မဟုတ် သင် စီမံခွင့် မရှိပါ။';
+
+  @override
+  String get passwordKeepHint => 'လက်ရှိ စကားဝှက်ကို ဆက်ထားရန် ကွက်လပ်ထားပါ';
+
+  @override
+  String get makeInactive => 'အလုပ်မဆင်းတော့သူ အဖြစ် သတ်မှတ်ရန်';
+
+  @override
+  String get makeActive => 'အလုပ်ဆင်းနေသူ အဖြစ် သတ်မှတ်ရန်';
+
+  @override
+  String madeInactive(String name) {
+    return '$name ကို အလုပ်မဆင်းတော့သူ အဖြစ် သတ်မှတ်ပြီးပါပြီ။';
+  }
+
+  @override
+  String madeActive(String name) {
+    return '$name ကို အလုပ်ဆင်းနေသူ အဖြစ် သတ်မှတ်ပြီးပါပြီ။';
+  }
+
+  @override
+  String get deleteUser => 'အသုံးပြုသူ ဖျက်ရန်';
+
+  @override
+  String deleteUserConfirm(String name) {
+    return '$name ကို ဖျက်မလား။ စာရင်းများမှ ပျောက်သွားမည်ဖြစ်ပြီး ယခင် အရောင်းအဝယ်များ ဆက်ရှိနေပါမည်။';
+  }
+
+  @override
+  String get userDeleted => 'အသုံးပြုသူ ဖျက်ပြီးပါပြီ။';
+
+  @override
   String get profit => 'အမြတ်';
 
   @override
@@ -377,4 +417,25 @@ class L10nMy extends L10n {
 
   @override
   String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';
+
+  @override
+  String get addFuelPump => 'ဆီပန့် ထည့်ရန်';
+
+  @override
+  String get editFuelPump => 'ဆီပန့် ပြင်ရန်';
+
+  @override
+  String get deleteFuelPump => 'ဆီပန့် ဖျက်ရန်';
+
+  @override
+  String deleteFuelPumpQuestion(String name) {
+    return '$name ကို ဖျက်မလား။';
+  }
+
+  @override
+  String get deleteFuelPumpExplained =>
+      'အရောင်း မှတ်တမ်းတင်ရာတွင် ပေါ်တော့မည် မဟုတ်ပါ။ ၎င်းဖြင့် မှတ်ထားပြီးသော အရောင်းအဝယ်များ ကျန်ရှိနေပါမည်။';
+
+  @override
+  String get fuelPumpDeleted => 'ဆီပန့် ဖျက်ပြီးပါပြီ။';
 }

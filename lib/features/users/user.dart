@@ -23,6 +23,7 @@ class ManagedUser {
     required this.active,
     this.email,
     this.phone,
+    this.address,
   });
 
   factory ManagedUser.fromJson(Object? json) {
@@ -34,6 +35,7 @@ class ManagedUser {
       active: map['status'] == 'active',
       email: map['email'] as String?,
       phone: map['phone'] as String?,
+      address: map['address'] as String?,
     );
   }
 
@@ -45,7 +47,20 @@ class ManagedUser {
   final bool active;
   final String? email;
   final String? phone;
+  final String? address;
+
+  /// The `PATCH /users/:id` status value for [active].
+  static String statusFor({required bool active}) =>
+      active ? 'active' : 'inactive';
 }
+
+/// `GET /users/:id`, loaded fresh each time the user is opened (ADR-0001).
+/// A `404` means the user is gone or out of this person's scope.
+final userProvider = FutureProvider.autoDispose.family<ManagedUser, int>(
+  (ref, id) => ref
+      .read(apiClientProvider)
+      .get('/users/$id', decode: ManagedUser.fromJson),
+);
 
 /// The users loaded so far for one search, and the page to load next.
 class UsersList {

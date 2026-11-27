@@ -25,9 +25,9 @@ class AddFuelTankButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_canManageFuelTanks(ref)) return const SizedBox.shrink();
-    return TextButton.icon(
+    return IconButton(
       icon: const Icon(Icons.add),
-      label: Text(context.l10n.addFuelTank),
+      tooltip: context.l10n.addFuelTank,
       onPressed: () =>
           context.go('/stations/$stationId/${FuelTankFormScreen.addPath}'),
     );
