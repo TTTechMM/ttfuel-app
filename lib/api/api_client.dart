@@ -25,8 +25,11 @@ class ApiClient {
 
   final Dio _dio;
 
-  Future<T> get<T>(String path, {required T Function(Object? data) decode}) =>
-      _send(() => _dio.get<Object?>(path), decode);
+  Future<T> get<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? data) decode,
+  }) => _send(() => _dio.get<Object?>(path, queryParameters: query), decode);
 
   Future<T> post<T>(
     String path,

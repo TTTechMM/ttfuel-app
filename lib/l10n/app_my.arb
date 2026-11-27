@@ -18,5 +18,19 @@
   "tooManyAttempts": "အကြိမ်ရေ များလွန်းနေပါသည်။ ကျေးဇူးပြု၍ တစ်မိနစ်ခန့် စောင့်ပြီး ထပ်ကြိုးစားပါ။",
   "somethingWentWrong": "တစ်ခုခု မှားယွင်းသွားပါသည်။ ထပ်ကြိုးစားပါ။",
   "retry": "ထပ်ကြိုးစားရန်",
-  "language": "ဘာသာစကား"
+  "language": "ဘာသာစကား",
+  "period": "ကာလ",
+  "station": "ဆီဆိုင်",
+  "allStations": "ဆီဆိုင်အားလုံး",
+  "buyAmount": "ဝယ်ယူငွေ",
+  "sellAmount": "ရောင်းရငွေ",
+  "expenseAmount": "အသုံးစရိတ်",
+  "litersBought": "ဝယ်ယူသည့် လီတာ",
+  "litersSold": "ရောင်းချသည့် လီတာ",
+  "fuelTankStock": "ဆီတိုင်ကီ လက်ကျန်",
+  "noFuelTanks": "ဆီတိုင်ကီ မရှိပါ",
+  "fuelTypeOctane92": "အောက်တိန်း 92",
+  "fuelTypeOctane95": "အောက်တိန်း 95",
+  "fuelTypeDiesel": "ဒီဇယ်",
+  "fuelTypePremium": "ပရီမီယံ"
 }
