@@ -36,6 +36,9 @@ final class Rejected extends ApiFailure {
   const Rejected(super.message, this.errors);
 
   final Map<String, List<String>> errors;
+
+  /// The first message for [field], to show under it.
+  String? errorFor(String field) => errors[field]?.firstOrNull;
 }
 
 /// `403`: this role may not do that.

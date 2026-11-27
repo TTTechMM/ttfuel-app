@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/account/change_password_screen.dart';
+import 'features/account/company_screen.dart';
+import 'features/account/profile_screen.dart';
 import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/shell/shell_screen.dart';
@@ -79,6 +82,18 @@ final _tabs = [
     Icons.menu,
     screen: (_) => const MoreScreen(),
     routes: [
+      GoRoute(
+        path: CompanyScreen.path,
+        builder: (_, _) => const CompanyScreen(),
+      ),
+      GoRoute(
+        path: ProfileScreen.path,
+        builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: ChangePasswordScreen.path,
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
       GoRoute(
         path: LanguageScreen.path,
         builder: (_, _) => const LanguageScreen(),
