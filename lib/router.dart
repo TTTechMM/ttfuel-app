@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'features/account/change_password_screen.dart';
 import 'features/account/company_screen.dart';
 import 'features/account/profile_screen.dart';
+import 'features/home/home_screen.dart';
 import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/shell/shell_screen.dart';
@@ -69,7 +70,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The bottom tabs, in order.
 final _tabs = [
-  ShellTab('/home', (l) => l.tabHome, Icons.home_outlined),
+  ShellTab(
+    '/home',
+    (l) => l.tabHome,
+    Icons.home_outlined,
+    screen: (_) => const HomeScreen(),
+  ),
   ShellTab(
     '/transactions',
     (l) => l.tabTransactions,

@@ -28,10 +28,17 @@ const yangonOffset = Duration(hours: 6, minutes: 30);
 DateTime parseApiDateTime(String value) => DateTime.parse(value).toUtc();
 
 /// The date in Yangon: `22 Nov 2026`.
-String formatDate(DateTime instant) {
-  final local = _inYangon(instant);
-  return '${local.day} ${_months[local.month - 1]} ${local.year}';
-}
+String formatDate(DateTime instant) => formatDay(_inYangon(instant));
+
+/// A calendar date, taken as it is (no time zone): `22 Nov 2026`.
+String formatDay(DateTime date) =>
+    '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+/// A calendar date as the API's date filters take it: `2026-11-22`.
+String apiDate(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
 
 /// The time in Yangon, 12-hour with English `AM`/`PM`: `2:30 PM`.
 String formatTime(DateTime instant) {
