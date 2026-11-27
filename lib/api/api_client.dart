@@ -1,17 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../flavor.dart';
 import '../language.dart';
 import '../session/session_renewer.dart';
 import '../session/token_store.dart';
 import 'api_failure.dart';
-
-/// The API's base URL, set at build time with `--dart-define=API_BASE_URL=…`.
-/// Defaults to the dev API on the host Mac as seen from the Android emulator.
-const apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000/api/v1',
-);
 
 /// The transport under dio. `null` uses dio's real HTTP client; tests replace
 /// it with a scripted fake.

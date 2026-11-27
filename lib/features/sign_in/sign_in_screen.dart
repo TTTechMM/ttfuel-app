@@ -45,6 +45,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Center(
+            child: Image.asset(
+              'assets/branding/logo_transparent.png',
+              height: 120,
+              semanticLabel: l10n.appTitle,
+            ),
+          ),
+          const SizedBox(height: 24),
           if (ref.watch(sessionEndedProvider) && _failure == null) ...[
             Text(l10n.sessionEnded),
             const SizedBox(height: 16),

@@ -2,9 +2,10 @@
     <!-- The app talks to ttfuel-api. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="ttfuel_app"
+        android:label="${appName}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
             android:name=".MainActivity"
             android:exported="true"
