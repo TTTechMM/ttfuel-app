@@ -111,4 +111,41 @@ class L10nMy extends L10n {
 
   @override
   String get fuelTypePremium => 'ပရီမီယံ';
+
+  @override
+  String get company => 'ကုမ္ပဏီ';
+
+  @override
+  String get companyName => 'ကုမ္ပဏီအမည်';
+
+  @override
+  String get profile => 'ကိုယ်ရေးအချက်အလက်';
+
+  @override
+  String get name => 'အမည်';
+
+  @override
+  String get phone => 'ဖုန်းနံပါတ်';
+
+  @override
+  String get address => 'လိပ်စာ';
+
+  @override
+  String get save => 'သိမ်းရန်';
+
+  @override
+  String get saved => 'သိမ်းပြီးပါပြီ။';
+
+  @override
+  String get changePassword => 'စကားဝှက် ပြောင်းရန်';
+
+  @override
+  String get currentPassword => 'လက်ရှိ စကားဝှက်';
+
+  @override
+  String get newPassword => 'စကားဝှက် အသစ်';
+
+  @override
+  String get passwordChanged =>
+      'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
 }

@@ -33,5 +33,18 @@
   "fuelTypeOctane92": "Octane 92",
   "fuelTypeOctane95": "Octane 95",
   "fuelTypeDiesel": "Diesel",
-  "fuelTypePremium": "Premium"
+  "fuelTypePremium": "Premium",
+  "company": "Company",
+  "@company": {"description": "The owner-only More item and screen for the company's details."},
+  "companyName": "Company name",
+  "profile": "Profile",
+  "name": "Name",
+  "phone": "Phone",
+  "address": "Address",
+  "save": "Save",
+  "saved": "Saved.",
+  "changePassword": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "passwordChanged": "Password changed. Your other devices have been signed out."
 }

@@ -109,4 +109,41 @@ class L10nEn extends L10n {
 
   @override
   String get fuelTypePremium => 'Premium';
+
+  @override
+  String get company => 'Company';
+
+  @override
+  String get companyName => 'Company name';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Your other devices have been signed out.';
 }
