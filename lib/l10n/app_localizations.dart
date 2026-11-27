@@ -720,6 +720,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Nothing in this period'**
   String get nothingInPeriod;
+
+  /// No description provided for @addFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fuel pump'**
+  String get addFuelPump;
+
+  /// No description provided for @editFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fuel pump'**
+  String get editFuelPump;
+
+  /// No description provided for @deleteFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fuel pump'**
+  String get deleteFuelPump;
+
+  /// No description provided for @deleteFuelPumpQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteFuelPumpQuestion(String name);
+
+  /// No description provided for @deleteFuelPumpExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer appear when recording a sell. Transactions already recorded on it are kept.'**
+  String get deleteFuelPumpExplained;
+
+  /// No description provided for @fuelPumpDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pump deleted.'**
+  String get fuelPumpDeleted;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

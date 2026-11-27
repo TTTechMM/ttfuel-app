@@ -6,6 +6,7 @@ import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
+import 'fuel_pump_screen.dart';
 import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
@@ -108,7 +109,19 @@ class _Detail extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 24),
-        Text(l10n.fuelPumps, style: titleStyle),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.fuelPumps, style: titleStyle)),
+            if (station.tanks.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: l10n.addFuelPump,
+                onPressed: () => context.go(
+                  '/stations/${station.id}/${FuelPumpScreen.addPath}',
+                ),
+              ),
+          ],
+        ),
         if (pumps.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -117,8 +130,11 @@ class _Detail extends StatelessWidget {
         for (final (pump, tank) in pumps)
           ListTile(
             leading: const Icon(Icons.ev_station_outlined),
-            title: Text(pump),
+            title: Text(pump.name),
             subtitle: Text(tank),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                context.go(FuelPumpScreen.editLocation(station.id, pump.id)),
           ),
       ],
     );

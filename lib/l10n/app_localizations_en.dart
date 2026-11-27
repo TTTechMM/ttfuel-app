@@ -339,4 +339,31 @@ class L10nEn extends L10n {
 
   @override
   String get nothingInPeriod => 'Nothing in this period';
+
+  @override
+  String get addFuelPump => 'Add fuel pump';
+
+  @override
+  String get editFuelPump => 'Edit fuel pump';
+
+  @override
+  String get deleteFuelPump => 'Delete fuel pump';
+
+  @override
+  String deleteFuelPumpQuestion(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteFuelPumpExplained =>
+      'It will no longer appear when recording a sell. Transactions already recorded on it are kept.';
+
+  @override
+  String get fuelPumpDeleted => 'Fuel pump deleted.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
 }

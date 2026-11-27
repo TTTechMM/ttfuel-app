@@ -112,5 +112,14 @@
   "byFuelType": "By fuel type",
   "removedFuelTank": "Removed fuel tank",
   "@removedFuelTank": {"description": "The profit row for sells whose fuel tank is gone from the record."},
-  "nothingInPeriod": "Nothing in this period"
+  "nothingInPeriod": "Nothing in this period",
+  "addFuelPump": "Add fuel pump",
+  "editFuelPump": "Edit fuel pump",
+  "deleteFuelPump": "Delete fuel pump",
+  "deleteFuelPumpQuestion": "Delete {name}?",
+  "@deleteFuelPumpQuestion": {"placeholders": {"name": {"type": "String"}}},
+  "deleteFuelPumpExplained": "It will no longer appear when recording a sell. Transactions already recorded on it are kept.",
+  "fuelPumpDeleted": "Fuel pump deleted.",
+  "cancel": "Cancel",
+  "delete": "Delete"
 }
