@@ -11,6 +11,7 @@ import 'features/more/more_screen.dart';
 import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
+import 'features/transactions/record_transaction_screen.dart';
 import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
 import 'features/stations/station_list_screen.dart';
@@ -18,6 +19,7 @@ import 'features/stations/station_routes.dart';
 import 'features/users/create_user_screen.dart';
 import 'features/users/users_screen.dart';
 import 'session/session.dart';
+import 'transaction_type.dart';
 import 'widgets/failure_view.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -92,6 +94,12 @@ final _tabs = [
     Icons.receipt_long_outlined,
     screen: (_) => const TransactionsScreen(),
     routes: [
+      GoRoute(
+        path: RecordTransactionScreen.path,
+        builder: (_, state) => RecordTransactionScreen(
+          type: TransactionType.fromApi(state.pathParameters['type']),
+        ),
+      ),
       GoRoute(
         path: ':id',
         builder: (_, state) =>

@@ -105,5 +105,15 @@
   "byStation": "ဆီဆိုင်အလိုက်",
   "byFuelType": "ဆီအမျိုးအစားအလိုက်",
   "removedFuelTank": "ဖယ်ရှားပြီး ဆီတိုင်ကီ",
-  "nothingInPeriod": "ဤကာလတွင် မရှိပါ"
+  "nothingInPeriod": "ဤကာလတွင် မရှိပါ",
+  "recordTransaction": "အရောင်းအဝယ် မှတ်ရန်",
+  "newTransaction": "{type} အသစ်",
+  "transactedAt": "ရက်စွဲနှင့် အချိန်",
+  "totalLiter": "စုစုပေါင်း လီတာ",
+  "totalAmount": "စုစုပေါင်း ငွေပမာဏ",
+  "chooseStationFirst": "ဆီဆိုင်ကို အရင်ရွေးပါ",
+  "fieldRequired": "ဖြည့်ရန် လိုအပ်သည်",
+  "fieldBelowMinimum": "အနည်းဆုံး 0.01 ဖြစ်ရမည်",
+  "fieldInFuture": "အနာဂတ်အချိန် မဖြစ်ရပါ",
+  "transactionRecorded": "အရောင်းအဝယ် မှတ်တမ်းတင်ပြီးပါပြီ။"
 }

@@ -112,5 +112,17 @@
   "byFuelType": "By fuel type",
   "removedFuelTank": "Removed fuel tank",
   "@removedFuelTank": {"description": "The profit row for sells whose fuel tank is gone from the record."},
-  "nothingInPeriod": "Nothing in this period"
+  "nothingInPeriod": "Nothing in this period",
+  "recordTransaction": "Record a transaction",
+  "@recordTransaction": {"description": "The Transactions \"+\" button and the choice of type it opens."},
+  "newTransaction": "New {type}",
+  "@newTransaction": {"description": "Title of the form recording a transaction of the given type.", "placeholders": {"type": {"type": "String"}}},
+  "transactedAt": "Date and time",
+  "totalLiter": "Total liters",
+  "totalAmount": "Total amount",
+  "chooseStationFirst": "Choose a station first",
+  "fieldRequired": "Required",
+  "fieldBelowMinimum": "Must be at least 0.01",
+  "fieldInFuture": "Can't be in the future",
+  "transactionRecorded": "Transaction recorded."
 }

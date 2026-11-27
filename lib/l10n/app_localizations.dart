@@ -720,6 +720,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Nothing in this period'**
   String get nothingInPeriod;
+
+  /// The Transactions "+" button and the choice of type it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a transaction'**
+  String get recordTransaction;
+
+  /// Title of the form recording a transaction of the given type.
+  ///
+  /// In en, this message translates to:
+  /// **'New {type}'**
+  String newTransaction(String type);
+
+  /// No description provided for @transactedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get transactedAt;
+
+  /// No description provided for @totalLiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Total liters'**
+  String get totalLiter;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get totalAmount;
+
+  /// No description provided for @chooseStationFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a station first'**
+  String get chooseStationFirst;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldBelowMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be at least 0.01'**
+  String get fieldBelowMinimum;
+
+  /// No description provided for @fieldInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be in the future'**
+  String get fieldInFuture;
+
+  /// No description provided for @transactionRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded.'**
+  String get transactionRecorded;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

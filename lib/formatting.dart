@@ -40,6 +40,15 @@ String apiDate(DateTime date) =>
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
 
+/// An instant as the API takes it, in Yangon time with its offset:
+/// `2026-11-22T10:00:00+06:30`.
+String apiDateTime(DateTime instant) {
+  final t = _inYangon(instant);
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${apiDate(t)}T${two(t.hour)}:${two(t.minute)}:${two(t.second)}'
+      '+06:30';
+}
+
 /// The time in Yangon, 12-hour with English `AM`/`PM`: `2:30 PM`.
 String formatTime(DateTime instant) {
   final local = _inYangon(instant);

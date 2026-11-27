@@ -6,6 +6,8 @@ import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
+import '../../widgets/transaction_type_icon.dart';
+import 'record_transaction_screen.dart';
 import 'transaction.dart';
 import 'transaction_filter_sheet.dart';
 import 'transactions_data.dart';
@@ -29,6 +31,11 @@ class TransactionsScreen extends StatelessWidget {
         ],
       ),
       body: const _TransactionList(),
+      floatingActionButton: FloatingActionButton(
+        tooltip: context.l10n.recordTransaction,
+        onPressed: () => showRecordChoice(context),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
@@ -187,12 +194,4 @@ class _TransactionRow extends StatelessWidget {
       onTap: () => context.go('/transactions/${t.id}'),
     );
   }
-}
-
-extension on TransactionType {
-  IconData get icon => switch (this) {
-    TransactionType.buy => Icons.south_west,
-    TransactionType.sell => Icons.north_east,
-    TransactionType.expense => Icons.payments_outlined,
-  };
 }
