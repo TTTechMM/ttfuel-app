@@ -15,8 +15,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.tttech.ttfuel.ttfuel_app"
+        applicationId = "com.tttech.ttfuel"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24
@@ -27,6 +26,26 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Dev and prod install side by side and can't be confused: different
+    // application IDs, names and launcher icons (dev's carries a DEV banner,
+    // from src/dev/res). The API base URL follows the flavor in lib/flavor.dart.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appName"] = "TT Fuel Dev"
+            // Dev talks to the API on the Mac over plain HTTP.
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
+        create("prod") {
+            dimension = "environment"
+            manifestPlaceholders["appName"] = "TT Fuel"
+            // HTTPS only.
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+        }
     }
 
     buildTypes {
