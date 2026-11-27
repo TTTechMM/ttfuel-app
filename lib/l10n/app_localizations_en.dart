@@ -176,4 +176,53 @@ class L10nEn extends L10n {
 
   @override
   String get userAdded => 'User added.';
+
+  @override
+  String get editUser => 'Edit user';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get userNotFound =>
+      'This user no longer exists, or isn\'t yours to manage.';
+
+  @override
+  String get passwordKeepHint => 'Leave blank to keep the current password';
+
+  @override
+  String get makeInactive => 'Make inactive';
+
+  @override
+  String get makeActive => 'Make active';
+
+  @override
+  String madeInactive(String name) {
+    return '$name is now inactive.';
+  }
+
+  @override
+  String madeActive(String name) {
+    return '$name is now active.';
+  }
+
+  @override
+  String get deleteUser => 'Delete user';
+
+  @override
+  String deleteUserConfirm(String name) {
+    return 'Delete $name? They disappear from lists; their past transactions stay.';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get userDeleted => 'User deleted.';
 }

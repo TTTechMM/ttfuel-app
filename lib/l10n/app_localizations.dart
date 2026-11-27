@@ -426,6 +426,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'User added.'**
   String get userAdded;
+
+  /// No description provided for @editUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit user'**
+  String get editUser;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @userNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This user no longer exists, or isn\'t yours to manage.'**
+  String get userNotFound;
+
+  /// No description provided for @passwordKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the current password'**
+  String get passwordKeepHint;
+
+  /// No description provided for @makeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make inactive'**
+  String get makeInactive;
+
+  /// No description provided for @makeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make active'**
+  String get makeActive;
+
+  /// No description provided for @madeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now inactive.'**
+  String madeInactive(String name);
+
+  /// No description provided for @madeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now active.'**
+  String madeActive(String name);
+
+  /// No description provided for @deleteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete user'**
+  String get deleteUser;
+
+  /// No description provided for @deleteUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? They disappear from lists; their past transactions stay.'**
+  String deleteUserConfirm(String name);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @userDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'User deleted.'**
+  String get userDeleted;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

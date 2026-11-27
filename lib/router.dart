@@ -10,7 +10,8 @@ import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
-import 'features/users/create_user_screen.dart';
+import 'features/users/user_detail_screen.dart';
+import 'features/users/user_form_screen.dart';
 import 'features/users/users_screen.dart';
 import 'session/session.dart';
 import 'widgets/failure_view.dart';
@@ -97,6 +98,18 @@ final _tabs = [
           GoRoute(
             path: CreateUserScreen.path,
             builder: (_, _) => const CreateUserScreen(),
+          ),
+          GoRoute(
+            path: UserDetailScreen.path,
+            builder: (_, state) =>
+                UserDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            routes: [
+              GoRoute(
+                path: EditUserScreen.path,
+                builder: (_, state) =>
+                    EditUserScreen(id: int.parse(state.pathParameters['id']!)),
+              ),
+            ],
           ),
         ],
       ),

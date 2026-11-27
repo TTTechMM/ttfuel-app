@@ -6,8 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/l10n.dart';
 import '../../widgets/failure_view.dart';
-import 'create_user_screen.dart';
 import 'user.dart';
+import 'user_detail_screen.dart';
+import 'user_form_screen.dart';
 
 /// The people the signed-in role manages, with search and infinite scroll.
 class UsersScreen extends ConsumerStatefulWidget {
@@ -148,6 +149,7 @@ class _UserTile extends StatelessWidget {
     final theme = Theme.of(context);
     final contact = user.phone ?? user.email;
     return ListTile(
+      onTap: () => context.go(UserDetailScreen.location(user.id)),
       title: Text(user.name),
       subtitle: Text([l10n.userRoleLabel(user.role), ?contact].join(' · ')),
       trailing: Text(
