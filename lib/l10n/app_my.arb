@@ -125,7 +125,5 @@
   "deleteFuelPump": "ဆီပန့် ဖျက်ရန်",
   "deleteFuelPumpQuestion": "{name} ကို ဖျက်မလား။",
   "deleteFuelPumpExplained": "အရောင်း မှတ်တမ်းတင်ရာတွင် ပေါ်တော့မည် မဟုတ်ပါ။ ၎င်းဖြင့် မှတ်ထားပြီးသော အရောင်းအဝယ်များ ကျန်ရှိနေပါမည်။",
-  "fuelPumpDeleted": "ဆီပန့် ဖျက်ပြီးပါပြီ။",
-  "cancel": "မလုပ်တော့ပါ",
-  "delete": "ဖျက်ရန်"
+  "fuelPumpDeleted": "ဆီပန့် ဖျက်ပြီးပါပြီ။"
 }

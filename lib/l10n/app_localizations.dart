@@ -840,18 +840,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Fuel pump deleted.'**
   String get fuelPumpDeleted;
-
-  /// No description provided for @cancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
-
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

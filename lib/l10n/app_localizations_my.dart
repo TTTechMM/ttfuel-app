@@ -399,10 +399,4 @@ class L10nMy extends L10n {
 
   @override
   String get fuelPumpDeleted => 'ဆီပန့် ဖျက်ပြီးပါပြီ။';
-
-  @override
-  String get cancel => 'မလုပ်တော့ပါ';
-
-  @override
-  String get delete => 'ဖျက်ရန်';
 }

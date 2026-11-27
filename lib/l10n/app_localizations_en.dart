@@ -409,10 +409,4 @@ class L10nEn extends L10n {
 
   @override
   String get fuelPumpDeleted => 'Fuel pump deleted.';
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
-  String get delete => 'Delete';
 }
