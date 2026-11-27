@@ -1,0 +1,6 @@
+# Copy to android/key.properties (git-ignored) and fill in. Never commit the
+# real file or the keystore. See "Releasing" in the README.
+storeFile=/Users/<you>/keys/ttfuel-release.jks
+storePassword=<keystore password>
+keyAlias=ttfuel
+keyPassword=<key password>

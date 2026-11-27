@@ -7,6 +7,7 @@ import '../account/change_password_screen.dart';
 import '../account/company_screen.dart';
 import '../account/profile_screen.dart';
 import '../language/language_screen.dart';
+import '../users/users_screen.dart';
 import '../../language.dart';
 import '../../session/role_rules.dart';
 import '../../session/session.dart';
@@ -30,6 +31,11 @@ class MoreScreen extends ConsumerWidget {
               subtitle: Text(l10n.roleLabel(user.role)),
             ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.people_outline),
+            title: Text(l10n.users),
+            onTap: () => context.go('/more/${UsersScreen.path}'),
+          ),
           if (user != null && user.role.canManageCompany)
             ListTile(
               leading: const Icon(Icons.business_outlined),

@@ -12,6 +12,8 @@ import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
 import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
+import 'features/users/create_user_screen.dart';
+import 'features/users/users_screen.dart';
 import 'session/session.dart';
 import 'widgets/failure_view.dart';
 
@@ -98,6 +100,16 @@ final _tabs = [
     Icons.menu,
     screen: (_) => const MoreScreen(),
     routes: [
+      GoRoute(
+        path: UsersScreen.path,
+        builder: (_, _) => const UsersScreen(),
+        routes: [
+          GoRoute(
+            path: CreateUserScreen.path,
+            builder: (_, _) => const CreateUserScreen(),
+          ),
+        ],
+      ),
       GoRoute(
         path: CompanyScreen.path,
         builder: (_, _) => const CompanyScreen(),

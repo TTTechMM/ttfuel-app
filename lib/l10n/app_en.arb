@@ -77,5 +77,16 @@
   "note": "Note",
   "createdAt": "Recorded",
   "updatedAt": "Last changed",
-  "deletedAt": "Deleted on"
+  "deletedAt": "Deleted on",
+  "users": "Users",
+  "@users": {"description": "The More item and screen listing the people this role manages."},
+  "roleEmployee": "Employee",
+  "role": "Role",
+  "email": "Email",
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "searchUsers": "Search by name, email or phone",
+  "noUsers": "No users",
+  "addUser": "Add user",
+  "userAdded": "User added."
 }

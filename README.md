@@ -53,7 +53,43 @@ flutter build apk --flavor prod --release                    # build/app/outputs
 flutter install --flavor prod --release                      # install that APK on a connected phone
 ```
 
-Release builds are signed with the debug key for now.
+Without a release key (see below), release builds are signed with the debug key and must not be shared.
+
+## Releasing
+
+A prod APK to share internally is signed with the release key. The key and its passwords never go in the repo: `android/key.properties`, `*.jks` and `*.keystore` are git-ignored.
+
+### One-time: create the release key
+
+Do this once, on the machine that builds releases. Keep the keystore and its passwords somewhere safe, such as a password manager, with a backup. If the key is lost, phones with the app installed can't take updates signed by a new one; they must uninstall first.
+
+1. Create the keystore outside the repo:
+
+   ```sh
+   mkdir -p ~/keys
+   keytool -genkeypair -v -keystore ~/keys/ttfuel-release.jks \
+     -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias ttfuel
+   ```
+
+   It asks for a password and a name. With PKCS12 the key password is the same as the keystore password.
+
+2. Copy `android/key.properties.example` to `android/key.properties` and fill it in. `storeFile` is an absolute path, or relative to `android/app`.
+
+### Before a real release: the API URL
+
+The prod API URL in `lib/flavor.dart` is still a **placeholder**. A prod release built with it can't reach a real server. Replace `prodApiBaseUrl` (and drop its `PLACEHOLDER` comment) once the API is hosted, or pass `--dart-define=API_BASE_URL=https://…` to the build. Until then the build prints a warning.
+
+### Build the signed prod APK
+
+```sh
+flutter build apk --flavor prod --release
+```
+
+The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build prints a `WARNING:` if `android/key.properties` is missing (the APK is then debug-signed) or if it still uses the placeholder URL. To check which key signed it:
+
+```sh
+"$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-prod-release.apk
+```
 
 ## Tests
 

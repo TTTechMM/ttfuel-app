@@ -25,6 +25,20 @@ class ApiClient {
     required T Function(Object? data) decode,
   }) => _send(() => _dio.get<Object?>(path, queryParameters: query), decode);
 
+  /// One page of a list endpoint: its items and the next page's number
+  /// (`meta.nextPage`), which drives infinite scroll.
+  Future<ApiPage<T>> getPage<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? item) decodeItem,
+  }) => _sendForBody(
+    () => _dio.get<Object?>(path, queryParameters: query),
+    (body) => ApiPage(
+      items: [for (final item in body['data'] as List) decodeItem(item)],
+      nextPage: (body['meta'] as Map<String, Object?>)['nextPage'] as int?,
+    ),
+  );
+
   Future<T> post<T>(
     String path,
     Map<String, Object?> body, {
@@ -40,24 +54,12 @@ class ApiClient {
   Future<void> delete(String path) =>
       _send(() => _dio.delete<Object?>(path), (_) {});
 
-  /// One page of a list endpoint, each item read with [decodeItem].
-  Future<Page<T>> getPage<T>(
-    String path, {
-    Map<String, Object?>? query,
-    required T Function(Object? item) decodeItem,
-  }) => _sendBody(
-    () => _dio.get<Object?>(path, queryParameters: query),
-    (body) => Page([
-      for (final item in body['data'] as List) decodeItem(item),
-    ], nextPage: (body['meta'] as Map<String, Object?>)['nextPage'] as int?),
-  );
-
   Future<T> _send<T>(
     Future<Response<Object?>> Function() request,
     T Function(Object? data) decode,
-  ) => _sendBody(request, (body) => decode(body['data']));
+  ) => _sendForBody(request, (body) => decode(body['data']));
 
-  Future<T> _sendBody<T>(
+  Future<T> _sendForBody<T>(
     Future<Response<Object?>> Function() request,
     T Function(Map<String, Object?> body) decode,
   ) async {
@@ -75,11 +77,13 @@ class ApiClient {
   }
 }
 
-/// A page of a list, and the page after it (`meta.nextPage`), if any.
-class Page<T> {
-  const Page(this.items, {required this.nextPage});
+/// One page of a list endpoint.
+class ApiPage<T> {
+  const ApiPage({required this.items, this.nextPage});
 
   final List<T> items;
+
+  /// The page to ask for next, or `null` on the last page.
   final int? nextPage;
 }
 

@@ -9,7 +9,7 @@ const transactionPageSize = 20;
 
 /// Page [page] (from 1) of the list under the current filter.
 final transactionPageProvider = FutureProvider.autoDispose
-    .family<Page<Transaction>, int>((ref, page) {
+    .family<ApiPage<Transaction>, int>((ref, page) {
       final filter = ref.watch(transactionFilterProvider);
       return ref
           .read(apiClientProvider)

@@ -1,7 +1,18 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The release key's details live in android/key.properties, which is
+// git-ignored (as is every *.jks and *.keystore). See "Releasing" in the README.
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasReleaseKey = keyPropertiesFile.exists()
+val keyProperties = Properties().apply {
+    if (hasReleaseKey) keyPropertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -48,11 +59,28 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                // storeFile is relative to android/app, or absolute.
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without key.properties, release builds fall back to the debug
+            // key so `flutter run --release` still works on any machine.
+            // Such an APK must not be shared: see the warning below.
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
@@ -65,4 +93,37 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Loud warnings when a prod release build isn't ready to share.
+gradle.taskGraph.whenReady {
+    val buildsProdRelease = allTasks.any {
+        it.project == project && it.name.contains("ProdRelease")
+    }
+    if (!buildsProdRelease) return@whenReady
+
+    if (!hasReleaseKey) {
+        System.err.println(
+            "WARNING: android/key.properties is missing, so this prod release " +
+                "is signed with the DEBUG key. Don't share it. See \"Releasing\" in the README."
+        )
+    }
+
+    // Flutter hands `--dart-define`s to Gradle base64-encoded, comma-separated.
+    val dartDefines = (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.filter { it.isNotEmpty() }
+        ?.map { String(Base64.getDecoder().decode(it)) }
+        .orEmpty()
+    val overridesUrl = dartDefines.any { it.startsWith("API_BASE_URL=") }
+    val flavorSource = rootProject.file("../lib/flavor.dart")
+    val urlIsPlaceholder =
+        flavorSource.exists() && flavorSource.readText().contains("PLACEHOLDER")
+    if (urlIsPlaceholder && !overridesUrl) {
+        System.err.println(
+            "WARNING: this prod release talks to the PLACEHOLDER API URL in " +
+                "lib/flavor.dart. Set the real one, or pass " +
+                "--dart-define=API_BASE_URL=https://..., before a real release."
+        )
+    }
 }
