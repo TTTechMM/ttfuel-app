@@ -447,6 +447,38 @@ class L10nMy extends L10n {
   String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';
 
   @override
+  String get recordTransaction => 'အရောင်းအဝယ် မှတ်ရန်';
+
+  @override
+  String newTransaction(String type) {
+    return '$type အသစ်';
+  }
+
+  @override
+  String get transactedAt => 'ရက်စွဲနှင့် အချိန်';
+
+  @override
+  String get totalLiter => 'စုစုပေါင်း လီတာ';
+
+  @override
+  String get totalAmount => 'စုစုပေါင်း ငွေပမာဏ';
+
+  @override
+  String get chooseStationFirst => 'ဆီဆိုင်ကို အရင်ရွေးပါ';
+
+  @override
+  String get fieldRequired => 'ဖြည့်ရန် လိုအပ်သည်';
+
+  @override
+  String get fieldBelowMinimum => 'အနည်းဆုံး 0.01 ဖြစ်ရမည်';
+
+  @override
+  String get fieldInFuture => 'အနာဂတ်အချိန် မဖြစ်ရပါ';
+
+  @override
+  String get transactionRecorded => 'အရောင်းအဝယ် မှတ်တမ်းတင်ပြီးပါပြီ။';
+
+  @override
   String get addFuelPump => 'ဆီပန့် ထည့်ရန်';
 
   @override

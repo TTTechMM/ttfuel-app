@@ -457,6 +457,38 @@ class L10nEn extends L10n {
   String get nothingInPeriod => 'Nothing in this period';
 
   @override
+  String get recordTransaction => 'Record a transaction';
+
+  @override
+  String newTransaction(String type) {
+    return 'New $type';
+  }
+
+  @override
+  String get transactedAt => 'Date and time';
+
+  @override
+  String get totalLiter => 'Total liters';
+
+  @override
+  String get totalAmount => 'Total amount';
+
+  @override
+  String get chooseStationFirst => 'Choose a station first';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get fieldBelowMinimum => 'Must be at least 0.01';
+
+  @override
+  String get fieldInFuture => 'Can\'t be in the future';
+
+  @override
+  String get transactionRecorded => 'Transaction recorded.';
+
+  @override
   String get addFuelPump => 'Add fuel pump';
 
   @override
