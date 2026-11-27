@@ -146,4 +146,94 @@ class L10nEn extends L10n {
   @override
   String get passwordChanged =>
       'Password changed. Your other devices have been signed out.';
+
+  @override
+  String get transactionTypeBuy => 'Buy';
+
+  @override
+  String get transactionTypeSell => 'Sell';
+
+  @override
+  String get transactionTypeExpense => 'Expense';
+
+  @override
+  String get companyLevel => 'Company-level';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get noTransactions => 'No transactions in this period';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get fuelType => 'Fuel type';
+
+  @override
+  String get allFuelTypes => 'All fuel types';
+
+  @override
+  String get transactionType => 'Type';
+
+  @override
+  String get allTransactionTypes => 'All types';
+
+  @override
+  String get deletedTransactions => 'Deleted transactions';
+
+  @override
+  String get deletedExclude => 'Leave out';
+
+  @override
+  String get deletedInclude => 'Include';
+
+  @override
+  String get deletedOnly => 'Only';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get transaction => 'Transaction';
+
+  @override
+  String get fuelTank => 'Fuel tank';
+
+  @override
+  String get fuelPump => 'Fuel pump';
+
+  @override
+  String get employee => 'Employee';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get startedAt => 'Started';
+
+  @override
+  String get endedAt => 'Ended';
+
+  @override
+  String get literPrice => 'Liter price';
+
+  @override
+  String get liters => 'Liters';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get createdAt => 'Recorded';
+
+  @override
+  String get updatedAt => 'Last changed';
+
+  @override
+  String get deletedAt => 'Deleted on';
 }

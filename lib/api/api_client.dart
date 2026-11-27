@@ -40,9 +40,26 @@ class ApiClient {
   Future<void> delete(String path) =>
       _send(() => _dio.delete<Object?>(path), (_) {});
 
+  /// One page of a list endpoint, each item read with [decodeItem].
+  Future<Page<T>> getPage<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? item) decodeItem,
+  }) => _sendBody(
+    () => _dio.get<Object?>(path, queryParameters: query),
+    (body) => Page([
+      for (final item in body['data'] as List) decodeItem(item),
+    ], nextPage: (body['meta'] as Map<String, Object?>)['nextPage'] as int?),
+  );
+
   Future<T> _send<T>(
     Future<Response<Object?>> Function() request,
     T Function(Object? data) decode,
+  ) => _sendBody(request, (body) => decode(body['data']));
+
+  Future<T> _sendBody<T>(
+    Future<Response<Object?>> Function() request,
+    T Function(Map<String, Object?> body) decode,
   ) async {
     final Response<Object?> response;
     try {
@@ -51,11 +68,19 @@ class ApiClient {
       throw ApiFailure.from(e);
     }
     try {
-      return decode((response.data as Map<String, Object?>)['data']);
+      return decode(response.data as Map<String, Object?>);
     } on TypeError {
       throw const UnknownFailure(null);
     }
   }
+}
+
+/// A page of a list, and the page after it (`meta.nextPage`), if any.
+class Page<T> {
+  const Page(this.items, {required this.nextPage});
+
+  final List<T> items;
+  final int? nextPage;
 }
 
 /// How long to wait for a connection before calling the phone [Offline].

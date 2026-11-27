@@ -148,4 +148,94 @@ class L10nMy extends L10n {
   @override
   String get passwordChanged =>
       'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
+
+  @override
+  String get transactionTypeBuy => 'ဝယ်';
+
+  @override
+  String get transactionTypeSell => 'ရောင်း';
+
+  @override
+  String get transactionTypeExpense => 'အသုံးစရိတ်';
+
+  @override
+  String get companyLevel => 'ကုမ္ပဏီ';
+
+  @override
+  String get deleted => 'ဖျက်ထားသည်';
+
+  @override
+  String get noTransactions => 'ဤကာလတွင် အရောင်းအဝယ် မရှိပါ';
+
+  @override
+  String get filter => 'စစ်ထုတ်ရန်';
+
+  @override
+  String get fuelType => 'ဆီအမျိုးအစား';
+
+  @override
+  String get allFuelTypes => 'ဆီအမျိုးအစားအားလုံး';
+
+  @override
+  String get transactionType => 'အမျိုးအစား';
+
+  @override
+  String get allTransactionTypes => 'အမျိုးအစားအားလုံး';
+
+  @override
+  String get deletedTransactions => 'ဖျက်ထားသော အရောင်းအဝယ်များ';
+
+  @override
+  String get deletedExclude => 'မပါ';
+
+  @override
+  String get deletedInclude => 'ပါ';
+
+  @override
+  String get deletedOnly => 'သာ';
+
+  @override
+  String get apply => 'အသုံးပြုရန်';
+
+  @override
+  String get transaction => 'အရောင်းအဝယ်';
+
+  @override
+  String get fuelTank => 'ဆီတိုင်ကီ';
+
+  @override
+  String get fuelPump => 'ဆီပန့်';
+
+  @override
+  String get employee => 'ဝန်ထမ်း';
+
+  @override
+  String get date => 'ရက်စွဲ';
+
+  @override
+  String get startedAt => 'စတင်ချိန်';
+
+  @override
+  String get endedAt => 'ပြီးဆုံးချိန်';
+
+  @override
+  String get literPrice => 'တစ်လီတာဈေး';
+
+  @override
+  String get liters => 'လီတာ';
+
+  @override
+  String get amount => 'ငွေပမာဏ';
+
+  @override
+  String get note => 'မှတ်ချက်';
+
+  @override
+  String get createdAt => 'မှတ်တမ်းတင်ချိန်';
+
+  @override
+  String get updatedAt => 'နောက်ဆုံးပြင်ဆင်ချိန်';
+
+  @override
+  String get deletedAt => 'ဖျက်ချိန်';
 }
