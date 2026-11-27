@@ -148,4 +148,34 @@ class L10nMy extends L10n {
   @override
   String get passwordChanged =>
       'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
+
+  @override
+  String get users => 'အသုံးပြုသူများ';
+
+  @override
+  String get roleEmployee => 'ဝန်ထမ်း';
+
+  @override
+  String get role => 'ရာထူး';
+
+  @override
+  String get email => 'အီးမေးလ်';
+
+  @override
+  String get statusActive => 'အလုပ်ဆင်းနေသူ';
+
+  @override
+  String get statusInactive => 'အလုပ်မဆင်းတော့သူ';
+
+  @override
+  String get searchUsers => 'အမည်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာရန်';
+
+  @override
+  String get noUsers => 'အသုံးပြုသူ မရှိပါ';
+
+  @override
+  String get addUser => 'အသုံးပြုသူ ထည့်ရန်';
+
+  @override
+  String get userAdded => 'အသုံးပြုသူ ထည့်ပြီးပါပြီ။';
 }

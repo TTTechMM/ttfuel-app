@@ -46,5 +46,16 @@
   "changePassword": "Change password",
   "currentPassword": "Current password",
   "newPassword": "New password",
-  "passwordChanged": "Password changed. Your other devices have been signed out."
+  "passwordChanged": "Password changed. Your other devices have been signed out.",
+  "users": "Users",
+  "@users": {"description": "The More item and screen listing the people this role manages."},
+  "roleEmployee": "Employee",
+  "role": "Role",
+  "email": "Email",
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "searchUsers": "Search by name, email or phone",
+  "noUsers": "No users",
+  "addUser": "Add user",
+  "userAdded": "User added."
 }
