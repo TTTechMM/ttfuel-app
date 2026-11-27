@@ -5,6 +5,9 @@ import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
+import '../../widgets/tank_bar.dart';
+import '../profit/profit_data.dart';
+import '../profit/profit_screen.dart';
 import 'home_data.dart';
 import 'home_filter.dart';
 
@@ -20,30 +23,37 @@ class HomeScreen extends StatelessWidget {
       body: PullToRefresh(
         providers: [
           transactionSummaryProvider,
+          profitSummaryProvider,
           stockProvider,
           stationOptionsProvider,
         ],
-        child: ListView(
+        // Not a lazy ListView: a section scrolled out of sight would drop
+        // its data and load it again on the way back.
+        child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
-          children: [
-            const _FilterBar(),
-            const SizedBox(height: 8),
-            AsyncSection(
-              provider: transactionSummaryProvider,
-              builder: (_, summary) => _Totals(summary),
-            ),
-            // The Profit card goes here, reading homeFilterProvider too.
-            const SizedBox(height: 24),
-            Text(
-              context.l10n.fuelTankStock,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            AsyncSection(
-              provider: stockProvider,
-              builder: (_, stations) => _Stock(stations),
-            ),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _FilterBar(),
+              const SizedBox(height: 8),
+              AsyncSection(
+                provider: transactionSummaryProvider,
+                builder: (_, summary) => _Totals(summary),
+              ),
+              const SizedBox(height: 8),
+              const ProfitCard(),
+              const SizedBox(height: 24),
+              Text(
+                context.l10n.fuelTankStock,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              AsyncSection(
+                provider: stockProvider,
+                builder: (_, stations) => _Stock(stations),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -177,46 +187,12 @@ class _Stock extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(context.l10n.noFuelTanks),
                     ),
-                  for (final tank in station.tanks) _TankBar(tank),
+                  for (final tank in station.tanks) TankBar(tank),
                 ],
               ),
             ),
           ),
       ],
-    );
-  }
-}
-
-class _TankBar extends StatelessWidget {
-  const _TankBar(this.tank);
-
-  final TankStock tank;
-
-  @override
-  Widget build(BuildContext context) {
-    final stock =
-        '${formatLiters(tank.currentAmount)} / ${formatLiters(tank.capacity)}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(tank.name)),
-              Text(context.l10n.fuelTypeLabel(tank.fuelType)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(
-            value: tank.fill,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(5),
-          ),
-          const SizedBox(height: 4),
-          Text(stock, textAlign: TextAlign.end),
-        ],
-      ),
     );
   }
 }

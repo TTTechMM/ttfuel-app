@@ -367,6 +367,234 @@ abstract class L10n {
   /// **'Password changed. Your other devices have been signed out.'**
   String get passwordChanged;
 
+  /// No description provided for @transactionTypeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get transactionTypeBuy;
+
+  /// No description provided for @transactionTypeSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get transactionTypeSell;
+
+  /// No description provided for @transactionTypeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get transactionTypeExpense;
+
+  /// Shown in place of a station for a Company-level Expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Company-level'**
+  String get companyLevel;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period'**
+  String get noTransactions;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @fuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel type'**
+  String get fuelType;
+
+  /// No description provided for @allFuelTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All fuel types'**
+  String get allFuelTypes;
+
+  /// No description provided for @transactionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get transactionType;
+
+  /// No description provided for @allTransactionTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get allTransactionTypes;
+
+  /// No description provided for @deletedTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted transactions'**
+  String get deletedTransactions;
+
+  /// No description provided for @deletedExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get deletedExclude;
+
+  /// No description provided for @deletedInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get deletedInclude;
+
+  /// No description provided for @deletedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only'**
+  String get deletedOnly;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get transaction;
+
+  /// No description provided for @fuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank'**
+  String get fuelTank;
+
+  /// No description provided for @fuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pump'**
+  String get fuelPump;
+
+  /// No description provided for @employee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employee;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @startedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get startedAt;
+
+  /// No description provided for @endedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get endedAt;
+
+  /// No description provided for @literPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Liter price'**
+  String get literPrice;
+
+  /// No description provided for @liters.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters'**
+  String get liters;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @createdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get createdAt;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get updatedAt;
+
+  /// No description provided for @deletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted on'**
+  String get deletedAt;
+
+  /// No description provided for @searchStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stations'**
+  String get searchStations;
+
+  /// No description provided for @noStations.
+  ///
+  /// In en, this message translates to:
+  /// **'No stations'**
+  String get noStations;
+
+  /// No description provided for @stationEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{tanks, plural, =1{1 fuel tank} other{{tanks} fuel tanks}} · {pumps, plural, =1{1 fuel pump} other{{pumps} fuel pumps}}'**
+  String stationEquipment(int tanks, int pumps);
+
+  /// No description provided for @fuelTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tanks'**
+  String get fuelTanks;
+
+  /// No description provided for @fuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pumps'**
+  String get fuelPumps;
+
+  /// No description provided for @noFuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel pumps'**
+  String get noFuelPumps;
+
+  /// No description provided for @editStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit station'**
+  String get editStation;
+
+  /// What a fuel tank's fuel cost to buy (glossary: Current Cost).
+  ///
+  /// In en, this message translates to:
+  /// **'Current Cost: {amount}'**
+  String currentCostOf(String amount);
+
   /// The More item and screen listing the people this role manages.
   ///
   /// In en, this message translates to:
@@ -510,6 +738,72 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'User deleted.'**
   String get userDeleted;
+
+  /// Home's Profit card and the Profit breakdown screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get profit;
+
+  /// No description provided for @revenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get revenue;
+
+  /// No description provided for @costOfFuelSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of Fuel Sold'**
+  String get costOfFuelSold;
+
+  /// No description provided for @grossProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get grossProfit;
+
+  /// No description provided for @expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expenses;
+
+  /// A manager's expenses, which never include Company-level Expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Station expenses'**
+  String get stationExpenses;
+
+  /// No description provided for @netProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit'**
+  String get netProfit;
+
+  /// No description provided for @byStation.
+  ///
+  /// In en, this message translates to:
+  /// **'By station'**
+  String get byStation;
+
+  /// No description provided for @byFuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'By fuel type'**
+  String get byFuelType;
+
+  /// The profit row for sells whose fuel tank is gone from the record.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed fuel tank'**
+  String get removedFuelTank;
+
+  /// No description provided for @nothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get nothingInPeriod;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

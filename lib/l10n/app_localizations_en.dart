@@ -148,6 +148,136 @@ class L10nEn extends L10n {
       'Password changed. Your other devices have been signed out.';
 
   @override
+  String get transactionTypeBuy => 'Buy';
+
+  @override
+  String get transactionTypeSell => 'Sell';
+
+  @override
+  String get transactionTypeExpense => 'Expense';
+
+  @override
+  String get companyLevel => 'Company-level';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get noTransactions => 'No transactions in this period';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get fuelType => 'Fuel type';
+
+  @override
+  String get allFuelTypes => 'All fuel types';
+
+  @override
+  String get transactionType => 'Type';
+
+  @override
+  String get allTransactionTypes => 'All types';
+
+  @override
+  String get deletedTransactions => 'Deleted transactions';
+
+  @override
+  String get deletedExclude => 'Leave out';
+
+  @override
+  String get deletedInclude => 'Include';
+
+  @override
+  String get deletedOnly => 'Only';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get transaction => 'Transaction';
+
+  @override
+  String get fuelTank => 'Fuel tank';
+
+  @override
+  String get fuelPump => 'Fuel pump';
+
+  @override
+  String get employee => 'Employee';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get startedAt => 'Started';
+
+  @override
+  String get endedAt => 'Ended';
+
+  @override
+  String get literPrice => 'Liter price';
+
+  @override
+  String get liters => 'Liters';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get createdAt => 'Recorded';
+
+  @override
+  String get updatedAt => 'Last changed';
+
+  @override
+  String get deletedAt => 'Deleted on';
+
+  @override
+  String get searchStations => 'Search stations';
+
+  @override
+  String get noStations => 'No stations';
+
+  @override
+  String stationEquipment(int tanks, int pumps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tanks,
+      locale: localeName,
+      other: '$tanks fuel tanks',
+      one: '1 fuel tank',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pumps,
+      locale: localeName,
+      other: '$pumps fuel pumps',
+      one: '1 fuel pump',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get fuelTanks => 'Fuel tanks';
+
+  @override
+  String get fuelPumps => 'Fuel pumps';
+
+  @override
+  String get noFuelPumps => 'No fuel pumps';
+
+  @override
+  String get editStation => 'Edit station';
+
+  @override
+  String currentCostOf(String amount) {
+    return 'Current Cost: $amount';
+  }
+
+  @override
   String get users => 'Users';
 
   @override
@@ -225,4 +355,37 @@ class L10nEn extends L10n {
 
   @override
   String get userDeleted => 'User deleted.';
+
+  @override
+  String get profit => 'Profit';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get costOfFuelSold => 'Cost of Fuel Sold';
+
+  @override
+  String get grossProfit => 'Gross Profit';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get stationExpenses => 'Station expenses';
+
+  @override
+  String get netProfit => 'Net Profit';
+
+  @override
+  String get byStation => 'By station';
+
+  @override
+  String get byFuelType => 'By fuel type';
+
+  @override
+  String get removedFuelTank => 'Removed fuel tank';
+
+  @override
+  String get nothingInPeriod => 'Nothing in this period';
 }

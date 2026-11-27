@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../features/users/user.dart';
 import '../fuel_type.dart';
 import '../session/session.dart';
+import '../transaction_type.dart';
 import 'app_localizations.dart';
 
 export 'app_localizations.dart';
@@ -29,5 +30,11 @@ extension DomainLabels on L10n {
     FuelType.octane95 => fuelTypeOctane95,
     FuelType.diesel => fuelTypeDiesel,
     FuelType.premium => fuelTypePremium,
+  };
+
+  String transactionTypeLabel(TransactionType type) => switch (type) {
+    TransactionType.buy => transactionTypeBuy,
+    TransactionType.sell => transactionTypeSell,
+    TransactionType.expense => transactionTypeExpense,
   };
 }
