@@ -1,3 +1,4 @@
+import '../features/users/user.dart';
 import 'session.dart';
 
 /// The one place that answers "can this role see X". Screens ask these,
@@ -5,4 +6,18 @@ import 'session.dart';
 extension RoleRules on Role {
   /// Company (view and rename) is the owner's alone.
   bool get canManageCompany => this == Role.owner;
+
+  /// The roles this person sees in Users and may give a new user: managers
+  /// and employees for an owner, employees only for a manager.
+  List<UserRole> get manageableRoles => switch (this) {
+    Role.owner => const [UserRole.employee, UserRole.manager],
+    Role.manager => const [UserRole.employee],
+  };
+
+  /// Net Profit is the owner's alone.
+  bool get canSeeNetProfit => this == Role.owner;
+
+  /// A manager's expenses never include Company-level Expenses, so they are
+  /// station expenses only.
+  bool get seesCompanyLevelExpenses => this == Role.owner;
 }

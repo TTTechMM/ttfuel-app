@@ -167,9 +167,9 @@ class StationListController extends AsyncNotifier<StationList> {
             'size': _pageSize,
             if (_search.isNotEmpty) 'search': _search,
           },
-          decodeRow: StationRow.fromJson,
+          decodeItem: StationRow.fromJson,
         );
-    return StationList([...list.rows, ...page.rows], page.nextPage);
+    return StationList([...list.rows, ...page.items], page.nextPage);
   }
 }
 

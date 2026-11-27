@@ -414,6 +414,132 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Current Cost: {amount}'**
   String currentCostOf(String amount);
+
+  /// The More item and screen listing the people this role manages.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get users;
+
+  /// No description provided for @roleEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get roleEmployee;
+
+  /// No description provided for @role.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get role;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// No description provided for @statusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get statusInactive;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, email or phone'**
+  String get searchUsers;
+
+  /// No description provided for @noUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'No users'**
+  String get noUsers;
+
+  /// No description provided for @addUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add user'**
+  String get addUser;
+
+  /// No description provided for @userAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'User added.'**
+  String get userAdded;
+
+  /// Home's Profit card and the Profit breakdown screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get profit;
+
+  /// No description provided for @revenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get revenue;
+
+  /// No description provided for @costOfFuelSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of Fuel Sold'**
+  String get costOfFuelSold;
+
+  /// No description provided for @grossProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get grossProfit;
+
+  /// No description provided for @expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expenses;
+
+  /// A manager's expenses, which never include Company-level Expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Station expenses'**
+  String get stationExpenses;
+
+  /// No description provided for @netProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit'**
+  String get netProfit;
+
+  /// No description provided for @byStation.
+  ///
+  /// In en, this message translates to:
+  /// **'By station'**
+  String get byStation;
+
+  /// No description provided for @byFuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'By fuel type'**
+  String get byFuelType;
+
+  /// The profit row for sells whose fuel tank is gone from the record.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed fuel tank'**
+  String get removedFuelTank;
+
+  /// No description provided for @nothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get nothingInPeriod;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

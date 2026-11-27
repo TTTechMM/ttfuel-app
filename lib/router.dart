@@ -8,10 +8,13 @@ import 'features/account/profile_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
+import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
 import 'features/stations/station_list_screen.dart';
 import 'features/stations/station_routes.dart';
+import 'features/users/create_user_screen.dart';
+import 'features/users/users_screen.dart';
 import 'session/session.dart';
 import 'widgets/failure_view.dart';
 
@@ -77,6 +80,9 @@ final _tabs = [
     (l) => l.tabHome,
     Icons.home_outlined,
     screen: (_) => const HomeScreen(),
+    routes: [
+      GoRoute(path: ProfitScreen.path, builder: (_, _) => const ProfitScreen()),
+    ],
   ),
   ShellTab(
     '/transactions',
@@ -96,6 +102,16 @@ final _tabs = [
     Icons.menu,
     screen: (_) => const MoreScreen(),
     routes: [
+      GoRoute(
+        path: UsersScreen.path,
+        builder: (_, _) => const UsersScreen(),
+        routes: [
+          GoRoute(
+            path: CreateUserScreen.path,
+            builder: (_, _) => const CreateUserScreen(),
+          ),
+        ],
+      ),
       GoRoute(
         path: CompanyScreen.path,
         builder: (_, _) => const CompanyScreen(),

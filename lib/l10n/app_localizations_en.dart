@@ -186,4 +186,67 @@ class L10nEn extends L10n {
   String currentCostOf(String amount) {
     return 'Current Cost: $amount';
   }
+
+  @override
+  String get users => 'Users';
+
+  @override
+  String get roleEmployee => 'Employee';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusInactive => 'Inactive';
+
+  @override
+  String get searchUsers => 'Search by name, email or phone';
+
+  @override
+  String get noUsers => 'No users';
+
+  @override
+  String get addUser => 'Add user';
+
+  @override
+  String get userAdded => 'User added.';
+
+  @override
+  String get profit => 'Profit';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get costOfFuelSold => 'Cost of Fuel Sold';
+
+  @override
+  String get grossProfit => 'Gross Profit';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get stationExpenses => 'Station expenses';
+
+  @override
+  String get netProfit => 'Net Profit';
+
+  @override
+  String get byStation => 'By station';
+
+  @override
+  String get byFuelType => 'By fuel type';
+
+  @override
+  String get removedFuelTank => 'Removed fuel tank';
+
+  @override
+  String get nothingInPeriod => 'Nothing in this period';
 }

@@ -176,4 +176,67 @@ class L10nMy extends L10n {
   String currentCostOf(String amount) {
     return 'လက်ရှိကုန်ကျစရိတ်: $amount';
   }
+
+  @override
+  String get users => 'အသုံးပြုသူများ';
+
+  @override
+  String get roleEmployee => 'ဝန်ထမ်း';
+
+  @override
+  String get role => 'ရာထူး';
+
+  @override
+  String get email => 'အီးမေးလ်';
+
+  @override
+  String get statusActive => 'အလုပ်ဆင်းနေသူ';
+
+  @override
+  String get statusInactive => 'အလုပ်မဆင်းတော့သူ';
+
+  @override
+  String get searchUsers => 'အမည်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာရန်';
+
+  @override
+  String get noUsers => 'အသုံးပြုသူ မရှိပါ';
+
+  @override
+  String get addUser => 'အသုံးပြုသူ ထည့်ရန်';
+
+  @override
+  String get userAdded => 'အသုံးပြုသူ ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get profit => 'အမြတ်';
+
+  @override
+  String get revenue => 'ဝင်ငွေ';
+
+  @override
+  String get costOfFuelSold => 'ရောင်းချသည့်ဆီ၏ ကုန်ကျစရိတ်';
+
+  @override
+  String get grossProfit => 'အကြမ်းအမြတ်';
+
+  @override
+  String get expenses => 'အသုံးစရိတ်';
+
+  @override
+  String get stationExpenses => 'ဆီဆိုင် အသုံးစရိတ်';
+
+  @override
+  String get netProfit => 'အသားတင်အမြတ်';
+
+  @override
+  String get byStation => 'ဆီဆိုင်အလိုက်';
+
+  @override
+  String get byFuelType => 'ဆီအမျိုးအစားအလိုက်';
+
+  @override
+  String get removedFuelTank => 'ဖယ်ရှားပြီး ဆီတိုင်ကီ';
+
+  @override
+  String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';
 }
