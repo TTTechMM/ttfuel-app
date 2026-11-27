@@ -176,4 +176,37 @@ class L10nEn extends L10n {
 
   @override
   String get userAdded => 'User added.';
+
+  @override
+  String get profit => 'Profit';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get costOfFuelSold => 'Cost of Fuel Sold';
+
+  @override
+  String get grossProfit => 'Gross Profit';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get stationExpenses => 'Station expenses';
+
+  @override
+  String get netProfit => 'Net Profit';
+
+  @override
+  String get byStation => 'By station';
+
+  @override
+  String get byFuelType => 'By fuel type';
+
+  @override
+  String get removedFuelTank => 'Removed fuel tank';
+
+  @override
+  String get nothingInPeriod => 'Nothing in this period';
 }
