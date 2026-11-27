@@ -34,6 +34,12 @@ class ApiClient {
     required T Function(Object? data) decode,
   }) => _send(() => _dio.post<Object?>(path, data: body), decode);
 
+  Future<T> patch<T>(
+    String path,
+    Map<String, Object?> body, {
+    required T Function(Object? data) decode,
+  }) => _send(() => _dio.patch<Object?>(path, data: body), decode);
+
   Future<void> delete(String path) =>
       _send(() => _dio.delete<Object?>(path), (_) {});
 

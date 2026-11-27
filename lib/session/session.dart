@@ -77,6 +77,21 @@ class SessionController extends AsyncNotifier<CurrentUser?> {
     state = const AsyncData(null);
   }
 
+  /// Shows [user] as the signed-in person after they edited their profile.
+  void profileChanged(CurrentUser user) {
+    if (state.value != null) state = AsyncData(user);
+  }
+
+  /// Changes the password. The API signs out every other device and hands
+  /// back a fresh token pair, which is stored so this phone stays signed in.
+  Future<void> changePassword(String current, String next) async {
+    final pair = await _api.patch('/auth/me/password', {
+      'currentPassword': current,
+      'newPassword': next,
+    }, decode: TokenPair.fromJson);
+    await _tokens.write(pair);
+  }
+
   /// Renews a signed-in session, as on each return to the app. A refusal
   /// ends the session; any other failure (no connection) is left for the
   /// next request to retry.
