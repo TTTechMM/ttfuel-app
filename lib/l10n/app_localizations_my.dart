@@ -378,4 +378,25 @@ class L10nMy extends L10n {
 
   @override
   String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';
+
+  @override
+  String get addFuelPump => 'ဆီပန့် ထည့်ရန်';
+
+  @override
+  String get editFuelPump => 'ဆီပန့် ပြင်ရန်';
+
+  @override
+  String get deleteFuelPump => 'ဆီပန့် ဖျက်ရန်';
+
+  @override
+  String deleteFuelPumpQuestion(String name) {
+    return '$name ကို ဖျက်မလား။';
+  }
+
+  @override
+  String get deleteFuelPumpExplained =>
+      'အရောင်း မှတ်တမ်းတင်ရာတွင် ပေါ်တော့မည် မဟုတ်ပါ။ ၎င်းဖြင့် မှတ်ထားပြီးသော အရောင်းအဝယ်များ ကျန်ရှိနေပါမည်။';
+
+  @override
+  String get fuelPumpDeleted => 'ဆီပန့် ဖျက်ပြီးပါပြီ။';
 }

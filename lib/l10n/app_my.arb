@@ -119,5 +119,11 @@
   "byStation": "ဆီဆိုင်အလိုက်",
   "byFuelType": "ဆီအမျိုးအစားအလိုက်",
   "removedFuelTank": "ဖယ်ရှားပြီး ဆီတိုင်ကီ",
-  "nothingInPeriod": "ဤကာလတွင် မရှိပါ"
+  "nothingInPeriod": "ဤကာလတွင် မရှိပါ",
+  "addFuelPump": "ဆီပန့် ထည့်ရန်",
+  "editFuelPump": "ဆီပန့် ပြင်ရန်",
+  "deleteFuelPump": "ဆီပန့် ဖျက်ရန်",
+  "deleteFuelPumpQuestion": "{name} ကို ဖျက်မလား။",
+  "deleteFuelPumpExplained": "အရောင်း မှတ်တမ်းတင်ရာတွင် ပေါ်တော့မည် မဟုတ်ပါ။ ၎င်းဖြင့် မှတ်ထားပြီးသော အရောင်းအဝယ်များ ကျန်ရှိနေပါမည်။",
+  "fuelPumpDeleted": "ဆီပန့် ဖျက်ပြီးပါပြီ။"
 }
