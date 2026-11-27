@@ -146,4 +146,34 @@ class L10nEn extends L10n {
   @override
   String get passwordChanged =>
       'Password changed. Your other devices have been signed out.';
+
+  @override
+  String get users => 'Users';
+
+  @override
+  String get roleEmployee => 'Employee';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusInactive => 'Inactive';
+
+  @override
+  String get searchUsers => 'Search by name, email or phone';
+
+  @override
+  String get noUsers => 'No users';
+
+  @override
+  String get addUser => 'Add user';
+
+  @override
+  String get userAdded => 'User added.';
 }

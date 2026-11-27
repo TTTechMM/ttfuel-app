@@ -1,0 +1,163 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../l10n/l10n.dart';
+import '../../widgets/failure_view.dart';
+import 'create_user_screen.dart';
+import 'user.dart';
+
+/// The people the signed-in role manages, with search and infinite scroll.
+class UsersScreen extends ConsumerStatefulWidget {
+  const UsersScreen({super.key});
+
+  /// The route's path under the More tab.
+  static const path = 'users';
+
+  @override
+  ConsumerState<UsersScreen> createState() => _UsersScreenState();
+}
+
+class _UsersScreenState extends ConsumerState<UsersScreen> {
+  /// How long typing pauses before the list is searched.
+  static const _searchDelay = Duration(milliseconds: 400);
+
+  String _search = '';
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _searchChanged(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(_searchDelay, () {
+      if (mounted) setState(() => _search = text.trim());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final provider = usersListProvider(_search);
+    final list = ref.watch(provider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.users)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () =>
+            context.go('/more/${UsersScreen.path}/${CreateUserScreen.path}'),
+        icon: const Icon(Icons.person_add_outlined),
+        label: Text(l10n.addUser),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              onChanged: _searchChanged,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.searchUsers,
+              ),
+            ),
+          ),
+          Expanded(
+            child: switch (list) {
+              AsyncValue(:final error?, isLoading: false) => FailureView(
+                error: error,
+                onRetry: () => ref.invalidate(provider),
+              ),
+              AsyncValue(:final value?) => RefreshIndicator(
+                onRefresh: () => ref.refresh(provider.future),
+                child: _UserList(
+                  list: value,
+                  onLoadMore: () => ref.read(provider.notifier).loadMore(),
+                ),
+              ),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserList extends StatelessWidget {
+  const _UserList({required this.list, required this.onLoadMore});
+
+  final UsersList list;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final users = list.users;
+    if (users.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Center(child: Text(l10n.noUsers)),
+          ),
+        ],
+      );
+    }
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: users.length + (list.hasMore ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index < users.length) return _UserTile(user: users[index]);
+        final failure = list.loadMoreFailure;
+        if (failure != null) {
+          return ListTile(
+            title: Text(failureMessage(l10n, failure)),
+            trailing: TextButton(
+              onPressed: onLoadMore,
+              child: Text(l10n.retry),
+            ),
+          );
+        }
+        // The end of the list came into view: fetch the next page.
+        if (!list.loadingMore) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => onLoadMore());
+        }
+        return const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      },
+    );
+  }
+}
+
+class _UserTile extends StatelessWidget {
+  const _UserTile({required this.user});
+
+  final ManagedUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final contact = user.phone ?? user.email;
+    return ListTile(
+      title: Text(user.name),
+      subtitle: Text([l10n.userRoleLabel(user.role), ?contact].join(' · ')),
+      trailing: Text(
+        user.active ? l10n.statusActive : l10n.statusInactive,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: user.active
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outline,
+        ),
+      ),
+    );
+  }
+}
