@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'fuel_pump_screen.dart';
 import 'station_detail_screen.dart';
 import 'station_edit_screen.dart';
 
@@ -13,6 +14,17 @@ final stationRoutes = <RouteBase>[
       GoRoute(
         path: StationEditScreen.path,
         builder: (_, state) => StationEditScreen(id: _id(state)),
+      ),
+      GoRoute(
+        path: FuelPumpScreen.addPath,
+        builder: (_, state) => FuelPumpScreen(stationId: _id(state)),
+      ),
+      GoRoute(
+        path: FuelPumpScreen.editPath,
+        builder: (_, state) => FuelPumpScreen(
+          stationId: _id(state),
+          pumpId: int.parse(state.pathParameters['pumpId']!),
+        ),
       ),
     ],
   ),

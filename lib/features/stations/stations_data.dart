@@ -52,8 +52,7 @@ class StationTank {
       stock: TankStock.fromJson(map),
       currentCost: parseDecimal(map['currentCost'] as String),
       pumps: [
-        for (final pump in map['fuelPumps'] as List)
-          (pump as Map<String, Object?>)['name'] as String,
+        for (final pump in map['fuelPumps'] as List) StationPump.fromJson(pump),
       ],
     );
   }
@@ -62,8 +61,21 @@ class StationTank {
   final TankStock stock;
   final Decimal currentCost;
 
-  /// The names of the fuel pumps that draw from this tank.
-  final List<String> pumps;
+  /// The fuel pumps that draw from this tank.
+  final List<StationPump> pumps;
+}
+
+/// A fuel pump on station detail.
+class StationPump {
+  const StationPump({required this.id, required this.name});
+
+  factory StationPump.fromJson(Object? json) {
+    final map = json as Map<String, Object?>;
+    return StationPump(id: map['id'] as int, name: map['name'] as String);
+  }
+
+  final int id;
+  final String name;
 }
 
 /// Loaded fresh each time a station opens (ADR-0001).

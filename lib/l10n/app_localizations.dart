@@ -547,6 +547,54 @@ abstract class L10n {
   /// **'Deleted on'**
   String get deletedAt;
 
+  /// No description provided for @editNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get editNote;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved.'**
+  String get noteSaved;
+
+  /// No description provided for @deleteTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction'**
+  String get deleteTransaction;
+
+  /// No description provided for @deleteTransactionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transaction?'**
+  String get deleteTransactionQuestion;
+
+  /// No description provided for @deleteBuyEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This will take {liters} out of {tank}. This can\'t be undone.'**
+  String deleteBuyEffect(String liters, String tank);
+
+  /// No description provided for @deleteSellEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This will return {liters} to {tank}. This can\'t be undone.'**
+  String deleteSellEffect(String liters, String tank);
+
+  /// No description provided for @deleteExpenseEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This has no effect on stock. This can\'t be undone.'**
+  String get deleteExpenseEffect;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted.'**
+  String get transactionDeleted;
+
   /// No description provided for @searchStations.
   ///
   /// In en, this message translates to:
@@ -654,6 +702,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'User added.'**
   String get userAdded;
+
+  /// No description provided for @editUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit user'**
+  String get editUser;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @userNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This user no longer exists, or isn\'t yours to manage.'**
+  String get userNotFound;
+
+  /// No description provided for @passwordKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the current password'**
+  String get passwordKeepHint;
+
+  /// No description provided for @makeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make inactive'**
+  String get makeInactive;
+
+  /// No description provided for @makeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make active'**
+  String get makeActive;
+
+  /// No description provided for @madeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now inactive.'**
+  String madeInactive(String name);
+
+  /// No description provided for @madeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now active.'**
+  String madeActive(String name);
+
+  /// No description provided for @deleteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete user'**
+  String get deleteUser;
+
+  /// No description provided for @deleteUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? They disappear from lists; their past transactions stay.'**
+  String deleteUserConfirm(String name);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @userDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'User deleted.'**
+  String get userDeleted;
 
   /// Home's Profit card and the Profit breakdown screen.
   ///
@@ -780,6 +912,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Transaction recorded.'**
   String get transactionRecorded;
+
+  /// No description provided for @addFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fuel pump'**
+  String get addFuelPump;
+
+  /// No description provided for @editFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fuel pump'**
+  String get editFuelPump;
+
+  /// No description provided for @deleteFuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fuel pump'**
+  String get deleteFuelPump;
+
+  /// No description provided for @deleteFuelPumpQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteFuelPumpQuestion(String name);
+
+  /// No description provided for @deleteFuelPumpExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer appear when recording a sell. Transactions already recorded on it are kept.'**
+  String get deleteFuelPumpExplained;
+
+  /// No description provided for @fuelPumpDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pump deleted.'**
+  String get fuelPumpDeleted;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

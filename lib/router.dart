@@ -16,7 +16,8 @@ import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
 import 'features/stations/station_list_screen.dart';
 import 'features/stations/station_routes.dart';
-import 'features/users/create_user_screen.dart';
+import 'features/users/user_detail_screen.dart';
+import 'features/users/user_form_screen.dart';
 import 'features/users/users_screen.dart';
 import 'session/session.dart';
 import 'transaction_type.dart';
@@ -127,6 +128,18 @@ final _tabs = [
           GoRoute(
             path: CreateUserScreen.path,
             builder: (_, _) => const CreateUserScreen(),
+          ),
+          GoRoute(
+            path: UserDetailScreen.path,
+            builder: (_, state) =>
+                UserDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            routes: [
+              GoRoute(
+                path: EditUserScreen.path,
+                builder: (_, state) =>
+                    EditUserScreen(id: int.parse(state.pathParameters['id']!)),
+              ),
+            ],
           ),
         ],
       ),

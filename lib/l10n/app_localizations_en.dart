@@ -238,6 +238,35 @@ class L10nEn extends L10n {
   String get deletedAt => 'Deleted on';
 
   @override
+  String get editNote => 'Edit note';
+
+  @override
+  String get noteSaved => 'Note saved.';
+
+  @override
+  String get deleteTransaction => 'Delete transaction';
+
+  @override
+  String get deleteTransactionQuestion => 'Delete this transaction?';
+
+  @override
+  String deleteBuyEffect(String liters, String tank) {
+    return 'This will take $liters out of $tank. This can\'t be undone.';
+  }
+
+  @override
+  String deleteSellEffect(String liters, String tank) {
+    return 'This will return $liters to $tank. This can\'t be undone.';
+  }
+
+  @override
+  String get deleteExpenseEffect =>
+      'This has no effect on stock. This can\'t be undone.';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted.';
+
+  @override
   String get searchStations => 'Search stations';
 
   @override
@@ -308,6 +337,55 @@ class L10nEn extends L10n {
   String get userAdded => 'User added.';
 
   @override
+  String get editUser => 'Edit user';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get userNotFound =>
+      'This user no longer exists, or isn\'t yours to manage.';
+
+  @override
+  String get passwordKeepHint => 'Leave blank to keep the current password';
+
+  @override
+  String get makeInactive => 'Make inactive';
+
+  @override
+  String get makeActive => 'Make active';
+
+  @override
+  String madeInactive(String name) {
+    return '$name is now inactive.';
+  }
+
+  @override
+  String madeActive(String name) {
+    return '$name is now active.';
+  }
+
+  @override
+  String get deleteUser => 'Delete user';
+
+  @override
+  String deleteUserConfirm(String name) {
+    return 'Delete $name? They disappear from lists; their past transactions stay.';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get userDeleted => 'User deleted.';
+
+  @override
   String get profit => 'Profit';
 
   @override
@@ -371,4 +449,25 @@ class L10nEn extends L10n {
 
   @override
   String get transactionRecorded => 'Transaction recorded.';
+
+  @override
+  String get addFuelPump => 'Add fuel pump';
+
+  @override
+  String get editFuelPump => 'Edit fuel pump';
+
+  @override
+  String get deleteFuelPump => 'Delete fuel pump';
+
+  @override
+  String deleteFuelPumpQuestion(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteFuelPumpExplained =>
+      'It will no longer appear when recording a sell. Transactions already recorded on it are kept.';
+
+  @override
+  String get fuelPumpDeleted => 'Fuel pump deleted.';
 }
