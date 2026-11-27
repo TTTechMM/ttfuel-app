@@ -148,4 +148,37 @@ class L10nMy extends L10n {
   @override
   String get passwordChanged =>
       'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
+
+  @override
+  String get profit => 'အမြတ်';
+
+  @override
+  String get revenue => 'ဝင်ငွေ';
+
+  @override
+  String get costOfFuelSold => 'ရောင်းချသည့်ဆီ၏ ကုန်ကျစရိတ်';
+
+  @override
+  String get grossProfit => 'အကြမ်းအမြတ်';
+
+  @override
+  String get expenses => 'အသုံးစရိတ်';
+
+  @override
+  String get stationExpenses => 'ဆီဆိုင် အသုံးစရိတ်';
+
+  @override
+  String get netProfit => 'အသားတင်အမြတ်';
+
+  @override
+  String get byStation => 'ဆီဆိုင်အလိုက်';
+
+  @override
+  String get byFuelType => 'ဆီအမျိုးအစားအလိုက်';
+
+  @override
+  String get removedFuelTank => 'ဖယ်ရှားပြီး ဆီတိုင်ကီ';
+
+  @override
+  String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';
 }

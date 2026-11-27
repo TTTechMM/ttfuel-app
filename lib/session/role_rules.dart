@@ -5,4 +5,11 @@ import 'session.dart';
 extension RoleRules on Role {
   /// Company (view and rename) is the owner's alone.
   bool get canManageCompany => this == Role.owner;
+
+  /// Net Profit is the owner's alone.
+  bool get canSeeNetProfit => this == Role.owner;
+
+  /// A manager's expenses never include Company-level Expenses, so they are
+  /// station expenses only.
+  bool get seesCompanyLevelExpenses => this == Role.owner;
 }

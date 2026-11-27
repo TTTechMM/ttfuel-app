@@ -46,5 +46,19 @@
   "changePassword": "Change password",
   "currentPassword": "Current password",
   "newPassword": "New password",
-  "passwordChanged": "Password changed. Your other devices have been signed out."
+  "passwordChanged": "Password changed. Your other devices have been signed out.",
+  "profit": "Profit",
+  "@profit": {"description": "Home's Profit card and the Profit breakdown screen."},
+  "revenue": "Revenue",
+  "costOfFuelSold": "Cost of Fuel Sold",
+  "grossProfit": "Gross Profit",
+  "expenses": "Expenses",
+  "stationExpenses": "Station expenses",
+  "@stationExpenses": {"description": "A manager's expenses, which never include Company-level Expenses."},
+  "netProfit": "Net Profit",
+  "byStation": "By station",
+  "byFuelType": "By fuel type",
+  "removedFuelTank": "Removed fuel tank",
+  "@removedFuelTank": {"description": "The profit row for sells whose fuel tank is gone from the record."},
+  "nothingInPeriod": "Nothing in this period"
 }

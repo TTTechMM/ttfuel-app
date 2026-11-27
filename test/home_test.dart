@@ -58,11 +58,22 @@ final stationOptionsJson = envelope([
   {'id': 2, 'name': 'Mayangone Station'},
 ]);
 
+/// `GET /profit/summary` for an owner's empty period.
+final zeroProfitJson = envelope({
+  'revenue': '0.00',
+  'costOfFuelSold': '0.00',
+  'grossProfit': '0.00',
+  'expenses': '0.00',
+  'netProfit': '0.00',
+  'uncostedSellCount': 0,
+});
+
 /// A signed-in owner whose Home loads successfully.
 FakeApi homeApi() => FakeApi()
   ..on('POST', '/auth/refresh', 200, renewedTokenJson)
   ..on('GET', '/auth/me', 200, meJson())
   ..on('GET', '/transactions/summary', 200, summaryJson())
+  ..on('GET', '/profit/summary', 200, zeroProfitJson)
   ..on('GET', '/stations', 200, stationsJson)
   ..on('GET', '/options/stations', 200, stationOptionsJson);
 
@@ -188,20 +199,22 @@ void main() {
   testWidgets('offline Home says so, and Retry loads it', (tester) async {
     final api = homeApi()
       ..offline('GET', '/transactions/summary')
+      ..offline('GET', '/profit/summary')
       ..offline('GET', '/stations');
     await pumpHome(tester, api);
 
     const noConnection = 'No connection. Check your internet and try again.';
-    expect(find.text(noConnection), findsNWidgets(2));
+    expect(find.text(noConnection), findsNWidgets(3));
 
     api
       ..on('GET', '/transactions/summary', 200, summaryJson())
+      ..on('GET', '/profit/summary', 200, zeroProfitJson)
       ..on('GET', '/stations', 200, stationsJson);
-    await tester.tap(find.text('Retry').first);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Retry'), 200);
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.scrollUntilVisible(find.text('Retry').first, 200);
+      await tester.tap(find.text('Retry').first);
+      await tester.pumpAndSettle();
+    }
 
     expect(find.text(noConnection), findsNothing);
     expect(find.text('12,500,000 Ks'), findsOneWidget);

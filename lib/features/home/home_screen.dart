@@ -5,6 +5,8 @@ import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
+import '../profit/profit_data.dart';
+import '../profit/profit_screen.dart';
 import 'home_data.dart';
 import 'home_filter.dart';
 
@@ -20,30 +22,37 @@ class HomeScreen extends StatelessWidget {
       body: PullToRefresh(
         providers: [
           transactionSummaryProvider,
+          profitSummaryProvider,
           stockProvider,
           stationOptionsProvider,
         ],
-        child: ListView(
+        // Not a lazy ListView: a section scrolled out of sight would drop
+        // its data and load it again on the way back.
+        child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
-          children: [
-            const _FilterBar(),
-            const SizedBox(height: 8),
-            AsyncSection(
-              provider: transactionSummaryProvider,
-              builder: (_, summary) => _Totals(summary),
-            ),
-            // The Profit card goes here, reading homeFilterProvider too.
-            const SizedBox(height: 24),
-            Text(
-              context.l10n.fuelTankStock,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            AsyncSection(
-              provider: stockProvider,
-              builder: (_, stations) => _Stock(stations),
-            ),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _FilterBar(),
+              const SizedBox(height: 8),
+              AsyncSection(
+                provider: transactionSummaryProvider,
+                builder: (_, summary) => _Totals(summary),
+              ),
+              const SizedBox(height: 8),
+              const ProfitCard(),
+              const SizedBox(height: 24),
+              Text(
+                context.l10n.fuelTankStock,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              AsyncSection(
+                provider: stockProvider,
+                builder: (_, stations) => _Stock(stations),
+              ),
+            ],
+          ),
         ),
       ),
     );

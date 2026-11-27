@@ -8,6 +8,7 @@ import 'features/account/profile_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
+import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
 import 'session/session.dart';
@@ -75,6 +76,9 @@ final _tabs = [
     (l) => l.tabHome,
     Icons.home_outlined,
     screen: (_) => const HomeScreen(),
+    routes: [
+      GoRoute(path: ProfitScreen.path, builder: (_, _) => const ProfitScreen()),
+    ],
   ),
   ShellTab(
     '/transactions',
