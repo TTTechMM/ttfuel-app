@@ -211,6 +211,90 @@ abstract class L10n {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @period.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get period;
+
+  /// No description provided for @station.
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get station;
+
+  /// No description provided for @allStations.
+  ///
+  /// In en, this message translates to:
+  /// **'All stations'**
+  String get allStations;
+
+  /// No description provided for @buyAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy amount'**
+  String get buyAmount;
+
+  /// No description provided for @sellAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell amount'**
+  String get sellAmount;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense amount'**
+  String get expenseAmount;
+
+  /// No description provided for @litersBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters bought'**
+  String get litersBought;
+
+  /// No description provided for @litersSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters sold'**
+  String get litersSold;
+
+  /// No description provided for @fuelTankStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank stock'**
+  String get fuelTankStock;
+
+  /// No description provided for @noFuelTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel tanks'**
+  String get noFuelTanks;
+
+  /// No description provided for @fuelTypeOctane92.
+  ///
+  /// In en, this message translates to:
+  /// **'Octane 92'**
+  String get fuelTypeOctane92;
+
+  /// No description provided for @fuelTypeOctane95.
+  ///
+  /// In en, this message translates to:
+  /// **'Octane 95'**
+  String get fuelTypeOctane95;
+
+  /// No description provided for @fuelTypeDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get fuelTypeDiesel;
+
+  /// No description provided for @fuelTypePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get fuelTypePremium;
+
   /// The owner-only More item and screen for the company's details.
   ///
   /// In en, this message translates to:

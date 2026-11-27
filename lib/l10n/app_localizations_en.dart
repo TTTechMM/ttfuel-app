@@ -69,6 +69,48 @@ class L10nEn extends L10n {
   String get language => 'Language';
 
   @override
+  String get period => 'Period';
+
+  @override
+  String get station => 'Station';
+
+  @override
+  String get allStations => 'All stations';
+
+  @override
+  String get buyAmount => 'Buy amount';
+
+  @override
+  String get sellAmount => 'Sell amount';
+
+  @override
+  String get expenseAmount => 'Expense amount';
+
+  @override
+  String get litersBought => 'Liters bought';
+
+  @override
+  String get litersSold => 'Liters sold';
+
+  @override
+  String get fuelTankStock => 'Fuel tank stock';
+
+  @override
+  String get noFuelTanks => 'No fuel tanks';
+
+  @override
+  String get fuelTypeOctane92 => 'Octane 92';
+
+  @override
+  String get fuelTypeOctane95 => 'Octane 95';
+
+  @override
+  String get fuelTypeDiesel => 'Diesel';
+
+  @override
+  String get fuelTypePremium => 'Premium';
+
+  @override
   String get company => 'Company';
 
   @override

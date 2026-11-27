@@ -71,6 +71,48 @@ class L10nMy extends L10n {
   String get language => 'ဘာသာစကား';
 
   @override
+  String get period => 'ကာလ';
+
+  @override
+  String get station => 'ဆီဆိုင်';
+
+  @override
+  String get allStations => 'ဆီဆိုင်အားလုံး';
+
+  @override
+  String get buyAmount => 'ဝယ်ယူငွေ';
+
+  @override
+  String get sellAmount => 'ရောင်းရငွေ';
+
+  @override
+  String get expenseAmount => 'အသုံးစရိတ်';
+
+  @override
+  String get litersBought => 'ဝယ်ယူသည့် လီတာ';
+
+  @override
+  String get litersSold => 'ရောင်းချသည့် လီတာ';
+
+  @override
+  String get fuelTankStock => 'ဆီတိုင်ကီ လက်ကျန်';
+
+  @override
+  String get noFuelTanks => 'ဆီတိုင်ကီ မရှိပါ';
+
+  @override
+  String get fuelTypeOctane92 => 'အောက်တိန်း 92';
+
+  @override
+  String get fuelTypeOctane95 => 'အောက်တိန်း 95';
+
+  @override
+  String get fuelTypeDiesel => 'ဒီဇယ်';
+
+  @override
+  String get fuelTypePremium => 'ပရီမီယံ';
+
+  @override
   String get company => 'ကုမ္ပဏီ';
 
   @override
