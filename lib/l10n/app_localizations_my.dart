@@ -291,6 +291,54 @@ class L10nMy extends L10n {
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';
 
   @override
+  String get addFuelTank => 'ဆီတိုင်ကီ ထည့်ရန်';
+
+  @override
+  String get editFuelTank => 'ဆီတိုင်ကီ ပြင်ရန်';
+
+  @override
+  String get deleteFuelTank => 'ဆီတိုင်ကီ ဖျက်ရန်';
+
+  @override
+  String get fuelTankActions => 'ဆီတိုင်ကီ လုပ်ဆောင်ချက်များ';
+
+  @override
+  String get edit => 'ပြင်ရန်';
+
+  @override
+  String get delete => 'ဖျက်ရန်';
+
+  @override
+  String get cancel => 'မလုပ်တော့ပါ';
+
+  @override
+  String get ok => 'အိုကေ';
+
+  @override
+  String get capacityLiters => 'ဆံ့နိုင်မှု (လီတာ)';
+
+  @override
+  String get capacityTooSmall => 'အနည်းဆုံး 0.01 လီတာ ထည့်ပါ။';
+
+  @override
+  String get fuelTypeLocked =>
+      'ဆီအမျိုးအစား ပြောင်းရန် ဆီတိုင်ကီကို အရင် ကုန်အောင် လုပ်ပါ';
+
+  @override
+  String get fuelTankAdded => 'ဆီတိုင်ကီ ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get fuelTankDeleted => 'ဆီတိုင်ကီ ဖျက်ပြီးပါပြီ။';
+
+  @override
+  String deleteFuelTankConfirm(String name) {
+    return '$name ကို ဖျက်မလား။ ပြန်ယူ၍ မရပါ။';
+  }
+
+  @override
+  String get cantDeleteFuelTank => 'ဆီတိုင်ကီ ဖျက်၍ မရပါ';
+
+  @override
   String currentCostOf(String amount) {
     return 'လက်ရှိကုန်ကျစရိတ်: $amount';
   }
@@ -329,9 +377,6 @@ class L10nMy extends L10n {
   String get editUser => 'အသုံးပြုသူ ပြင်ရန်';
 
   @override
-  String get edit => 'ပြင်ရန်';
-
-  @override
   String get status => 'အခြေအနေ';
 
   @override
@@ -364,12 +409,6 @@ class L10nMy extends L10n {
   String deleteUserConfirm(String name) {
     return '$name ကို ဖျက်မလား။ စာရင်းများမှ ပျောက်သွားမည်ဖြစ်ပြီး ယခင် အရောင်းအဝယ်များ ဆက်ရှိနေပါမည်။';
   }
-
-  @override
-  String get cancel => 'မလုပ်တော့ပါ';
-
-  @override
-  String get delete => 'ဖျက်ရန်';
 
   @override
   String get userDeleted => 'အသုံးပြုသူ ဖျက်ပြီးပါပြီ။';

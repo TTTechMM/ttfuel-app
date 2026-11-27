@@ -302,6 +302,53 @@ class L10nEn extends L10n {
   String get editStation => 'Edit station';
 
   @override
+  String get addFuelTank => 'Add fuel tank';
+
+  @override
+  String get editFuelTank => 'Edit fuel tank';
+
+  @override
+  String get deleteFuelTank => 'Delete fuel tank';
+
+  @override
+  String get fuelTankActions => 'Fuel tank actions';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get capacityLiters => 'Capacity (L)';
+
+  @override
+  String get capacityTooSmall => 'Enter at least 0.01 L.';
+
+  @override
+  String get fuelTypeLocked => 'Empty the tank to change its fuel type';
+
+  @override
+  String get fuelTankAdded => 'Fuel tank added.';
+
+  @override
+  String get fuelTankDeleted => 'Fuel tank deleted.';
+
+  @override
+  String deleteFuelTankConfirm(String name) {
+    return 'Delete $name? This can\'t be undone.';
+  }
+
+  @override
+  String get cantDeleteFuelTank => 'Can\'t delete fuel tank';
+
+  @override
   String currentCostOf(String amount) {
     return 'Current Cost: $amount';
   }
@@ -340,9 +387,6 @@ class L10nEn extends L10n {
   String get editUser => 'Edit user';
 
   @override
-  String get edit => 'Edit';
-
-  @override
   String get status => 'Status';
 
   @override
@@ -375,12 +419,6 @@ class L10nEn extends L10n {
   String deleteUserConfirm(String name) {
     return 'Delete $name? They disappear from lists; their past transactions stay.';
   }
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
-  String get delete => 'Delete';
 
   @override
   String get userDeleted => 'User deleted.';
