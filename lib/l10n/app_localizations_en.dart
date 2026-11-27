@@ -264,13 +264,47 @@ class L10nEn extends L10n {
       'This has no effect on stock. This can\'t be undone.';
 
   @override
-  String get delete => 'Delete';
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
   String get transactionDeleted => 'Transaction deleted.';
+
+  @override
+  String get searchStations => 'Search stations';
+
+  @override
+  String get noStations => 'No stations';
+
+  @override
+  String stationEquipment(int tanks, int pumps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tanks,
+      locale: localeName,
+      other: '$tanks fuel tanks',
+      one: '1 fuel tank',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pumps,
+      locale: localeName,
+      other: '$pumps fuel pumps',
+      one: '1 fuel pump',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get fuelTanks => 'Fuel tanks';
+
+  @override
+  String get fuelPumps => 'Fuel pumps';
+
+  @override
+  String get noFuelPumps => 'No fuel pumps';
+
+  @override
+  String get editStation => 'Edit station';
+
+  @override
+  String currentCostOf(String amount) {
+    return 'Current Cost: $amount';
+  }
 
   @override
   String get users => 'Users';
@@ -301,6 +335,55 @@ class L10nEn extends L10n {
 
   @override
   String get userAdded => 'User added.';
+
+  @override
+  String get editUser => 'Edit user';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get userNotFound =>
+      'This user no longer exists, or isn\'t yours to manage.';
+
+  @override
+  String get passwordKeepHint => 'Leave blank to keep the current password';
+
+  @override
+  String get makeInactive => 'Make inactive';
+
+  @override
+  String get makeActive => 'Make active';
+
+  @override
+  String madeInactive(String name) {
+    return '$name is now inactive.';
+  }
+
+  @override
+  String madeActive(String name) {
+    return '$name is now active.';
+  }
+
+  @override
+  String get deleteUser => 'Delete user';
+
+  @override
+  String deleteUserConfirm(String name) {
+    return 'Delete $name? They disappear from lists; their past transactions stay.';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get userDeleted => 'User deleted.';
 
   @override
   String get profit => 'Profit';

@@ -281,4 +281,164 @@ void main() {
 
     expect(find.text('Mya Mya'), findsOneWidget);
   });
+
+  Future<void> openUser(WidgetTester tester, FakeApi api, String name) async {
+    await openUsers(tester, api);
+    await tester.tap(find.text(name));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('editing a user sends their changed details', (tester) async {
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
+      ..on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya')))
+      ..on('PATCH', '/users/3', 200, envelope(userJson(3, 'Mya Mya Win')));
+    await openUser(tester, api, 'Mya Mya');
+
+    expect(find.text('09111222333'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(fieldLabelled('Email'), findsNothing);
+    await tester.enterText(fieldLabelled('Name'), 'Mya Mya Win');
+    await tester.enterText(fieldLabelled('Address'), 'Bago');
+    api.on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya Win')));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('PATCH', '/users/3').single.data, {
+      'name': 'Mya Mya Win',
+      'role': 'employee',
+      'phone': '09111222333',
+      'address': 'Bago',
+    });
+    expect(find.text('Saved.'), findsOneWidget);
+    expect(find.text('Mya Mya Win'), findsOneWidget);
+  });
+
+  testWidgets('editing a manager keeps their password when left blank, '
+      'and server field errors show under fields', (tester) async {
+    final manager = userJson(
+      2,
+      'Ko Ko',
+      role: 'manager',
+      email: 'kk@gmail.com',
+    );
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([manager]))
+      ..on('GET', '/users/2', 200, envelope(manager))
+      ..on('PATCH', '/users/2', 400, {
+        'message': 'Validation failed.',
+        'errors': {
+          'email': ['The email has already been taken.'],
+        },
+      });
+    await openUser(tester, api, 'Ko Ko');
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(fieldLabelled('Email'), 'taken@gmail.com');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('PATCH', '/users/2').single.data, {
+      'name': 'Ko Ko',
+      'role': 'manager',
+      'email': 'taken@gmail.com',
+      'phone': '09111222333',
+      'address': '',
+    });
+    final email = tester.widget<TextField>(fieldLabelled('Email'));
+    expect(email.decoration?.errorText, 'The email has already been taken.');
+    expect(find.text('Saved.'), findsNothing);
+  });
+
+  testWidgets('making a user inactive, then active again', (tester) async {
+    final api = signedInAs('manager')
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
+      ..on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya')))
+      ..once(
+        'PATCH',
+        '/users/3',
+        200,
+        envelope(userJson(3, 'Mya Mya', status: 'inactive')),
+      )
+      ..once('PATCH', '/users/3', 200, envelope(userJson(3, 'Mya Mya')));
+    await openUser(tester, api, 'Mya Mya');
+
+    expect(find.text('Active'), findsOneWidget);
+    await tester.tap(find.text('Make inactive'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('PATCH', '/users/3').single.data, {'status': 'inactive'});
+    expect(find.text('Mya Mya is now inactive.'), findsOneWidget);
+    expect(find.text('Inactive'), findsOneWidget);
+
+    await tester.tap(find.text('Make active'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('PATCH', '/users/3').last.data, {'status': 'active'});
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Make inactive'), findsOneWidget);
+  });
+
+  testWidgets('deleting a user asks first, then returns to the list', (
+    tester,
+  ) async {
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
+      ..on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya')))
+      ..on('DELETE', '/users/3', 200, envelope(null));
+    await openUser(tester, api, 'Mya Mya');
+
+    await tester.tap(find.text('Delete user'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Delete Mya Mya?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.sent('DELETE', '/users/3'), isEmpty);
+
+    api.on('GET', '/users', 200, usersPage([]));
+    await tester.tap(find.text('Delete user'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('DELETE', '/users/3'), hasLength(1));
+    expect(find.text('User deleted.'), findsOneWidget);
+    expect(find.text('No users'), findsOneWidget);
+    expect(find.text('Mya Mya'), findsNothing);
+  });
+
+  testWidgets('a user who is gone shows a not-found message', (tester) async {
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
+      ..on('GET', '/users/3', 404, {'message': 'Not Found'});
+    await openUser(tester, api, 'Mya Mya');
+
+    expect(
+      find.text("This user no longer exists, or isn't yours to manage."),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Edit'), findsNothing);
+  });
+
+  testWidgets('a change to a user who is gone shows a not-found message', (
+    tester,
+  ) async {
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
+      ..on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya')))
+      ..on('PATCH', '/users/3', 404, {'message': 'Not Found'});
+    await openUser(tester, api, 'Mya Mya');
+    api.on('GET', '/users/3', 404, {'message': 'Not Found'});
+
+    await tester.tap(find.text('Make inactive'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("This user no longer exists, or isn't yours to manage."),
+      findsWidgets,
+    );
+    expect(find.text('Make active'), findsNothing);
+  });
 }

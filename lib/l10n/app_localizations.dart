@@ -589,23 +589,59 @@ abstract class L10n {
   /// **'This has no effect on stock. This can\'t be undone.'**
   String get deleteExpenseEffect;
 
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
-
-  /// No description provided for @cancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
-
   /// No description provided for @transactionDeleted.
   ///
   /// In en, this message translates to:
   /// **'Transaction deleted.'**
   String get transactionDeleted;
+
+  /// No description provided for @searchStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stations'**
+  String get searchStations;
+
+  /// No description provided for @noStations.
+  ///
+  /// In en, this message translates to:
+  /// **'No stations'**
+  String get noStations;
+
+  /// No description provided for @stationEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{tanks, plural, =1{1 fuel tank} other{{tanks} fuel tanks}} · {pumps, plural, =1{1 fuel pump} other{{pumps} fuel pumps}}'**
+  String stationEquipment(int tanks, int pumps);
+
+  /// No description provided for @fuelTanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tanks'**
+  String get fuelTanks;
+
+  /// No description provided for @fuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pumps'**
+  String get fuelPumps;
+
+  /// No description provided for @noFuelPumps.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel pumps'**
+  String get noFuelPumps;
+
+  /// No description provided for @editStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit station'**
+  String get editStation;
+
+  /// What a fuel tank's fuel cost to buy (glossary: Current Cost).
+  ///
+  /// In en, this message translates to:
+  /// **'Current Cost: {amount}'**
+  String currentCostOf(String amount);
 
   /// The More item and screen listing the people this role manages.
   ///
@@ -666,6 +702,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'User added.'**
   String get userAdded;
+
+  /// No description provided for @editUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit user'**
+  String get editUser;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @userNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This user no longer exists, or isn\'t yours to manage.'**
+  String get userNotFound;
+
+  /// No description provided for @passwordKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the current password'**
+  String get passwordKeepHint;
+
+  /// No description provided for @makeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make inactive'**
+  String get makeInactive;
+
+  /// No description provided for @makeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make active'**
+  String get makeActive;
+
+  /// No description provided for @madeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now inactive.'**
+  String madeInactive(String name);
+
+  /// No description provided for @madeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now active.'**
+  String madeActive(String name);
+
+  /// No description provided for @deleteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete user'**
+  String get deleteUser;
+
+  /// No description provided for @deleteUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? They disappear from lists; their past transactions stay.'**
+  String deleteUserConfirm(String name);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @userDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'User deleted.'**
+  String get userDeleted;
 
   /// Home's Profit card and the Profit breakdown screen.
   ///
