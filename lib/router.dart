@@ -11,6 +11,8 @@ import 'features/more/more_screen.dart';
 import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
+import 'features/transactions/transaction_detail_screen.dart';
+import 'features/transactions/transactions_screen.dart';
 import 'features/users/create_user_screen.dart';
 import 'features/users/users_screen.dart';
 import 'session/session.dart';
@@ -86,6 +88,14 @@ final _tabs = [
     '/transactions',
     (l) => l.tabTransactions,
     Icons.receipt_long_outlined,
+    screen: (_) => const TransactionsScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        builder: (_, state) =>
+            TransactionDetailScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
+    ],
   ),
   ShellTab('/stations', (l) => l.tabStations, Icons.local_gas_station_outlined),
   ShellTab(

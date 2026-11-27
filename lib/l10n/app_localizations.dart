@@ -367,6 +367,186 @@ abstract class L10n {
   /// **'Password changed. Your other devices have been signed out.'**
   String get passwordChanged;
 
+  /// No description provided for @transactionTypeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get transactionTypeBuy;
+
+  /// No description provided for @transactionTypeSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get transactionTypeSell;
+
+  /// No description provided for @transactionTypeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get transactionTypeExpense;
+
+  /// Shown in place of a station for a Company-level Expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Company-level'**
+  String get companyLevel;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period'**
+  String get noTransactions;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @fuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel type'**
+  String get fuelType;
+
+  /// No description provided for @allFuelTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All fuel types'**
+  String get allFuelTypes;
+
+  /// No description provided for @transactionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get transactionType;
+
+  /// No description provided for @allTransactionTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get allTransactionTypes;
+
+  /// No description provided for @deletedTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted transactions'**
+  String get deletedTransactions;
+
+  /// No description provided for @deletedExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get deletedExclude;
+
+  /// No description provided for @deletedInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get deletedInclude;
+
+  /// No description provided for @deletedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only'**
+  String get deletedOnly;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get transaction;
+
+  /// No description provided for @fuelTank.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank'**
+  String get fuelTank;
+
+  /// No description provided for @fuelPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pump'**
+  String get fuelPump;
+
+  /// No description provided for @employee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employee;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @startedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get startedAt;
+
+  /// No description provided for @endedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get endedAt;
+
+  /// No description provided for @literPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Liter price'**
+  String get literPrice;
+
+  /// No description provided for @liters.
+  ///
+  /// In en, this message translates to:
+  /// **'Liters'**
+  String get liters;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @createdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get createdAt;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get updatedAt;
+
+  /// No description provided for @deletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted on'**
+  String get deletedAt;
+
   /// The More item and screen listing the people this role manages.
   ///
   /// In en, this message translates to:
