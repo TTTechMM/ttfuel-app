@@ -15,3 +15,7 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, with the backend's glossary as upstream vocabulary. See `docs/agents/domain.md`.
+
+### Merging and dev data
+
+Merge a ticket branch into an integration branch with `tool/merge_ticket.sh` (merges, runs every check, pushes). Seed dev API test data with `tool/seed_dev_accounts.sh`.
