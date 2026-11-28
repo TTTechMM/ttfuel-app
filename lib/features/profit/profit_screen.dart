@@ -157,7 +157,7 @@ class _ProfitFigures extends ConsumerWidget {
         ),
         if (role.canSeeNetProfit) ...[
           const Divider(),
-          _Figure(l10n.netProfit, figures.net),
+          _Figure(l10n.netProfit, figures.netProfit),
         ],
       ],
     );
@@ -168,15 +168,18 @@ class _Figure extends StatelessWidget {
   const _Figure(this.label, this.amount);
 
   final String label;
-  final Decimal amount;
+
+  /// `null` when the API didn't send it: shown as a dash, never worked out.
+  final Decimal? amount;
 
   @override
   Widget build(BuildContext context) {
+    final amount = this.amount;
     return ListTile(
       dense: true,
       title: Text(label),
       trailing: Text(
-        formatMoney(amount),
+        amount == null ? '–' : formatMoney(amount),
         style: Theme.of(context).textTheme.titleMedium,
       ),
     );

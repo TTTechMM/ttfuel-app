@@ -65,6 +65,17 @@ void main() {
     expect(find.text('Gross Profit'), findsOneWidget);
   });
 
+  testWidgets('Net Profit is the API\'s figure, never worked out on the '
+      'phone', (tester) async {
+    final api = profitApi()
+      ..on('GET', '/profit/summary', 200, profitSummaryJson(netProfit: null));
+    await pumpHome(tester, api);
+    await tester.scrollUntilVisible(find.text('Net Profit'), 200);
+
+    // Gross Profit minus Expenses would be 2,450,000.50 Ks.
+    expect(find.text('2,450,000.50 Ks'), findsNothing);
+  });
+
   testWidgets('choosing a station on Home reloads the card for it', (
     tester,
   ) async {

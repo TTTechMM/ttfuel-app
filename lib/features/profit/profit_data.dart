@@ -36,11 +36,8 @@ class ProfitFigures {
   final Decimal expenses;
 
   /// As the API sent it; `null` when left out. Whether Net Profit is shown
-  /// is for the role rules to say, so screens read [net] instead.
+  /// is for the role rules to say, not for whether it was sent.
   final Decimal? netProfit;
-
-  /// Gross Profit minus Expenses.
-  Decimal get net => netProfit ?? grossProfit - expenses;
 }
 
 /// One `/profit/by-station` row.
