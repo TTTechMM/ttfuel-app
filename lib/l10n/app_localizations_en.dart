@@ -486,6 +486,9 @@ class L10nEn extends L10n {
   String get fieldInFuture => 'Can\'t be in the future';
 
   @override
+  String get fieldBeforeStart => 'Can\'t be before the start';
+
+  @override
   String get transactionRecorded => 'Transaction recorded.';
 
   @override

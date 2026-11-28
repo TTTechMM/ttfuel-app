@@ -104,10 +104,98 @@ void main() {
     });
   });
 
-  test('only a buy can be recorded so far', () {
-    expect(TransactionType.values.where(TransactionForm.canRecord), [
-      TransactionType.buy,
-    ]);
+  group('a sell', () {
+    test('starts now, to the minute, and ends when it starts', () {
+      final form = TransactionForm.sell(
+        now: DateTime.utc(2026, 11, 22, 3, 30, 45, 120),
+      );
+      expect(form.startedAt, DateTime.utc(2026, 11, 22, 3, 30));
+      expect(form.endedAt, DateTime.utc(2026, 11, 22, 3, 30));
+    });
+
+    test('ends when it starts until the end is set directly', () {
+      final earlier = DateTime.utc(2026, 11, 22, 1);
+      final form = TransactionForm.sell(now: now)..startedAt = earlier;
+      expect(form.endedAt, earlier);
+
+      form
+        ..endedAt = DateTime.utc(2026, 11, 22, 2)
+        ..startedAt = DateTime.utc(2026, 11, 22, 0, 30);
+      expect(form.endedAt, DateTime.utc(2026, 11, 22, 2));
+    });
+
+    TransactionForm complete() => TransactionForm.sell(now: now)
+      ..stationId = 1
+      ..fuelPumpId = 12
+      ..userId = 5
+      ..literPrice = '3600'
+      ..totalLiter = '40';
+
+    test('needs a station, pump, employee, liter price and total liters', () {
+      expect(TransactionForm.sell(now: now).errors(now: now), {
+        'stationId': FieldProblem.required,
+        'fuelPumpId': FieldProblem.required,
+        'userId': FieldProblem.required,
+        'literPrice': FieldProblem.required,
+        'totalLiter': FieldProblem.required,
+        'totalAmount': FieldProblem.required,
+      });
+      expect(complete().errors(now: now), isEmpty);
+    });
+
+    test('refuses times in the future', () {
+      final later = now.add(const Duration(minutes: 1));
+      expect((complete()..endedAt = later).errors(now: now), {
+        'endedAt': FieldProblem.inFuture,
+      });
+      expect((complete()..startedAt = later).errors(now: now), {
+        'startedAt': FieldProblem.inFuture,
+        'endedAt': FieldProblem.inFuture,
+      });
+    });
+
+    test('refuses an end before the start', () {
+      final form = complete()
+        ..startedAt = DateTime.utc(2026, 11, 22, 2)
+        ..endedAt = DateTime.utc(2026, 11, 22, 1, 59);
+      expect(form.errors(now: now), {'endedAt': FieldProblem.beforeStart});
+      form.endedAt = DateTime.utc(2026, 11, 22, 2);
+      expect(form.errors(now: now), isEmpty);
+    });
+
+    test('changing the station clears the fuel pump, not the employee', () {
+      final form = complete()..stationId = 2;
+      expect(form.fuelPumpId, isNull);
+      expect(form.userId, 5);
+    });
+
+    test('is sent as the API takes it', () {
+      final form = complete()
+        ..startedAt = DateTime.utc(2026, 11, 22, 0, 30)
+        ..endedAt = DateTime.utc(2026, 11, 22, 3)
+        ..note = 'Morning shift';
+      expect(form.toApi(), {
+        'transactionType': 'sell',
+        'stationId': 1,
+        'fuelPumpId': 12,
+        'userId': 5,
+        'startedAt': '2026-11-22T07:00:00+06:30',
+        'endedAt': '2026-11-22T09:30:00+06:30',
+        'literPrice': '3600',
+        'totalLiter': '40',
+        'totalAmount': '144000',
+        'note': 'Morning shift',
+      });
+    });
+  });
+
+  test('a buy and a sell can be recorded', () {
+    expect(TransactionForm.canRecord(TransactionType.buy), isTrue);
+    expect(TransactionForm.canRecord(TransactionType.sell), isTrue);
+    expect(
+      TransactionForm.start(TransactionType.sell, now: now).type,
+      TransactionType.sell,
+    );
   });
 
   test('liter price starts empty on every new entry', () {
