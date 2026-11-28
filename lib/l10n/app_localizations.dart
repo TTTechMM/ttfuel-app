@@ -388,8 +388,8 @@ abstract class L10n {
   /// The owner's expense station picker option for a Company-level Expense.
   ///
   /// In en, this message translates to:
-  /// **'Company-wide (no station)'**
-  String get companyWideNoStation;
+  /// **'Company-level (no station)'**
+  String get companyLevelNoStation;
 
   /// Shown in place of a station for a Company-level Expense.
   ///
@@ -901,11 +901,11 @@ abstract class L10n {
   /// **'User deleted.'**
   String get userDeleted;
 
-  /// Home's Profit card and the Profit breakdown screen.
+  /// The title of Home's card of Revenue, Cost of Fuel Sold, Gross Profit, Expenses and Net Profit, and of the breakdown screen it opens.
   ///
   /// In en, this message translates to:
-  /// **'Profit'**
-  String get profit;
+  /// **'Profit and Loss'**
+  String get profitAndLoss;
 
   /// No description provided for @revenue.
   ///
@@ -955,11 +955,11 @@ abstract class L10n {
   /// **'By fuel type'**
   String get byFuelType;
 
-  /// The profit row for sells whose fuel tank is gone from the record.
+  /// The By fuel type row for sells whose fuel tank was deleted.
   ///
   /// In en, this message translates to:
-  /// **'Removed fuel tank'**
-  String get removedFuelTank;
+  /// **'Deleted fuel tank'**
+  String get deletedFuelTank;
 
   /// No description provided for @nothingInPeriod.
   ///

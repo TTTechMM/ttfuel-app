@@ -43,7 +43,7 @@ void main() {
       'startDate': '2026-11-01',
       'endDate': '2026-11-22',
     });
-    expect(find.text('Profit'), findsOneWidget);
+    expect(find.text('Profit and Loss'), findsOneWidget);
     expect(find.text('Revenue'), findsOneWidget);
     expect(find.text('Cost of Fuel Sold'), findsOneWidget);
     expect(find.text('Gross Profit'), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
       'By fuel type',
       'Octane 92',
       'Diesel',
-      'Removed fuel tank',
+      'Deleted fuel tank',
     ];
     final shown = tester
         .widgetList<Text>(
@@ -289,8 +289,8 @@ Finder onProfit(String text) => find.descendant(
 );
 
 Future<void> openProfit(WidgetTester tester) async {
-  await tester.scrollUntilVisible(find.text('Profit'), 200);
-  await tester.tap(find.text('Profit'));
+  await tester.scrollUntilVisible(find.text('Profit and Loss'), 200);
+  await tester.tap(find.text('Profit and Loss'));
   await tester.pumpAndSettle();
 }
 

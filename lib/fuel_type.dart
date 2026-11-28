@@ -1,4 +1,4 @@
-/// The grade of fuel a fuel tank holds.
+/// The kind of fuel a fuel tank holds.
 enum FuelType {
   octane92,
   octane95,

@@ -6,7 +6,7 @@ import 'support/harness.dart';
 import 'transactions_test.dart'
     show expenseJson, openTransactions, sellJson, transactionsApi;
 
-const companyWide = 'Company-wide (no station)';
+const companyLevel = 'Company-level (no station)';
 
 /// [transactionsApi] for an owner, or a manager with [role], that takes a
 /// new expense.
@@ -37,7 +37,7 @@ void main() {
       await openExpenseForm(tester, api);
 
       expect(find.text('New Expense'), findsOneWidget);
-      expect(find.text(companyWide), findsOneWidget);
+      expect(find.text(companyLevel), findsOneWidget);
       expect(find.text('22 Nov 2026, 10:00 AM'), findsOneWidget);
       expect(find.text('Fuel tank'), findsNothing);
       expect(find.text('Liter price'), findsNothing);
@@ -80,7 +80,7 @@ void main() {
     final api = expenseApi();
     await openExpenseForm(tester, api);
 
-    await choose(tester, companyWide, 'Mayangone Station');
+    await choose(tester, companyLevel, 'Mayangone Station');
     await tester.enterText(fieldLabelled('Total amount'), '12000.50');
     await save(tester);
 
@@ -94,12 +94,12 @@ void main() {
   });
 
   testWidgets(
-    "a manager's expense has no Company-wide option and needs a station",
+    "a manager's expense has no Company-level option and needs a station",
     (tester) async {
       final api = expenseApi(role: 'manager');
       await openExpenseForm(tester, api);
 
-      expect(find.text(companyWide), findsNothing);
+      expect(find.text(companyLevel), findsNothing);
       await tester.enterText(fieldLabelled('Total amount'), '50000');
       await save(tester);
 
@@ -108,7 +108,7 @@ void main() {
 
       await tester.tap(find.text('Station'));
       await tester.pumpAndSettle();
-      expect(find.text(companyWide), findsNothing);
+      expect(find.text(companyLevel), findsNothing);
       await tester.tap(find.text('Hlaing Station').last);
       await tester.pumpAndSettle();
       await save(tester);

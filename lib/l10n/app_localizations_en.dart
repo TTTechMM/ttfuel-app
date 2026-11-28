@@ -157,7 +157,7 @@ class L10nEn extends L10n {
   String get transactionTypeExpense => 'Expense';
 
   @override
-  String get companyWideNoStation => 'Company-wide (no station)';
+  String get companyLevelNoStation => 'Company-level (no station)';
 
   @override
   String get companyLevel => 'Company-level';
@@ -449,7 +449,7 @@ class L10nEn extends L10n {
   String get userDeleted => 'User deleted.';
 
   @override
-  String get profit => 'Profit';
+  String get profitAndLoss => 'Profit and Loss';
 
   @override
   String get revenue => 'Revenue';
@@ -476,7 +476,7 @@ class L10nEn extends L10n {
   String get byFuelType => 'By fuel type';
 
   @override
-  String get removedFuelTank => 'Removed fuel tank';
+  String get deletedFuelTank => 'Deleted fuel tank';
 
   @override
   String get nothingInPeriod => 'Nothing in this period';

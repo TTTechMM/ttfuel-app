@@ -89,12 +89,12 @@ class TransactionForm {
   /// The employee who sold it.
   int? userId;
 
-  /// When a sell's shift started.
+  /// When a sell started.
   DateTime? startedAt;
 
   DateTime? _endedAt;
 
-  /// When a sell's shift ended: the start, until set directly.
+  /// When a sell ended: the start, until set directly.
   DateTime? get endedAt => _endedAt ?? startedAt;
   set endedAt(DateTime? value) => _endedAt = value;
 

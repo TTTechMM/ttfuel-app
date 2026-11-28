@@ -268,7 +268,7 @@ void main() {
     });
   });
 
-  test('liter price starts empty on every new entry', () {
+  test('liter price starts empty on every new transaction', () {
     TransactionForm.buy(now: now).literPrice = '3500';
     expect(TransactionForm.buy(now: now).literPrice, '');
   });

@@ -159,7 +159,7 @@ class L10nMy extends L10n {
   String get transactionTypeExpense => 'အသုံးစရိတ်';
 
   @override
-  String get companyWideNoStation => 'ကုမ္ပဏီတစ်ခုလုံး (ဆီဆိုင် မရှိ)';
+  String get companyLevelNoStation => 'ကုမ္ပဏီ (ဆီဆိုင် မရှိ)';
 
   @override
   String get companyLevel => 'ကုမ္ပဏီ';
@@ -439,7 +439,7 @@ class L10nMy extends L10n {
   String get userDeleted => 'အသုံးပြုသူ ဖျက်ပြီးပါပြီ။';
 
   @override
-  String get profit => 'အမြတ်';
+  String get profitAndLoss => 'အရှုံးအမြတ်';
 
   @override
   String get revenue => 'ဝင်ငွေ';
@@ -466,7 +466,7 @@ class L10nMy extends L10n {
   String get byFuelType => 'ဆီအမျိုးအစားအလိုက်';
 
   @override
-  String get removedFuelTank => 'ဖယ်ရှားပြီး ဆီတိုင်ကီ';
+  String get deletedFuelTank => 'ဖျက်ထားသော ဆီတိုင်ကီ';
 
   @override
   String get nothingInPeriod => 'ဤကာလတွင် မရှိပါ';

@@ -319,7 +319,7 @@ class _RecordTransactionScreenState
     );
   }
 
-  /// The stations, led by "Company-wide (no station)" when the form allows a
+  /// The stations, led by "Company-level (no station)" when the form allows a
   /// Company-level Expense; then that option is where it starts.
   Widget _expenseStationPicker() {
     final stations = ref.watch(stationOptionsProvider).value ?? const [];
@@ -328,7 +328,7 @@ class _RecordTransactionScreenState
       decoration: _decoration(context.l10n.station, 'stationId'),
       items: [
         if (_form.companyLevelAllowed)
-          DropdownMenuItem(child: Text(context.l10n.companyWideNoStation)),
+          DropdownMenuItem(child: Text(context.l10n.companyLevelNoStation)),
         for (final station in stations)
           DropdownMenuItem(value: station.id, child: Text(station.name)),
       ],

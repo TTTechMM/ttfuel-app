@@ -35,7 +35,7 @@ class ProfitCard extends StatelessWidget {
               children: [
                 ListTile(
                   title: Text(
-                    context.l10n.profit,
+                    context.l10n.profitAndLoss,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   trailing: const Icon(Icons.chevron_right),
@@ -65,7 +65,7 @@ class ProfitScreen extends ConsumerWidget {
     final byStation = filter.stationId == null;
     final heading = Theme.of(context).textTheme.titleLarge;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profit)),
+      appBar: AppBar(title: Text(l10n.profitAndLoss)),
       body: PullToRefresh(
         providers: [
           if (byStation) profitByStationProvider,
@@ -111,7 +111,7 @@ class ProfitScreen extends ConsumerWidget {
                           for (final row in rows)
                             _Row(
                               row.fuelType == null
-                                  ? l10n.removedFuelTank
+                                  ? l10n.deletedFuelTank
                                   : l10n.fuelTypeLabel(row.fuelType!),
                               Column(
                                 children: [
