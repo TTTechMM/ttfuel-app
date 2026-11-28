@@ -146,8 +146,8 @@ It is run by hand, never in CI, and **it changes dev data**: the deleted transac
 
 ## Branding
 
-- `assets/branding/logo_primary.png`: the logo on TT Fuel blue. The launcher icons are made from it: an adaptive icon (its white and yellow mark on `#16569C`) plus legacy icons for Android 7.
-- `assets/branding/logo_transparent.png`: the logo on transparent. Shown on the sign-in screen and the native splash.
+- `assets/branding/logo_primary.png`: the logo on TT Fuel blue. Shown on the sign-in screen and the native splash (on a `#16569C` background in light and dark mode). The launcher icons are made from it too: an adaptive icon (its white and yellow mark on `#16569C`) plus legacy icons for Android 7.
+- `assets/branding/logo_transparent.png`: the logo on transparent. Not shown in the app; kept as a source file.
 - The theme (`lib/theme.dart`) is Material 3, seeded from `#16569C`, with `#FDBB5C` as a sparing accent. It follows the phone's light or dark setting.
 
-The icon and splash PNGs under `android/app/src/*/res` were generated from these two files. If the logo changes, regenerate them at the same names and sizes.
+The icon and splash PNGs under `android/app/src/*/res` were generated from `logo_primary.png` (the Android 12+ splash at 90% inside a brand-blue square, so the round mask never clips the mark). If the logo changes, regenerate them at the same names and sizes.

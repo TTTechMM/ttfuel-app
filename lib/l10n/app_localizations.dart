@@ -601,12 +601,6 @@ abstract class L10n {
   /// **'Transaction deleted.'**
   String get transactionDeleted;
 
-  /// No description provided for @searchStations.
-  ///
-  /// In en, this message translates to:
-  /// **'Search stations'**
-  String get searchStations;
-
   /// No description provided for @noStations.
   ///
   /// In en, this message translates to:

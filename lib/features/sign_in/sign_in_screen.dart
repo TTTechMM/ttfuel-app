@@ -46,10 +46,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Center(
-            child: Image.asset(
-              'assets/branding/logo_transparent.png',
-              height: 120,
-              semanticLabel: l10n.appTitle,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/branding/logo_primary.png',
+                height: 120,
+                semanticLabel: l10n.appTitle,
+              ),
             ),
           ),
           const SizedBox(height: 24),

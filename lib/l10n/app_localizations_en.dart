@@ -270,9 +270,6 @@ class L10nEn extends L10n {
   String get transactionDeleted => 'Transaction deleted.';
 
   @override
-  String get searchStations => 'Search stations';
-
-  @override
   String get noStations => 'No stations';
 
   @override

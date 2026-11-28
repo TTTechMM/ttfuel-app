@@ -158,26 +158,12 @@ void main() {
     expect(lastListQuery(api), containsPair('page', '1'));
   });
 
-  testWidgets('searching sends the search to the API and shows its answer', (
-    tester,
-  ) async {
+  testWidgets('the Stations tab has no search box', (tester) async {
     final api = stationsApi();
     await openStations(tester, api);
 
-    api.on(
-      'GET',
-      '/stations',
-      200,
-      pageJson([stationRow(2, 'Mayangone Station', tanks: 1, pumps: 1)]),
-    );
-    await tester.enterText(find.byType(SearchBar), 'mayan');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-
-    expect(lastListQuery(api), containsPair('search', 'mayan'));
-    expect(lastListQuery(api), containsPair('page', '1'));
-    expect(find.text('Hlaing Station'), findsNothing);
-    expect(find.text('Mayangone Station'), findsOneWidget);
+    expect(find.byType(SearchBar), findsNothing);
+    expect(lastListQuery(api), isNot(contains('search')));
   });
 
   testWidgets('scrolling to the end loads the next page', (tester) async {
@@ -487,6 +473,10 @@ void main() {
       ..on('GET', '/stations', 200, pageJson([stationRow(1, long)]))
       ..on('GET', '/stations/1', 200, stationDetailJson(name: long));
     await openStations(tester, api);
+    expect(
+      find.widgetWithIcon(FloatingActionButton, Icons.add),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Add station'), findsOneWidget);
 
     await tester.tap(find.text(long));
