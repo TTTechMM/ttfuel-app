@@ -4,6 +4,12 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
+}
+
+dependencies {
+  // Import the Firebase BoM
+  implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
 }
 
 // The release key's details live in android/key.properties, which is
@@ -93,6 +99,11 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Firebase is for prod only: google-services.json lives in src/prod, and the
+// dev flavor (com.tttech.ttfuel.dev) has no Firebase app, so skip its step.
+tasks.matching { it.name.startsWith("process") && it.name.contains("Dev") && it.name.endsWith("GoogleServices") }
+    .configureEach { enabled = false }
 
 // A prod release is signed with the release key or not built at all, and
 // warns loudly while it still talks to the placeholder API URL.
