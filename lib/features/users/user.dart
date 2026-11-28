@@ -8,13 +8,22 @@ import '../../api/paged_list.dart';
 /// appear here, not even the signed-in one.
 enum UserRole { manager, employee }
 
+/// Whether a user is in service (see GLOSSARY.md).
+enum UserStatus {
+  active,
+  inactive;
+
+  /// The status a Make active / Make inactive switches to.
+  UserStatus get toggled => this == active ? inactive : active;
+}
+
 /// One person in `GET /users`.
 class ManagedUser {
   const ManagedUser({
     required this.id,
     required this.name,
     required this.role,
-    required this.active,
+    required this.status,
     this.email,
     this.phone,
     this.address,
@@ -26,7 +35,7 @@ class ManagedUser {
       id: map['id'] as int,
       name: map['name'] as String,
       role: UserRole.values.fromApi(map['role']),
-      active: map['status'] == 'active',
+      status: UserStatus.values.fromApi(map['status']),
       email: map['email'] as String?,
       phone: map['phone'] as String?,
       address: map['address'] as String?,
@@ -37,15 +46,12 @@ class ManagedUser {
   final String name;
   final UserRole role;
 
-  /// Active or Inactive (see GLOSSARY.md).
-  final bool active;
+  final UserStatus status;
   final String? email;
   final String? phone;
   final String? address;
 
-  /// The `PATCH /users/:id` status value for [active].
-  static String statusFor({required bool active}) =>
-      active ? 'active' : 'inactive';
+  bool get isActive => status == UserStatus.active;
 }
 
 /// `GET /users/:id`, loaded fresh each time the user is opened (ADR-0001).

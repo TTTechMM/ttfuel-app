@@ -154,9 +154,9 @@ class _UserTile extends StatelessWidget {
       title: Text(user.name),
       subtitle: Text([l10n.userRoleLabel(user.role), ?contact].join(' · ')),
       trailing: Text(
-        user.active ? l10n.statusActive : l10n.statusInactive,
+        l10n.userStatusLabel(user.status),
         style: theme.textTheme.labelMedium?.copyWith(
-          color: user.active
+          color: user.isActive
               ? theme.colorScheme.primary
               : theme.colorScheme.outline,
         ),

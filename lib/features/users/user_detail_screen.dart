@@ -115,10 +115,9 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
   Future<void> _toggleStatus() => _run(() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final active = !_user.active;
     final saved = await ref.read(apiClientProvider).patch(
       '/users/${_user.id}',
-      {'status': ManagedUser.statusFor(active: active)},
+      {'status': _user.status.toggled.name},
       decode: ManagedUser.fromJson,
     );
     ref.invalidate(usersListProvider);
@@ -126,7 +125,7 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          saved.active
+          saved.isActive
               ? l10n.madeActive(saved.name)
               : l10n.madeInactive(saved.name),
         ),
@@ -177,7 +176,7 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
         ),
         ListTile(
           title: Text(l10n.status),
-          subtitle: Text(user.active ? l10n.statusActive : l10n.statusInactive),
+          subtitle: Text(l10n.userStatusLabel(user.status)),
         ),
         if (user.phone case final phone?)
           ListTile(title: Text(l10n.phone), subtitle: Text(phone)),
@@ -189,7 +188,7 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: OutlinedButton(
             onPressed: _busy ? null : _toggleStatus,
-            child: Text(user.active ? l10n.makeInactive : l10n.makeActive),
+            child: Text(user.isActive ? l10n.makeInactive : l10n.makeActive),
           ),
         ),
         Padding(

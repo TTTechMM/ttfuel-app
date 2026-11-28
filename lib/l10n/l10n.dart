@@ -25,6 +25,11 @@ extension DomainLabels on L10n {
     UserRole.employee => roleEmployee,
   };
 
+  String userStatusLabel(UserStatus status) => switch (status) {
+    UserStatus.active => statusActive,
+    UserStatus.inactive => statusInactive,
+  };
+
   String fuelTypeLabel(FuelType type) => switch (type) {
     FuelType.octane92 => fuelTypeOctane92,
     FuelType.octane95 => fuelTypeOctane95,
