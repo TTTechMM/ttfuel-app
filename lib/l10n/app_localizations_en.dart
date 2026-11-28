@@ -340,6 +340,28 @@ class L10nEn extends L10n {
   String get cantDeleteFuelTank => 'Can\'t delete fuel tank';
 
   @override
+  String get transferFuel => 'Transfer fuel';
+
+  @override
+  String freeSpaceOf(String liters) {
+    return '$liters free';
+  }
+
+  @override
+  String get notEnoughSpace => 'Not enough space';
+
+  @override
+  String transferFuelConfirm(String liters, String source, String target) {
+    return 'Move all $liters from $source to $target?';
+  }
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get fuelTransferred => 'Fuel transferred.';
+
+  @override
   String currentCostOf(String amount) {
     return 'Current Cost: $amount';
   }

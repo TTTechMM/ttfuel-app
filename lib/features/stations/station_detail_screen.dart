@@ -108,7 +108,7 @@ class _Detail extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      FuelTankMenu(stationId: station.id, tank: tank),
+                      FuelTankMenu(station: station, tank: tank),
                       Expanded(
                         child: Text(
                           l10n.currentCostOf(formatMoney(tank.currentCost)),

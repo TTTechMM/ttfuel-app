@@ -23,4 +23,7 @@ extension RoleRules on Role {
 
   /// Adding, editing and deleting fuel tanks is the owner's alone.
   bool get canManageFuelTanks => this == Role.owner;
+
+  /// Fuel Transfer is the owner's alone.
+  bool get canTransferFuel => this == Role.owner;
 }
