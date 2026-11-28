@@ -185,6 +185,23 @@ Future<void> leaveAndReturn(WidgetTester tester) async {
 /// Wraps [data] in the API's response envelope.
 Map<String, Object?> envelope(Object? data) => {'message': 'OK', 'data': data};
 
+/// Wraps [rows] as one page of a list endpoint: the envelope plus `meta`.
+Map<String, Object?> pageJson(
+  List<Object?> rows, {
+  int? nextPage,
+  int page = 1,
+}) => {
+  ...envelope(rows),
+  'meta': {
+    'totalItems': rows.length,
+    'totalPages': nextPage ?? page,
+    'page': page,
+    'size': 20,
+    'nextPage': nextPage,
+    'previousPage': page > 1 ? page - 1 : null,
+  },
+};
+
 const signedInTokens = TokenPair(access: 'access-1', refresh: 'refresh-1');
 
 /// What `POST /auth/refresh` hands back for [signedInTokens].

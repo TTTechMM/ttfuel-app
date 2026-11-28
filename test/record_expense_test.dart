@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'record_buy_test.dart' show choose, save;
 import 'support/harness.dart';
 import 'transactions_test.dart'
-    show expenseJson, openTransactions, pageJson, sellJson, transactionsApi;
+    show expenseJson, openTransactions, sellJson, transactionsApi;
 
 const companyWide = 'Company-wide (no station)';
 

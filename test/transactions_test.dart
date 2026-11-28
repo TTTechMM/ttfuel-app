@@ -56,24 +56,6 @@ Map<String, Object?> expenseJson(int id) => {
   'employee': null,
 };
 
-/// One page of `GET /transactions`, 20 a page.
-Map<String, Object?> pageJson(
-  List<Map<String, Object?>> items, {
-  int page = 1,
-  int? nextPage,
-}) => {
-  'message': 'OK',
-  'data': items,
-  'meta': {
-    'totalItems': items.length,
-    'totalPages': nextPage ?? page,
-    'page': page,
-    'size': 20,
-    'nextPage': nextPage,
-    'previousPage': page > 1 ? page - 1 : null,
-  },
-};
-
 final stationOptionsJson = envelope([
   {'id': 1, 'name': 'Hlaing Station'},
   {'id': 2, 'name': 'Mayangone Station'},
@@ -84,7 +66,7 @@ FakeApi transactionsApi() => FakeApi()
   ..on('POST', '/auth/refresh', 200, renewedTokenJson)
   ..on('GET', '/auth/me', 200, meJson())
   ..on('GET', '/transactions/summary', 200, envelope(null))
-  ..on('GET', '/stations', 200, envelope(<Object?>[]))
+  ..on('GET', '/stations', 200, pageJson(<Object?>[]))
   ..on('GET', '/options/stations', 200, stationOptionsJson)
   ..on('GET', '/transactions', 200, pageJson([sellJson(1), expenseJson(2)]));
 

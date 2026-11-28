@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 import 'transactions_test.dart'
-    show openTransactions, pageJson, sellJson, transactionsApi;
+    show openTransactions, sellJson, transactionsApi;
 
 Map<String, Object?> buyJson(int id) => {
   'id': id,

@@ -33,25 +33,26 @@ Map<String, Object?> tankJson(
   'fuelPumps': <Object?>[],
 };
 
-final stationsJson = envelope([
-  {
-    'id': 1,
-    'name': 'Hlaing Station',
-    'fuelTanksCount': 2,
-    'fuelPumpsCount': 0,
-    'fuelTanks': [
-      tankJson(11, 'Tank A', 'octane92', '1250.50', '5000.00'),
-      tankJson(12, 'Tank B', 'diesel', '0.00', '8000.00'),
-    ],
-  },
-  {
-    'id': 2,
-    'name': 'Mayangone Station',
-    'fuelTanksCount': 1,
-    'fuelPumpsCount': 0,
-    'fuelTanks': [tankJson(21, 'Tank C', 'premium', '3000.00', '3000.00')],
-  },
-]);
+final hlaingStock = {
+  'id': 1,
+  'name': 'Hlaing Station',
+  'fuelTanksCount': 2,
+  'fuelPumpsCount': 0,
+  'fuelTanks': [
+    tankJson(11, 'Tank A', 'octane92', '1250.50', '5000.00'),
+    tankJson(12, 'Tank B', 'diesel', '0.00', '8000.00'),
+  ],
+};
+
+final mayangoneStock = {
+  'id': 2,
+  'name': 'Mayangone Station',
+  'fuelTanksCount': 1,
+  'fuelPumpsCount': 0,
+  'fuelTanks': [tankJson(21, 'Tank C', 'premium', '3000.00', '3000.00')],
+};
+
+final stationsJson = pageJson([hlaingStock, mayangoneStock]);
 
 final stationOptionsJson = envelope([
   {'id': 1, 'name': 'Hlaing Station'},
@@ -178,6 +179,7 @@ void main() {
 
     expect(api.sent('GET', '/stations').single.uri.queryParameters, {
       'include': 'fuelTanks',
+      'page': '1',
       'size': '100',
     });
     expect(find.text('Hlaing Station'), findsOneWidget);
@@ -194,6 +196,23 @@ void main() {
         )
         .map((bar) => bar.value);
     expect(bars, [closeTo(0.2501, 0.0001), 0, 1]);
+  });
+
+  testWidgets('stock covers every station, however many pages they take', (
+    tester,
+  ) async {
+    final api = homeApi()
+      ..once('GET', '/stations', 200, pageJson([hlaingStock], nextPage: 2))
+      ..on('GET', '/stations', 200, pageJson([mayangoneStock], page: 2));
+    await pumpHome(tester, api);
+    await tester.scrollUntilVisible(find.text('Tank C'), 200);
+
+    expect(
+      api.sent('GET', '/stations').map((r) => r.uri.queryParameters['page']),
+      ['1', '2'],
+    );
+    expect(find.text('Tank A'), findsOneWidget);
+    expect(find.text('3,000 L / 3,000 L'), findsOneWidget);
   });
 
   testWidgets('offline Home says so, and Retry loads it', (tester) async {

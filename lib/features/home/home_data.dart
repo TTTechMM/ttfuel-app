@@ -95,22 +95,27 @@ class TankStock {
   }
 }
 
-/// The most stations one request returns; a company has far fewer.
-const _maxStations = 100;
+/// The most stations one request returns; a company rarely needs a second.
+const _stationsPerPage = 100;
 
-/// Every station with its fuel tanks' stock. Not narrowed by Home's filter:
-/// stock is now, not a period.
-final stockProvider = FutureProvider.autoDispose(
-  (ref) => ref
-      .read(apiClientProvider)
-      .get(
-        '/stations',
-        query: {'include': 'fuelTanks', 'size': _maxStations},
-        decode: (data) => [
-          for (final station in data as List) StationStock.fromJson(station),
-        ],
-      ),
-);
+/// Every station with its fuel tanks' stock, page after page until
+/// `meta.nextPage` runs out. Not narrowed by Home's filter: stock is now,
+/// not a period.
+final stockProvider = FutureProvider.autoDispose((ref) async {
+  final api = ref.read(apiClientProvider);
+  final stations = <StationStock>[];
+  int? page = 1;
+  while (page != null) {
+    final next = await api.getPage(
+      '/stations',
+      query: {'include': 'fuelTanks', 'page': page, 'size': _stationsPerPage},
+      decodeItem: StationStock.fromJson,
+    );
+    stations.addAll(next.items);
+    page = next.nextPage;
+  }
+  return stations;
+});
 
 /// A choice in a picker: `{ id, name }` from `/options/*`.
 class PickerOption {

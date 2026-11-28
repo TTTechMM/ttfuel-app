@@ -18,19 +18,6 @@ Map<String, Object?> stationRow(
   'fuelPumpsCount': pumps,
 };
 
-Map<String, Object?> page(List<Object?> rows, {int? nextPage, int page = 1}) =>
-    {
-      ...envelope(rows),
-      'meta': {
-        'totalItems': rows.length,
-        'totalPages': nextPage ?? page,
-        'page': page,
-        'size': 20,
-        'nextPage': nextPage,
-        'previousPage': page > 1 ? page - 1 : null,
-      },
-    };
-
 FakeApi stationsApi() => FakeApi()
   ..on('POST', '/auth/refresh', 200, renewedTokenJson)
   ..on('GET', '/auth/me', 200, meJson())
@@ -41,7 +28,7 @@ FakeApi stationsApi() => FakeApi()
     'GET',
     '/stations',
     200,
-    page([
+    pageJson([
       stationRow(1, 'Hlaing Station', tanks: 2, pumps: 3),
       stationRow(2, 'Mayangone Station', tanks: 1, pumps: 1),
     ]),
@@ -260,7 +247,7 @@ void main() {
       'GET',
       '/stations',
       200,
-      page([stationRow(2, 'Mayangone Station', tanks: 1, pumps: 1)]),
+      pageJson([stationRow(2, 'Mayangone Station', tanks: 1, pumps: 1)]),
     );
     await tester.enterText(find.byType(SearchBar), 'mayan');
     await tester.pump(const Duration(milliseconds: 400));
@@ -284,7 +271,7 @@ void main() {
         'GET',
         '/stations',
         200,
-        page([
+        pageJson([
           for (var i = 1; i <= 20; i++)
             stationRow(i, 'Station ${'$i'.padLeft(2, '0')}'),
         ], nextPage: 2),
@@ -293,7 +280,7 @@ void main() {
         'GET',
         '/stations',
         200,
-        page([stationRow(21, 'Station 21')], page: 2),
+        pageJson([stationRow(21, 'Station 21')], page: 2),
       );
     await openStations(tester, api);
 
@@ -322,7 +309,12 @@ void main() {
       find.text('No connection. Check your internet and try again.'),
       findsOneWidget,
     );
-    api.on('GET', '/stations', 200, page([stationRow(1, 'Hlaing Station')]));
+    api.on(
+      'GET',
+      '/stations',
+      200,
+      pageJson([stationRow(1, 'Hlaing Station')]),
+    );
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
