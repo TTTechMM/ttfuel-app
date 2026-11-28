@@ -119,6 +119,7 @@ The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails
 
 ```sh
 flutter analyze
+dart run tool/check_strings.dart   # duplicate or missing translations, glossary words, picker overflow
 flutter test
 ```
 
@@ -131,8 +132,8 @@ flutter test
 It is run by hand, never in CI, and **it changes dev data**: the deleted transactions stay in the list as Deleted, and each run leaves an inactive employee named `Integration test employee <timestamp>`. Point it only at the dev API.
 
 1. Start `ttfuel-api` on the Mac (see "Running the dev flavor") and an Android emulator or phone.
-2. The test owner and manager accounts are in the Laravel admin panel's database. In the app or the admin panel, pick a station of their company with a fuel tank that has at least 1 L of free space and a fuel pump whose tank holds at least 1 L.
-3. Copy `integration_test/dev_accounts.example.json` to `integration_test/dev_accounts.json` and fill it in: both sign-ins (email or `09…` phone, and password) and the station, fuel tank and fuel pump names exactly as the app shows them. Leave `API_BASE_URL` empty on the emulator; on a phone set it to `http://<Mac LAN IP>:3000/api/v1`. `dev_accounts.json` is git-ignored: never commit it.
+2. Run `tool/seed_dev_accounts.sh`. Through the admin panel (`../ttfuel-admin-panel`, which must use a `*_test` database) it creates a test company with an owner, a manager, a station, a stocked fuel tank and a fuel pump, and writes the git-ignored `integration_test/dev_accounts.json`. It is safe to re-run and keeps the passwords it made the first time. To use other accounts instead, copy `integration_test/dev_accounts.example.json` and fill it in by hand; `dev_accounts.json` is never committed.
+3. On the emulator, forward the API: `adb reverse tcp:3000 tcp:3000` (the seeded file uses `http://localhost:3000/api/v1`). On a phone, set `API_BASE_URL` to `http://<Mac LAN IP>:3000/api/v1`.
 4. Run it:
 
    ```sh
