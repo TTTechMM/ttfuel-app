@@ -53,7 +53,7 @@ flutter build apk --flavor prod --release                    # build/app/outputs
 flutter install --flavor prod --release                      # install that APK on a connected phone
 ```
 
-Without a release key (see below), release builds are signed with the debug key and must not be shared.
+A prod release build needs the release key (see below): without `android/key.properties` it fails with an error saying so. Dev release builds and debug builds don't need it; they are signed with the debug key.
 
 ## Releasing
 
@@ -85,7 +85,7 @@ The prod API URL in `lib/flavor.dart` is still a **placeholder**. A prod release
 flutter build apk --flavor prod --release
 ```
 
-The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build prints a `WARNING:` if `android/key.properties` is missing (the APK is then debug-signed) or if it still uses the placeholder URL. To check which key signed it:
+The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails if `android/key.properties` is missing, and prints a `WARNING:` while it still uses the placeholder URL. To check which key signed it:
 
 ```sh
 "$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-prod-release.apk

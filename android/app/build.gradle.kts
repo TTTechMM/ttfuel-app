@@ -72,9 +72,9 @@ android {
 
     buildTypes {
         release {
-            // Without key.properties, release builds fall back to the debug
-            // key so `flutter run --release` still works on any machine.
-            // Such an APK must not be shared: see the warning below.
+            // Without key.properties, a dev release falls back to the debug
+            // key so `flutter run --flavor dev --release` works on any
+            // machine. A prod release refuses to build instead (below).
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
@@ -94,7 +94,8 @@ flutter {
     source = "../.."
 }
 
-// Loud warnings when a prod release build isn't ready to share.
+// A prod release is signed with the release key or not built at all, and
+// warns loudly while it still talks to the placeholder API URL.
 gradle.taskGraph.whenReady {
     val buildsProdRelease = allTasks.any {
         it.project == project && it.name.contains("ProdRelease")
@@ -102,9 +103,10 @@ gradle.taskGraph.whenReady {
     if (!buildsProdRelease) return@whenReady
 
     if (!hasReleaseKey) {
-        System.err.println(
-            "WARNING: android/key.properties is missing, so this prod release " +
-                "is signed with the DEBUG key. Don't share it. See \"Releasing\" in the README."
+        throw GradleException(
+            "android/key.properties is missing, so a prod release can't be signed " +
+                "with the release key. Create it as \"Releasing\" in the README says, " +
+                "or build the dev flavor instead."
         )
     }
 
