@@ -10,6 +10,7 @@ import 'package:ttfuel_app/api/api_client.dart';
 import 'package:ttfuel_app/app.dart';
 import 'package:ttfuel_app/clock.dart';
 import 'package:ttfuel_app/language.dart';
+import 'package:ttfuel_app/router.dart';
 import 'package:ttfuel_app/session/token_store.dart';
 
 /// Seam 1: the HTTP boundary. Each test scripts the responses it needs and
@@ -223,3 +224,13 @@ Map<String, Object?> meJson({
 
 Finder fieldLabelled(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(TextField));
+
+/// Opens [location] as a link from outside the app would, past the screens
+/// that lead to it.
+Future<void> openLink(WidgetTester tester, String location) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(TtFuelApp)),
+  );
+  container.read(routerProvider).go(location);
+  await tester.pumpAndSettle();
+}

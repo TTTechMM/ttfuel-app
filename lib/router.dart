@@ -14,11 +14,13 @@ import 'features/sign_in/sign_in_screen.dart';
 import 'features/transactions/record_transaction_screen.dart';
 import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
+import 'features/stations/fuel_tank_form_screen.dart';
 import 'features/stations/station_list_screen.dart';
 import 'features/stations/station_routes.dart';
 import 'features/users/user_detail_screen.dart';
 import 'features/users/user_form_screen.dart';
 import 'features/users/users_screen.dart';
+import 'session/role_rules.dart';
 import 'session/session.dart';
 import 'transaction_type.dart';
 import 'widgets/failure_view.dart';
@@ -39,7 +41,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = session.value != null;
       if (!signedIn) return location == '/sign-in' ? null : '/sign-in';
       const entryPoints = {'/', '/sign-in', '/unavailable'};
-      return entryPoints.contains(location) ? '/home' : null;
+      if (entryPoints.contains(location)) return '/home';
+      return _awayFromOwnerOnly(session.requireValue!.role, state);
     },
     routes: [
       GoRoute(
@@ -77,6 +80,21 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Where a [role] that may not see the screen at [state] goes instead: the
+/// screen above it. `null` when it may.
+String? _awayFromOwnerOnly(Role role, GoRouterState state) {
+  final path = state.fullPath;
+  if (path == '/more/${CompanyScreen.path}' && !role.canManageCompany) {
+    return '/more';
+  }
+  const tankForms = {FuelTankFormScreen.addPath, FuelTankFormScreen.editPath};
+  if (!role.canManageFuelTanks &&
+      tankForms.any((form) => path == '/stations/:id/$form')) {
+    return '/stations/${state.pathParameters['id']}';
+  }
+  return null;
+}
 
 /// The bottom tabs, in order.
 final _tabs = [
