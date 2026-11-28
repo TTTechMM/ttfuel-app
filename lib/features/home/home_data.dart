@@ -118,28 +118,3 @@ final stockProvider = FutureProvider.autoDispose((ref) async {
   return stations;
 });
 
-/// A choice in a picker: `{ id, name }` from `/options/*`.
-class PickerOption {
-  const PickerOption(this.id, this.name);
-
-  factory PickerOption.fromJson(Object? json) {
-    final map = json as Map<String, Object?>;
-    return PickerOption(map['id'] as int, map['name'] as String);
-  }
-
-  final int id;
-  final String name;
-}
-
-/// The stations Home can be filtered to.
-final stationOptionsProvider = FutureProvider.autoDispose(
-  (ref) => ref
-      .read(apiClientProvider)
-      .get(
-        '/options/stations',
-        query: {'pagination': false},
-        decode: (data) => [
-          for (final option in data as List) PickerOption.fromJson(option),
-        ],
-      ),
-);

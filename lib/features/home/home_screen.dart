@@ -6,6 +6,7 @@ import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
+import '../options/options_data.dart';
 import '../profit/profit_data.dart';
 import '../profit/profit_screen.dart';
 import 'home_data.dart';

@@ -6,7 +6,7 @@ import '../../formatting.dart';
 import '../../fuel_type.dart';
 import '../../l10n/l10n.dart';
 import '../../transaction_type.dart';
-import '../home/home_data.dart';
+import '../options/options_data.dart';
 import 'transaction_filter.dart';
 
 /// Opens the sheet that sets the Transactions list's filter. Nothing

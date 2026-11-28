@@ -13,11 +13,10 @@ import '../../session/session.dart';
 import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
 import '../../widgets/transaction_type_icon.dart';
-import '../home/home_data.dart';
+import '../options/options_data.dart';
 import 'transaction.dart';
 import 'transaction_changes.dart';
 import 'transaction_form.dart';
-import 'transaction_options.dart';
 
 /// The Transactions "+" choice: Buy, Sell or Expense.
 Future<void> showRecordChoice(BuildContext context) =>
