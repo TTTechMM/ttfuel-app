@@ -305,6 +305,7 @@ class _RecordTransactionScreenState
   Widget _stationPicker() {
     final stations = ref.watch(stationOptionsProvider).value ?? const [];
     return DropdownButtonFormField<int>(
+      isExpanded: true,
       initialValue: _form.stationId,
       decoration: _decoration(context.l10n.station, 'stationId'),
       items: [
@@ -320,6 +321,7 @@ class _RecordTransactionScreenState
   Widget _expenseStationPicker(ExpenseForm form) {
     final stations = ref.watch(stationOptionsProvider).value ?? const [];
     return DropdownButtonFormField<int?>(
+      isExpanded: true,
       initialValue: form.stationId,
       decoration: _decoration(context.l10n.station, 'stationId'),
       items: [
@@ -338,6 +340,7 @@ class _RecordTransactionScreenState
         ? const <PickerOption>[]
         : ref.watch(fuelTankOptionsProvider(stationId)).value ?? const [];
     return DropdownButtonFormField<int>(
+      isExpanded: true,
       // A new station starts the picker afresh.
       key: ValueKey(stationId),
       initialValue: form.fuelTankId,
@@ -365,6 +368,7 @@ class _RecordTransactionScreenState
         ? const <PickerOption>[]
         : ref.watch(fuelPumpOptionsProvider(stationId)).value ?? const [];
     return DropdownButtonFormField<int>(
+      isExpanded: true,
       // A new station starts the picker afresh.
       key: ValueKey(('fuelPump', stationId)),
       initialValue: form.fuelPumpId,
@@ -386,6 +390,7 @@ class _RecordTransactionScreenState
   Widget _employeePicker(SellForm form) {
     final employees = ref.watch(employeeOptionsProvider).value ?? const [];
     return DropdownButtonFormField<int>(
+      isExpanded: true,
       initialValue: form.userId,
       decoration: _decoration(context.l10n.employee, 'userId'),
       items: [

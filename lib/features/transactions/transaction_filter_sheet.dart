@@ -68,6 +68,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           ),
           gap,
           DropdownButtonFormField<int?>(
+            isExpanded: true,
             initialValue: _stationId,
             decoration: labelled(l10n.station),
             items: [
@@ -79,6 +80,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           ),
           gap,
           DropdownButtonFormField<FuelType?>(
+            isExpanded: true,
             initialValue: _fuelType,
             decoration: labelled(l10n.fuelType),
             items: [
@@ -93,6 +95,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           ),
           gap,
           DropdownButtonFormField<TransactionType?>(
+            isExpanded: true,
             initialValue: _type,
             decoration: labelled(l10n.transactionType),
             items: [

@@ -71,6 +71,25 @@ Future<void> pickTime(
 }
 
 void main() {
+  testWidgets('a long fuel pump name fits in its picker', (tester) async {
+    const long = 'Forecourt pump number 12 (Octane 92 underground tank B)';
+    final api = sellApi()
+      ..on(
+        'GET',
+        '/options/fuel-pumps',
+        200,
+        envelope([
+          {'id': 31, 'name': long},
+        ]),
+      );
+    await openSellForm(tester, api);
+
+    await choose(tester, 'Station', 'Hlaing Station');
+    await choose(tester, 'Fuel pump', long);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('records a sell, then the list and Home reload', (tester) async {
     final api = sellApi();
     await openSellForm(tester, api);

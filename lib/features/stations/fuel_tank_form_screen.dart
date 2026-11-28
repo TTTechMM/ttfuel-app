@@ -183,6 +183,7 @@ class _TankFormState extends ConsumerState<_TankForm> {
               ),
             ),
             DropdownButtonFormField<FuelType>(
+              isExpanded: true,
               initialValue: _fuelType,
               decoration: InputDecoration(
                 labelText: l10n.fuelType,

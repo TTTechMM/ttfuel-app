@@ -184,6 +184,7 @@ class _PumpFormState extends ConsumerState<_PumpForm> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
+            isExpanded: true,
             initialValue: _tankId,
             decoration: InputDecoration(
               labelText: l10n.fuelTank,

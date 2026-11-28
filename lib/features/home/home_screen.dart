@@ -79,6 +79,7 @@ class _FilterBar extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<int?>(
+          isExpanded: true,
           initialValue: filter.stationId,
           decoration: InputDecoration(
             labelText: l10n.station,
