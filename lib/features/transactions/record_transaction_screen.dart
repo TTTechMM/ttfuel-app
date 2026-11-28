@@ -101,6 +101,7 @@ class _RecordTransactionScreenState
           FieldProblem.required => l10n.fieldRequired,
           FieldProblem.belowMinimum => l10n.fieldBelowMinimum,
           FieldProblem.inFuture => l10n.fieldInFuture,
+          FieldProblem.beforeStart => l10n.fieldBeforeStart,
           null => null,
         };
   }
@@ -116,6 +117,16 @@ class _RecordTransactionScreenState
   Future<void> _pickTransactedAt() async {
     final picked = await _pickYangonDateTime(_form.transactedAt);
     if (picked != null) setState(() => _form.transactedAt = picked);
+  }
+
+  Future<void> _pickStartedAt() async {
+    final picked = await _pickYangonDateTime(_form.startedAt!);
+    if (picked != null) setState(() => _form.startedAt = picked);
+  }
+
+  Future<void> _pickEndedAt() async {
+    final picked = await _pickYangonDateTime(_form.endedAt!);
+    if (picked != null) setState(() => _form.endedAt = picked);
   }
 
   /// Asks for a date (up to today) and then a time, in Yangon time.
@@ -181,7 +192,11 @@ class _RecordTransactionScreenState
   static const _shownFields = {
     'stationId',
     'fuelTankId',
+    'fuelPumpId',
+    'userId',
     'transactedAt',
+    'startedAt',
+    'endedAt',
     'literPrice',
     'totalLiter',
     'totalAmount',
@@ -206,8 +221,8 @@ class _RecordTransactionScreenState
           children: [
             ...switch (widget.type) {
               TransactionType.buy => _buyFields(),
+              TransactionType.sell => _sellFields(),
               TransactionType.expense => _expenseFields(),
-              _ => const <Widget>[],
             },
             const SizedBox(height: 24),
             FilledButton(
@@ -236,6 +251,30 @@ class _RecordTransactionScreenState
     _gap,
     _noteField(),
   ];
+
+  List<Widget> _sellFields() {
+    final l10n = context.l10n;
+    return [
+      _stationPicker(),
+      _gap,
+      _fuelPumpPicker(),
+      _gap,
+      _employeePicker(),
+      _gap,
+      _dateTimeField(
+        l10n.startedAt,
+        _form.startedAt!,
+        'startedAt',
+        _pickStartedAt,
+      ),
+      _gap,
+      _dateTimeField(l10n.endedAt, _form.endedAt!, 'endedAt', _pickEndedAt),
+      _gap,
+      ..._fuelAmountFields(),
+      _gap,
+      _noteField(),
+    ];
+  }
 
   List<Widget> _expenseFields() => [
     _expenseStationPicker(),
@@ -321,6 +360,43 @@ class _RecordTransactionScreenState
       onChanged: stationId == null
           ? null
           : (id) => setState(() => _form.fuelTankId = id),
+    );
+  }
+
+  Widget _fuelPumpPicker() {
+    final stationId = _form.stationId;
+    final pumps = stationId == null
+        ? const <PickerOption>[]
+        : ref.watch(fuelPumpOptionsProvider(stationId)).value ?? const [];
+    return DropdownButtonFormField<int>(
+      // A new station starts the picker afresh.
+      key: ValueKey(('fuelPump', stationId)),
+      initialValue: _form.fuelPumpId,
+      decoration: _decoration(
+        context.l10n.fuelPump,
+        'fuelPumpId',
+        helper: stationId == null ? context.l10n.chooseStationFirst : null,
+      ),
+      items: [
+        for (final pump in pumps)
+          DropdownMenuItem(value: pump.id, child: Text(pump.name)),
+      ],
+      onChanged: stationId == null
+          ? null
+          : (id) => setState(() => _form.fuelPumpId = id),
+    );
+  }
+
+  Widget _employeePicker() {
+    final employees = ref.watch(employeeOptionsProvider).value ?? const [];
+    return DropdownButtonFormField<int>(
+      initialValue: _form.userId,
+      decoration: _decoration(context.l10n.employee, 'userId'),
+      items: [
+        for (final employee in employees)
+          DropdownMenuItem(value: employee.id, child: Text(employee.name)),
+      ],
+      onChanged: (id) => setState(() => _form.userId = id),
     );
   }
 

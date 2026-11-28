@@ -501,6 +501,9 @@ class L10nMy extends L10n {
   String get fieldInFuture => 'အနာဂတ်အချိန် မဖြစ်ရပါ';
 
   @override
+  String get fieldBeforeStart => 'စတင်ချိန်မတိုင်မီ မဖြစ်ရပါ';
+
+  @override
   String get transactionRecorded => 'အရောင်းအဝယ် မှတ်တမ်းတင်ပြီးပါပြီ။';
 
   @override

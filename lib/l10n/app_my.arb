@@ -156,6 +156,7 @@
   "fieldRequired": "ဖြည့်ရန် လိုအပ်သည်",
   "fieldBelowMinimum": "အနည်းဆုံး 0.01 ဖြစ်ရမည်",
   "fieldInFuture": "အနာဂတ်အချိန် မဖြစ်ရပါ",
+  "fieldBeforeStart": "စတင်ချိန်မတိုင်မီ မဖြစ်ရပါ",
   "transactionRecorded": "အရောင်းအဝယ် မှတ်တမ်းတင်ပြီးပါပြီ။",
   "addFuelPump": "ဆီပန့် ထည့်ရန်",
   "editFuelPump": "ဆီပန့် ပြင်ရန်",

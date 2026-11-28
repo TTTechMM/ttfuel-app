@@ -4,7 +4,7 @@ import '../../formatting.dart';
 import '../../transaction_type.dart';
 
 /// Why the app won't send a field yet. The server checks the rest.
-enum FieldProblem { required, belowMinimum, inFuture }
+enum FieldProblem { required, belowMinimum, inFuture, beforeStart }
 
 /// What's being entered on a new transaction, and the rules for its type:
 /// which fields it needs, their defaults, and the auto-filled total amount.
@@ -27,6 +27,14 @@ class TransactionForm {
   }) : type = TransactionType.expense,
        transactedAt = _toMinute(now);
 
+  /// A new sell, starting [now] (to the minute) and ending when it starts,
+  /// unless told otherwise.
+  TransactionForm.sell({required DateTime now})
+    : type = TransactionType.sell,
+      transactedAt = _toMinute(now),
+      startedAt = _toMinute(now),
+      companyLevelAllowed = false;
+
   /// A new form of [type]; only for types [canRecord] allows.
   factory TransactionForm.start(
     TransactionType type, {
@@ -34,16 +42,18 @@ class TransactionForm {
     bool companyLevelAllowed = false,
   }) => switch (type) {
     TransactionType.buy => TransactionForm.buy(now: now),
+    TransactionType.sell => TransactionForm.sell(now: now),
     TransactionType.expense => TransactionForm.expense(
       now: now,
       companyLevelAllowed: companyLevelAllowed,
     ),
-    _ => throw UnsupportedError('Recording a ${type.name} is not built yet'),
   };
 
   /// Whether the app can record a transaction of [type] yet.
   static bool canRecord(TransactionType type) =>
-      type == TransactionType.buy || type == TransactionType.expense;
+      type == TransactionType.buy ||
+      type == TransactionType.sell ||
+      type == TransactionType.expense;
 
   final TransactionType type;
 
@@ -54,9 +64,13 @@ class TransactionForm {
   int? _stationId;
   int? get stationId => _stationId;
 
-  /// Choosing another station clears the fuel tank, which belongs to one.
+  /// Choosing another station clears the fuel tank and fuel pump, which
+  /// belong to one.
   set stationId(int? id) {
-    if (id != _stationId) fuelTankId = null;
+    if (id != _stationId) {
+      fuelTankId = null;
+      fuelPumpId = null;
+    }
     _stationId = id;
   }
 
@@ -66,6 +80,23 @@ class TransactionForm {
   DateTime transactedAt;
 
   String? note;
+
+  // Sell only.
+
+  /// The pump the fuel was sold from; the server takes its tank.
+  int? fuelPumpId;
+
+  /// The employee who sold it.
+  int? userId;
+
+  /// When a sell's shift started.
+  DateTime? startedAt;
+
+  DateTime? _endedAt;
+
+  /// When a sell's shift ended: the start, until set directly.
+  DateTime? get endedAt => _endedAt ?? startedAt;
+  set endedAt(DateTime? value) => _endedAt = value;
 
   String _literPrice = '';
   String _totalLiter = '';
@@ -115,12 +146,33 @@ class TransactionForm {
 
   Map<String, FieldProblem> _fuelErrors(DateTime now) => {
     if (_stationId == null) 'stationId': FieldProblem.required,
-    if (fuelTankId == null) 'fuelTankId': FieldProblem.required,
-    if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
+    if (type == TransactionType.buy) ...{
+      if (fuelTankId == null) 'fuelTankId': FieldProblem.required,
+      if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
+    },
+    if (type == TransactionType.sell) ..._sellErrors(now),
     ..._amount('literPrice', _literPrice),
     ..._amount('totalLiter', _totalLiter),
     ..._amount('totalAmount', _totalAmount),
   };
+
+  Map<String, FieldProblem> _sellErrors(DateTime now) {
+    final start = startedAt, end = endedAt;
+    return {
+      if (fuelPumpId == null) 'fuelPumpId': FieldProblem.required,
+      if (userId == null) 'userId': FieldProblem.required,
+      if (start == null)
+        'startedAt': FieldProblem.required
+      else if (start.isAfter(now))
+        'startedAt': FieldProblem.inFuture,
+      if (end == null)
+        'endedAt': FieldProblem.required
+      else if (end.isAfter(now))
+        'endedAt': FieldProblem.inFuture
+      else if (start != null && end.isBefore(start))
+        'endedAt': FieldProblem.beforeStart,
+    };
+  }
 
   /// The body of `POST /transactions`.
   Map<String, Object?> toApi() => switch (type) {
@@ -138,8 +190,16 @@ class TransactionForm {
   Map<String, Object?> _fuelApi() => {
     'transactionType': type.name,
     'stationId': _stationId,
-    'fuelTankId': fuelTankId,
-    'transactedAt': apiDateTime(transactedAt),
+    if (type == TransactionType.buy) ...{
+      'fuelTankId': fuelTankId,
+      'transactedAt': apiDateTime(transactedAt),
+    },
+    if (type == TransactionType.sell) ...{
+      'fuelPumpId': fuelPumpId,
+      'userId': userId,
+      'startedAt': _apiDateTimeOrNull(startedAt),
+      'endedAt': _apiDateTimeOrNull(endedAt),
+    },
     'literPrice': _literPrice,
     'totalLiter': _totalLiter,
     'totalAmount': _totalAmount,
@@ -159,6 +219,8 @@ Map<String, FieldProblem> _amount(String field, String value) {
   }
   return const {};
 }
+
+String? _apiDateTimeOrNull(DateTime? t) => t == null ? null : apiDateTime(t);
 
 DateTime _toMinute(DateTime t) {
   final utc = t.toUtc();

@@ -177,6 +177,7 @@
   "fieldRequired": "Required",
   "fieldBelowMinimum": "Must be at least 0.01",
   "fieldInFuture": "Can't be in the future",
+  "fieldBeforeStart": "Can't be before the start",
   "transactionRecorded": "Transaction recorded.",
   "addFuelPump": "Add fuel pump",
   "editFuelPump": "Edit fuel pump",

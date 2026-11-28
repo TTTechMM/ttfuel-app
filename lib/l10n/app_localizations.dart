@@ -1021,6 +1021,12 @@ abstract class L10n {
   /// **'Can\'t be in the future'**
   String get fieldInFuture;
 
+  /// No description provided for @fieldBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be before the start'**
+  String get fieldBeforeStart;
+
   /// No description provided for @transactionRecorded.
   ///
   /// In en, this message translates to:

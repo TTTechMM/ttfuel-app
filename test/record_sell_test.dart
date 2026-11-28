@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'record_buy_test.dart' show choose, save;
+import 'support/harness.dart';
+import 'transactions_test.dart'
+    show openTransactions, pageJson, sellJson, transactionsApi;
+
+/// [transactionsApi] plus Hlaing Station's fuel pumps and the active
+/// employees.
+FakeApi sellApi() => transactionsApi()
+  ..on(
+    'GET',
+    '/options/fuel-pumps',
+    200,
+    envelope([
+      {'id': 31, 'name': 'Pump 1 (Tank A)'},
+      {'id': 32, 'name': 'Pump 2 (Tank B)'},
+    ]),
+  )
+  ..on(
+    'GET',
+    '/options/employees',
+    200,
+    envelope([
+      {'id': 41, 'name': 'Ko Ko'},
+      {'id': 42, 'name': 'Ma Hla'},
+    ]),
+  )
+  ..on('POST', '/transactions', 201, envelope(sellJson(9)));
+
+Future<void> openSellForm(WidgetTester tester, FakeApi api) async {
+  await openTransactions(tester, api);
+  await tester.tap(find.byType(FloatingActionButton));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Sell'));
+  await tester.pumpAndSettle();
+}
+
+/// Fills in a complete sell at Hlaing Station.
+Future<void> fillSell(WidgetTester tester) async {
+  await choose(tester, 'Station', 'Hlaing Station');
+  await choose(tester, 'Fuel pump', 'Pump 1 (Tank A)');
+  await choose(tester, 'Employee', 'Ko Ko');
+  await tester.enterText(fieldLabelled('Liter price'), '3600');
+  await tester.enterText(fieldLabelled('Total liters'), '40');
+  await tester.pump();
+}
+
+/// Sets the time labelled [label] to [hour]:[minute] today, through the
+/// pickers' keyboard input.
+Future<void> pickTime(
+  WidgetTester tester,
+  String label,
+  String hour,
+  String minute,
+) async {
+  await tester.ensureVisible(find.text(label));
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.keyboard_outlined));
+  await tester.pumpAndSettle();
+  final inPicker = find.descendant(
+    of: find.byType(Dialog),
+    matching: find.byType(TextField),
+  );
+  await tester.enterText(inPicker.at(0), hour);
+  await tester.enterText(inPicker.at(1), minute);
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('records a sell, then the list and Home reload', (tester) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+
+    expect(find.text('New Sell'), findsOneWidget);
+    // Started now, ended when it started.
+    expect(find.text('22 Nov 2026, 10:00 AM'), findsNWidgets(2));
+    expect(find.text('Choose a station first'), findsOneWidget);
+    expect(api.sent('GET', '/options/fuel-pumps'), isEmpty);
+
+    await fillSell(tester);
+    expect(api.sent('GET', '/options/fuel-pumps').single.uri.queryParameters, {
+      'stationId': '1',
+      'pagination': 'false',
+    });
+    expect(api.sent('GET', '/options/employees').single.uri.queryParameters, {
+      'pagination': 'false',
+    });
+    expect(
+      tester.widget<TextField>(fieldLabelled('Total amount')).controller!.text,
+      '144000',
+    );
+
+    final summaryLoads = api.sent('GET', '/transactions/summary').length;
+    final stockLoads = api.sent('GET', '/stations').length;
+    api.on(
+      'GET',
+      '/transactions',
+      200,
+      pageJson([sellJson(9, station: 'New Sell Station')]),
+    );
+    await save(tester);
+
+    expect(api.sent('POST', '/transactions').single.data, {
+      'transactionType': 'sell',
+      'stationId': 1,
+      'fuelPumpId': 31,
+      'userId': 41,
+      'startedAt': '2026-11-22T10:00:00+06:30',
+      'endedAt': '2026-11-22T10:00:00+06:30',
+      'literPrice': '3600',
+      'totalLiter': '40',
+      'totalAmount': '144000',
+      'note': null,
+    });
+    expect(find.text('Transaction recorded.'), findsOneWidget);
+    expect(find.text('Sell · New Sell Station'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(
+      api.sent('GET', '/transactions/summary').length,
+      greaterThan(summaryLoads),
+    );
+    expect(api.sent('GET', '/stations').length, greaterThan(stockLoads));
+  });
+
+  testWidgets('the not-enough-stock error shows under total liters', (
+    tester,
+  ) async {
+    const shortfall =
+        'Total liters cannot exceed the available fuel tank amount of '
+        '25.00 L.';
+    final api = sellApi()
+      ..on('POST', '/transactions', 400, {
+        'message': 'Validation failed',
+        'errors': {
+          'totalLiter': [shortfall],
+        },
+      });
+    await openSellForm(tester, api);
+    await fillSell(tester);
+    await save(tester);
+
+    final liters = tester.widget<InputDecorator>(
+      find.descendant(
+        of: fieldLabelled('Total liters'),
+        matching: find.byType(InputDecorator),
+      ),
+    );
+    expect(liters.decoration.errorText, shortfall);
+    expect(find.text('New Sell'), findsOneWidget);
+    expect(find.text('Pump 1 (Tank A)'), findsOneWidget);
+    expect(find.text('Ko Ko'), findsOneWidget);
+  });
+
+  testWidgets('missing fields are flagged without sending anything', (
+    tester,
+  ) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+    await save(tester);
+
+    expect(api.sent('POST', '/transactions'), isEmpty);
+    // Station, fuel pump, employee, liter price, total liters, total amount.
+    expect(find.text('Required'), findsNWidgets(6));
+  });
+
+  testWidgets('an end before the start is refused before sending', (
+    tester,
+  ) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+    await fillSell(tester);
+
+    await pickTime(tester, 'Ended', '9', '30');
+    expect(find.text('22 Nov 2026, 10:00 AM'), findsOneWidget);
+    expect(find.text('22 Nov 2026, 9:30 AM'), findsOneWidget);
+
+    await save(tester);
+    expect(api.sent('POST', '/transactions'), isEmpty);
+    expect(find.text("Can't be before the start"), findsOneWidget);
+  });
+
+  testWidgets('a start later today is refused before sending', (tester) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+    await fillSell(tester);
+
+    // The end follows the start until it is set on its own.
+    await pickTime(tester, 'Started', '11', '30');
+    expect(find.text('22 Nov 2026, 11:30 AM'), findsNWidgets(2));
+
+    await save(tester);
+    expect(api.sent('POST', '/transactions'), isEmpty);
+    expect(find.text("Can't be in the future"), findsNWidgets(2));
+  });
+
+  testWidgets('the fuel pump follows the station; the employee stays', (
+    tester,
+  ) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+    await fillSell(tester);
+
+    await tester.ensureVisible(find.text('Hlaing Station'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'Hlaing Station', 'Mayangone Station');
+    expect(find.text('Pump 1 (Tank A)'), findsNothing);
+    expect(find.text('Ko Ko'), findsOneWidget);
+    expect(api.sent('GET', '/options/fuel-pumps').last.uri.queryParameters, {
+      'stationId': '2',
+      'pagination': 'false',
+    });
+  });
+}

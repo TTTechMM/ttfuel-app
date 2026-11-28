@@ -251,7 +251,9 @@ void main() {
     expect(find.text('Tank A'), findsOneWidget);
   });
 
-  testWidgets('"+" offers Buy, Sell and Expense, Sell not yet', (tester) async {
+  testWidgets('"+" offers Buy, Sell and Expense, all recordable', (
+    tester,
+  ) async {
     await openTransactions(tester, transactionsApi());
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -260,7 +262,7 @@ void main() {
       find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
     );
     expect(choice('Buy').enabled, isTrue);
-    expect(choice('Sell').enabled, isFalse);
+    expect(choice('Sell').enabled, isTrue);
     expect(choice('Expense').enabled, isTrue);
   });
 }
