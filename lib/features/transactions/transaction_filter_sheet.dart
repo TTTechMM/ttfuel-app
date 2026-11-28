@@ -44,6 +44,8 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     _fuelType = filter.fuelType;
     _type = filter.type;
     _deleted = filter.deleted;
+    // Home keeps the station list loaded; offer any station added since.
+    ref.invalidate(stationOptionsProvider);
   }
 
   @override

@@ -12,6 +12,15 @@ import '../profit/profit_screen.dart';
 import 'home_data.dart';
 import 'home_filter.dart';
 
+/// Everything Home shows. Home stays loaded behind the other tabs, so these
+/// reload on a pull and on each return to the app.
+final homeProviders = <FutureProvider<Object?>>[
+  transactionSummaryProvider,
+  profitSummaryProvider,
+  stockProvider,
+  stationOptionsProvider,
+];
+
 /// Home: transaction totals for a period and station, then every fuel
 /// tank's stock.
 class HomeScreen extends StatelessWidget {
@@ -22,12 +31,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.tabHome)),
       body: PullToRefresh(
-        providers: [
-          transactionSummaryProvider,
-          profitSummaryProvider,
-          stockProvider,
-          stationOptionsProvider,
-        ],
+        providers: homeProviders,
         // Not a lazy ListView: a section scrolled out of sight would drop
         // its data and load it again on the way back.
         child: SingleChildScrollView(

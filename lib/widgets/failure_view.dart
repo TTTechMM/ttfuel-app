@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_failure.dart';
 import '../l10n/l10n.dart';
@@ -41,6 +42,35 @@ class FailureView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Under a picker whose choices failed to load: why, with Retry. Nothing
+/// while they load or once they have loaded.
+class PickerLoadFailure extends StatelessWidget {
+  const PickerLoadFailure({
+    super.key,
+    required this.options,
+    required this.onRetry,
+  });
+
+  final AsyncValue<Object?> options;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!options.hasError || options.isLoading) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            failureMessage(context.l10n, options.error!),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
+        TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+      ],
     );
   }
 }

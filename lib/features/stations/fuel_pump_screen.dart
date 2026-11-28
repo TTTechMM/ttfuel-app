@@ -7,6 +7,7 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/failure_view.dart';
+import '../options/options_data.dart';
 import 'stations_data.dart';
 
 /// Add a fuel pump to a station (`POST /fuel-pumps`), or edit or delete one
@@ -214,4 +215,5 @@ class _PumpFormState extends ConsumerState<_PumpForm> {
 /// changed or deleted.
 void invalidateFuelPumps(WidgetRef ref, int stationId) => ref
   ..invalidate(stationDetailProvider(stationId))
-  ..invalidate(stationListProvider);
+  ..invalidate(stationListProvider)
+  ..invalidate(fuelPumpOptionsProvider(stationId));
