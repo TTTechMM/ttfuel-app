@@ -1,4 +1,3 @@
-import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -109,21 +108,14 @@ gradle.taskGraph.whenReady {
         )
     }
 
-    // Flutter hands `--dart-define`s to Gradle base64-encoded, comma-separated.
-    val dartDefines = (project.findProperty("dart-defines") as String?)
-        ?.split(",")
-        ?.filter { it.isNotEmpty() }
-        ?.map { String(Base64.getDecoder().decode(it)) }
-        .orEmpty()
-    val overridesUrl = dartDefines.any { it.startsWith("API_BASE_URL=") }
+    // Prod ignores --dart-define=API_BASE_URL, so only lib/flavor.dart counts.
     val flavorSource = rootProject.file("../lib/flavor.dart")
     val urlIsPlaceholder =
         flavorSource.exists() && flavorSource.readText().contains("PLACEHOLDER")
-    if (urlIsPlaceholder && !overridesUrl) {
+    if (urlIsPlaceholder) {
         System.err.println(
             "WARNING: this prod release talks to the PLACEHOLDER API URL in " +
-                "lib/flavor.dart. Set the real one, or pass " +
-                "--dart-define=API_BASE_URL=https://..., before a real release."
+                "lib/flavor.dart. Set the real prodApiBaseUrl there before a real release."
         )
     }
 }

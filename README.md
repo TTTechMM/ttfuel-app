@@ -14,9 +14,9 @@ There are two build flavors. They install side by side and can't be confused.
 | API base URL | `http://10.0.2.2:3000/api/v1` (the Mac, as the emulator sees it) | `https://api.ttfuel.example/api/v1`, a **placeholder** |
 | Plain HTTP | allowed | not allowed (HTTPS only) |
 
-Every `flutter run` and `flutter build` needs `--flavor dev` or `--flavor prod`. Any build can point at another API with `--dart-define=API_BASE_URL=…`.
+Every `flutter run` and `flutter build` needs `--flavor dev` or `--flavor prod`. A dev build can point at another API with `--dart-define=API_BASE_URL=…`; prod ignores it and always uses `prodApiBaseUrl` in `lib/flavor.dart`.
 
-The prod URL is a placeholder until the real API is hosted. Replace `prodApiBaseUrl` in `lib/flavor.dart` when it is, or pass `--dart-define=API_BASE_URL=https://…` to the build.
+The prod URL is a placeholder until the real API is hosted. Replace `prodApiBaseUrl` in `lib/flavor.dart` when it is.
 
 ## Running the dev flavor
 
@@ -77,7 +77,7 @@ Do this once, on the machine that builds releases. Keep the keystore and its pas
 
 ### Before a real release: the API URL
 
-The prod API URL in `lib/flavor.dart` is still a **placeholder**. A prod release built with it can't reach a real server. Replace `prodApiBaseUrl` (and drop its `PLACEHOLDER` comment) once the API is hosted, or pass `--dart-define=API_BASE_URL=https://…` to the build. Until then the build prints a warning.
+The prod API URL in `lib/flavor.dart` is still a **placeholder**. A prod release built with it can't reach a real server. Replace `prodApiBaseUrl` (and drop its `PLACEHOLDER` comment) once the API is hosted; prod takes its URL from there only. Until then the build prints a warning.
 
 ### Build the signed prod APK
 

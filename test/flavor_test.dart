@@ -14,6 +14,13 @@ void main() {
       );
     });
 
+    test('prod ignores an override: its URL is set in lib/flavor.dart', () {
+      expect(
+        apiBaseUrlFor('prod', override: 'http://192.168.1.20:3000/api/v1'),
+        apiBaseUrlFor('prod'),
+      );
+    });
+
     test('prod uses HTTPS', () {
       expect(Uri.parse(apiBaseUrlFor('prod')).scheme, 'https');
     });
