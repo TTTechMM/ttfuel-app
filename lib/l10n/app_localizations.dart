@@ -385,6 +385,12 @@ abstract class L10n {
   /// **'Expense'**
   String get transactionTypeExpense;
 
+  /// The owner's expense station picker option for a Company-level Expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Company-wide (no station)'**
+  String get companyWideNoStation;
+
   /// Shown in place of a station for a Company-level Expense.
   ///
   /// In en, this message translates to:
@@ -708,6 +714,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Can\'t delete fuel tank'**
   String get cantDeleteFuelTank;
+
+  /// Fuel Transfer: move all of a fuel tank's fuel into another tank of the same station and fuel type.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer fuel'**
+  String get transferFuel;
+
+  /// A fuel tank's free space: capacity minus current amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{liters} free'**
+  String freeSpaceOf(String liters);
+
+  /// No description provided for @notEnoughSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space'**
+  String get notEnoughSpace;
+
+  /// No description provided for @transferFuelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Move all {liters} from {source} to {target}?'**
+  String transferFuelConfirm(String liters, String source, String target);
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transfer;
+
+  /// No description provided for @fuelTransferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel transferred.'**
+  String get fuelTransferred;
 
   /// What a fuel tank's fuel cost to buy (glossary: Current Cost).
   ///

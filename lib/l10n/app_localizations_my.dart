@@ -159,6 +159,9 @@ class L10nMy extends L10n {
   String get transactionTypeExpense => 'အသုံးစရိတ်';
 
   @override
+  String get companyWideNoStation => 'ကုမ္ပဏီတစ်ခုလုံး (ဆီဆိုင် မရှိ)';
+
+  @override
   String get companyLevel => 'ကုမ္ပဏီ';
 
   @override
@@ -328,6 +331,28 @@ class L10nMy extends L10n {
 
   @override
   String get cantDeleteFuelTank => 'ဆီတိုင်ကီ ဖျက်၍ မရပါ';
+
+  @override
+  String get transferFuel => 'ဆီ လွှဲပြောင်းရန်';
+
+  @override
+  String freeSpaceOf(String liters) {
+    return '$liters လွတ်';
+  }
+
+  @override
+  String get notEnoughSpace => 'နေရာ မလောက်ပါ';
+
+  @override
+  String transferFuelConfirm(String liters, String source, String target) {
+    return '$source မှ $liters အားလုံးကို $target သို့ ရွှေ့မလား။';
+  }
+
+  @override
+  String get transfer => 'လွှဲပြောင်းရန်';
+
+  @override
+  String get fuelTransferred => 'ဆီ လွှဲပြောင်းပြီးပါပြီ။';
 
   @override
   String currentCostOf(String amount) {

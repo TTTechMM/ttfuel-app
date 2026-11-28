@@ -8,6 +8,8 @@ import '../../api/api_failure.dart';
 import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
+import '../../session/role_rules.dart';
+import '../../session/session.dart';
 import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
 import '../../widgets/transaction_type_icon.dart';
@@ -66,6 +68,10 @@ class _RecordTransactionScreenState
   late final TransactionForm _form = TransactionForm.start(
     widget.type,
     now: _now(),
+    // A manager's until the session says otherwise, so a manager is never
+    // offered an expense the server refuses.
+    companyLevelAllowed: (ref.read(sessionProvider).value?.role ?? Role.manager)
+        .canRecordCompanyLevelExpenses,
   );
   final _literPrice = TextEditingController();
   final _totalLiter = TextEditingController();
@@ -216,7 +222,7 @@ class _RecordTransactionScreenState
             ...switch (widget.type) {
               TransactionType.buy => _buyFields(),
               TransactionType.sell => _sellFields(),
-              _ => const <Widget>[],
+              TransactionType.expense => _expenseFields(),
             },
             const SizedBox(height: 24),
             FilledButton(
@@ -270,6 +276,26 @@ class _RecordTransactionScreenState
     ];
   }
 
+  List<Widget> _expenseFields() => [
+    _expenseStationPicker(),
+    _gap,
+    _dateTimeField(
+      context.l10n.transactedAt,
+      _form.transactedAt,
+      'transactedAt',
+      _pickTransactedAt,
+    ),
+    _gap,
+    _decimalField(
+      _totalAmount,
+      context.l10n.totalAmount,
+      'totalAmount',
+      (v) => setState(() => _form.totalAmount = v),
+    ),
+    _gap,
+    _noteField(),
+  ];
+
   static const _gap = SizedBox(height: 12);
 
   InputDecoration _decoration(String label, String field, {String? helper}) =>
@@ -286,6 +312,23 @@ class _RecordTransactionScreenState
       initialValue: _form.stationId,
       decoration: _decoration(context.l10n.station, 'stationId'),
       items: [
+        for (final station in stations)
+          DropdownMenuItem(value: station.id, child: Text(station.name)),
+      ],
+      onChanged: (id) => setState(() => _form.stationId = id),
+    );
+  }
+
+  /// The stations, led by "Company-wide (no station)" when the form allows a
+  /// Company-level Expense; then that option is where it starts.
+  Widget _expenseStationPicker() {
+    final stations = ref.watch(stationOptionsProvider).value ?? const [];
+    return DropdownButtonFormField<int?>(
+      initialValue: _form.stationId,
+      decoration: _decoration(context.l10n.station, 'stationId'),
+      items: [
+        if (_form.companyLevelAllowed)
+          DropdownMenuItem(child: Text(context.l10n.companyWideNoStation)),
         for (final station in stations)
           DropdownMenuItem(value: station.id, child: Text(station.name)),
       ],

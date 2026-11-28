@@ -21,6 +21,13 @@ extension RoleRules on Role {
   /// station expenses only.
   bool get seesCompanyLevelExpenses => this == Role.owner;
 
+  /// Only an owner records a Company-level Expense, so only an owner's
+  /// expense form offers "Company-wide (no station)".
+  bool get canRecordCompanyLevelExpenses => this == Role.owner;
+
   /// Adding, editing and deleting fuel tanks is the owner's alone.
   bool get canManageFuelTanks => this == Role.owner;
+
+  /// Fuel Transfer is the owner's alone.
+  bool get canTransferFuel => this == Role.owner;
 }

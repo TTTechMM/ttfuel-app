@@ -15,30 +15,51 @@ class TransactionForm {
   /// A new buy, happening [now] (to the minute) unless told otherwise.
   TransactionForm.buy({required DateTime now})
     : type = TransactionType.buy,
-      transactedAt = _toMinute(now);
+      transactedAt = _toMinute(now),
+      companyLevelAllowed = false;
+
+  /// A new expense, happening [now] (to the minute) unless told otherwise.
+  /// With [companyLevelAllowed] (an owner, by the role rules) it starts as a
+  /// Company-level Expense, with no station; otherwise it needs a station.
+  TransactionForm.expense({
+    required DateTime now,
+    required this.companyLevelAllowed,
+  }) : type = TransactionType.expense,
+       transactedAt = _toMinute(now);
 
   /// A new sell, starting [now] (to the minute) and ending when it starts,
   /// unless told otherwise.
   TransactionForm.sell({required DateTime now})
     : type = TransactionType.sell,
       transactedAt = _toMinute(now),
-      startedAt = _toMinute(now);
+      startedAt = _toMinute(now),
+      companyLevelAllowed = false;
 
   /// A new form of [type]; only for types [canRecord] allows.
   factory TransactionForm.start(
     TransactionType type, {
     required DateTime now,
+    bool companyLevelAllowed = false,
   }) => switch (type) {
     TransactionType.buy => TransactionForm.buy(now: now),
     TransactionType.sell => TransactionForm.sell(now: now),
-    _ => throw UnsupportedError('Recording a ${type.name} is not built yet'),
+    TransactionType.expense => TransactionForm.expense(
+      now: now,
+      companyLevelAllowed: companyLevelAllowed,
+    ),
   };
 
   /// Whether the app can record a transaction of [type] yet.
   static bool canRecord(TransactionType type) =>
-      type == TransactionType.buy || type == TransactionType.sell;
+      type == TransactionType.buy ||
+      type == TransactionType.sell ||
+      type == TransactionType.expense;
 
   final TransactionType type;
+
+  /// Whether an expense may go without a station, as a Company-level
+  /// Expense. Only ever true for an expense.
+  final bool companyLevelAllowed;
 
   int? _stationId;
   int? get stationId => _stationId;
@@ -113,7 +134,17 @@ class TransactionForm {
   }
 
   /// What stops this being sent, by API field name, judged at [now].
-  Map<String, FieldProblem> errors({required DateTime now}) => {
+  Map<String, FieldProblem> errors({required DateTime now}) => switch (type) {
+    TransactionType.expense => {
+      if (_stationId == null && !companyLevelAllowed)
+        'stationId': FieldProblem.required,
+      if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
+      ..._amount('totalAmount', _totalAmount),
+    },
+    _ => _fuelErrors(now),
+  };
+
+  Map<String, FieldProblem> _fuelErrors(DateTime now) => {
     if (_stationId == null) 'stationId': FieldProblem.required,
     if (type == TransactionType.buy) ...{
       if (fuelTankId == null) 'fuelTankId': FieldProblem.required,
@@ -144,7 +175,19 @@ class TransactionForm {
   }
 
   /// The body of `POST /transactions`.
-  Map<String, Object?> toApi() => {
+  Map<String, Object?> toApi() => switch (type) {
+    // A Company-level Expense sends no stationId at all.
+    TransactionType.expense => {
+      'transactionType': type.name,
+      if (_stationId != null) 'stationId': _stationId,
+      'transactedAt': apiDateTime(transactedAt),
+      'totalAmount': _totalAmount,
+      'note': _note,
+    },
+    _ => _fuelApi(),
+  };
+
+  Map<String, Object?> _fuelApi() => {
     'transactionType': type.name,
     'stationId': _stationId,
     if (type == TransactionType.buy) ...{
@@ -160,8 +203,10 @@ class TransactionForm {
     'literPrice': _literPrice,
     'totalLiter': _totalLiter,
     'totalAmount': _totalAmount,
-    'note': (note?.trim().isEmpty ?? true) ? null : note,
+    'note': _note,
   };
+
+  String? get _note => (note?.trim().isEmpty ?? true) ? null : note;
 }
 
 final _minimum = Decimal.parse('0.01');
