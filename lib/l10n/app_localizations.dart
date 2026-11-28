@@ -385,6 +385,12 @@ abstract class L10n {
   /// **'Expense'**
   String get transactionTypeExpense;
 
+  /// The owner's expense station picker option for a Company-level Expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Company-wide (no station)'**
+  String get companyWideNoStation;
+
   /// Shown in place of a station for a Company-level Expense.
   ///
   /// In en, this message translates to:

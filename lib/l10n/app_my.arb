@@ -48,6 +48,7 @@
   "transactionTypeBuy": "ဝယ်",
   "transactionTypeSell": "ရောင်း",
   "transactionTypeExpense": "အသုံးစရိတ်",
+  "companyWideNoStation": "ကုမ္ပဏီတစ်ခုလုံး (ဆီဆိုင် မရှိ)",
   "companyLevel": "ကုမ္ပဏီ",
   "deleted": "ဖျက်ထားသည်",
   "noTransactions": "ဤကာလတွင် အရောင်းအဝယ် မရှိပါ",
