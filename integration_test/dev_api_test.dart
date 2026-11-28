@@ -165,8 +165,10 @@ class _Run {
 
     await openUsers();
     await tester.enterText(find.byType(TextField), employeeName);
-    await waitFor(find.text(employeeName));
-    await tester.tap(find.text(employeeName));
+    // The search box holds the name too, so tap the list row.
+    final row = find.widgetWithText(ListTile, employeeName);
+    await waitFor(row);
+    await tester.tap(row);
     await waitFor(find.text('Make inactive'));
     await tester.tap(find.text('Make inactive'));
     await waitForSnackBar('$employeeName is now inactive.');
@@ -275,7 +277,8 @@ class _Run {
   // Forms.
 
   /// Picks [option] in the dropdown labelled [label], once its options have
-  /// loaded from the API.
+  /// loaded from the API. An option the API labels "`<option>` (…)", like a
+  /// fuel pump shown with its tank, matches too.
   Future<void> choose(String label, String option) async {
     final end = DateTime.now().add(_timeout);
     while (true) {
@@ -283,7 +286,12 @@ class _Run {
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).first);
       await tester.pumpAndSettle();
-      final inMenu = find.text(option);
+      final inMenu = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data == option ||
+                (widget.data?.startsWith('$option (') ?? false)),
+      );
       if (inMenu.evaluate().isEmpty) {
         try {
           await tester.scrollUntilVisible(
