@@ -30,16 +30,22 @@ Map<String, String> lastQuery(FakeApi api, String path) =>
     api.sent('GET', path).last.uri.queryParameters;
 
 void main() {
-  testWidgets('an owner\'s Profit card shows the five figures for Home\'s '
-      'period, with explicit dates', (tester) async {
+  testWidgets('the Profit card asks for Home\'s period with explicit dates', (
+    tester,
+  ) async {
     final api = profitApi();
     await pumpHome(tester, api);
-    await tester.scrollUntilVisible(find.text('Net Profit'), 200);
 
     expect(lastQuery(api, '/profit/summary'), {
       'startDate': '2026-11-01',
       'endDate': '2026-11-22',
     });
+  });
+
+  testWidgets('an owner\'s Profit card shows the five figures', (tester) async {
+    await pumpHome(tester, profitApi());
+    await tester.scrollUntilVisible(find.text('Net Profit'), 200);
+
     expect(find.text('Profit and Loss'), findsOneWidget);
     expect(find.text('Revenue'), findsOneWidget);
     expect(find.text('Cost of Fuel Sold'), findsOneWidget);
@@ -101,8 +107,7 @@ void main() {
     expect(find.text('1 Ks'), findsOneWidget);
   });
 
-  testWidgets('an owner\'s Profit screen lists stations as the API orders '
-      'them, then fuel types, for Home\'s period', (tester) async {
+  testWidgets('the Profit screen asks for Home\'s period', (tester) async {
     final api = screenApi();
     await pumpHome(tester, api);
     await openProfit(tester);
@@ -113,6 +118,13 @@ void main() {
         'endDate': '2026-11-22',
       });
     }
+  });
+
+  testWidgets('the Profit screen lists stations as the API orders them, '
+      'then fuel types with deleted fuel tanks last', (tester) async {
+    await pumpHome(tester, screenApi());
+    await openProfit(tester);
+
     // The API's order (by name), a closed station included.
     final rows = [
       'Zaw Station (closed)',
@@ -132,6 +144,13 @@ void main() {
         .map((t) => t.data)
         .where(rows.contains);
     expect(shown, rows);
+  });
+
+  testWidgets('an owner\'s station rows carry Expenses and Net Profit; fuel '
+      'type rows don\'t', (tester) async {
+    await pumpHome(tester, screenApi());
+    await openProfit(tester);
+
     expect(onProfit('Net Profit'), findsNWidgets(2));
     expect(onProfit('-50,000 Ks'), findsOneWidget);
     expect(onProfit('Expenses'), findsNWidgets(2));
