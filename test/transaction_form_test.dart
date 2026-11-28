@@ -8,7 +8,7 @@ final now = DateTime.utc(2026, 11, 22, 3, 30);
 void main() {
   group('total amount', () {
     test('fills in as liter price × total liters, to 2 places', () {
-      final form = TransactionForm.buy(now: now)
+      final form = BuyForm(now: now)
         ..literPrice = '3500'
         ..totalLiter = '120.5';
       expect(form.totalAmount, '421750');
@@ -20,7 +20,7 @@ void main() {
     });
 
     test('stops following once edited directly', () {
-      final form = TransactionForm.buy(now: now)
+      final form = BuyForm(now: now)
         ..literPrice = '3500'
         ..totalLiter = '100'
         ..totalAmount = '349000';
@@ -31,27 +31,25 @@ void main() {
     });
 
     test('stays empty until both factors are numbers', () {
-      final form = TransactionForm.buy(now: now)..literPrice = '3500';
+      final form = BuyForm(now: now)..literPrice = '3500';
       expect(form.totalAmount, '');
     });
   });
 
   test('a buy happens now unless told otherwise, to the minute', () {
-    final form = TransactionForm.buy(
-      now: DateTime.utc(2026, 11, 22, 3, 30, 45, 120),
-    );
+    final form = BuyForm(now: DateTime.utc(2026, 11, 22, 3, 30, 45, 120));
     expect(form.transactedAt, DateTime.utc(2026, 11, 22, 3, 30));
   });
 
   group('a buy', () {
-    TransactionForm complete() => TransactionForm.buy(now: now)
+    BuyForm complete() => BuyForm(now: now)
       ..stationId = 1
       ..fuelTankId = 11
       ..literPrice = '3500'
       ..totalLiter = '100';
 
     test('needs a station, a fuel tank, liter price and total liters', () {
-      expect(TransactionForm.buy(now: now).errors(now: now), {
+      expect(BuyForm(now: now).errors(now: now), {
         'stationId': FieldProblem.required,
         'fuelTankId': FieldProblem.required,
         'literPrice': FieldProblem.required,
@@ -106,16 +104,14 @@ void main() {
 
   group('a sell', () {
     test('starts now, to the minute, and ends when it starts', () {
-      final form = TransactionForm.sell(
-        now: DateTime.utc(2026, 11, 22, 3, 30, 45, 120),
-      );
+      final form = SellForm(now: DateTime.utc(2026, 11, 22, 3, 30, 45, 120));
       expect(form.startedAt, DateTime.utc(2026, 11, 22, 3, 30));
       expect(form.endedAt, DateTime.utc(2026, 11, 22, 3, 30));
     });
 
     test('ends when it starts until the end is set directly', () {
       final earlier = DateTime.utc(2026, 11, 22, 1);
-      final form = TransactionForm.sell(now: now)..startedAt = earlier;
+      final form = SellForm(now: now)..startedAt = earlier;
       expect(form.endedAt, earlier);
 
       form
@@ -124,7 +120,7 @@ void main() {
       expect(form.endedAt, DateTime.utc(2026, 11, 22, 2));
     });
 
-    TransactionForm complete() => TransactionForm.sell(now: now)
+    SellForm complete() => SellForm(now: now)
       ..stationId = 1
       ..fuelPumpId = 12
       ..userId = 5
@@ -132,7 +128,7 @@ void main() {
       ..totalLiter = '40';
 
     test('needs a station, pump, employee, liter price and total liters', () {
-      expect(TransactionForm.sell(now: now).errors(now: now), {
+      expect(SellForm(now: now).errors(now: now), {
         'stationId': FieldProblem.required,
         'fuelPumpId': FieldProblem.required,
         'userId': FieldProblem.required,
@@ -189,13 +185,8 @@ void main() {
     });
   });
 
-  test('an expense can be recorded', () {
-    expect(TransactionForm.canRecord(TransactionType.expense), isTrue);
-  });
-
   group("an owner's expense", () {
-    TransactionForm start() => TransactionForm.start(
-      TransactionType.expense,
+    ExpenseForm start() => ExpenseForm(
       now: DateTime.utc(2026, 11, 22, 3, 30, 45),
       companyLevelAllowed: true,
     );
@@ -247,13 +238,10 @@ void main() {
     });
   });
 
-  test('a buy and a sell can be recorded', () {
-    expect(TransactionForm.canRecord(TransactionType.buy), isTrue);
-    expect(TransactionForm.canRecord(TransactionType.sell), isTrue);
-    expect(
-      TransactionForm.start(TransactionType.sell, now: now).type,
-      TransactionType.sell,
-    );
+  test('a form started for a type records that type', () {
+    for (final type in TransactionType.values) {
+      expect(TransactionForm.start(type, now: now).type, type);
+    }
   });
 
   group("a manager's expense", () {
@@ -269,7 +257,7 @@ void main() {
   });
 
   test('liter price starts empty on every new transaction', () {
-    TransactionForm.buy(now: now).literPrice = '3500';
-    expect(TransactionForm.buy(now: now).literPrice, '');
+    BuyForm(now: now).literPrice = '3500';
+    expect(BuyForm(now: now).literPrice, '');
   });
 }

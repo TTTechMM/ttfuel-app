@@ -7,96 +7,60 @@ import '../../transaction_type.dart';
 enum FieldProblem { required, belowMinimum, inFuture, beforeStart }
 
 /// What's being entered on a new transaction, and the rules for its type:
-/// which fields it needs, their defaults, and the auto-filled total amount.
+/// which fields it needs, their defaults, and what is sent. One subclass per
+/// transaction type: [BuyForm], [SellForm] and [ExpenseForm].
 ///
 /// Field names are the API's, so the app's problems and the server's field
 /// errors land under the same inputs.
-class TransactionForm {
-  /// A new buy, happening [now] (to the minute) unless told otherwise.
-  TransactionForm.buy({required DateTime now})
-    : type = TransactionType.buy,
-      transactedAt = _toMinute(now),
-      companyLevelAllowed = false;
+sealed class TransactionForm {
+  TransactionForm._();
 
-  /// A new expense, happening [now] (to the minute) unless told otherwise.
-  /// With [companyLevelAllowed] (an owner, by the role rules) it starts as a
-  /// Company-level Expense, with no station; otherwise it needs a station.
-  TransactionForm.expense({
-    required DateTime now,
-    required this.companyLevelAllowed,
-  }) : type = TransactionType.expense,
-       transactedAt = _toMinute(now);
-
-  /// A new sell, starting [now] (to the minute) and ending when it starts,
-  /// unless told otherwise.
-  TransactionForm.sell({required DateTime now})
-    : type = TransactionType.sell,
-      transactedAt = _toMinute(now),
-      startedAt = _toMinute(now),
-      companyLevelAllowed = false;
-
-  /// A new form of [type]; only for types [canRecord] allows.
+  /// A new form of [type], happening [now] (to the minute) unless told
+  /// otherwise. [companyLevelAllowed] is for an expense only.
   factory TransactionForm.start(
     TransactionType type, {
     required DateTime now,
     bool companyLevelAllowed = false,
   }) => switch (type) {
-    TransactionType.buy => TransactionForm.buy(now: now),
-    TransactionType.sell => TransactionForm.sell(now: now),
-    TransactionType.expense => TransactionForm.expense(
+    TransactionType.buy => BuyForm(now: now),
+    TransactionType.sell => SellForm(now: now),
+    TransactionType.expense => ExpenseForm(
       now: now,
       companyLevelAllowed: companyLevelAllowed,
     ),
   };
 
-  /// Whether the app can record a transaction of [type] yet.
-  static bool canRecord(TransactionType type) =>
-      type == TransactionType.buy ||
-      type == TransactionType.sell ||
-      type == TransactionType.expense;
-
-  final TransactionType type;
-
-  /// Whether an expense may go without a station, as a Company-level
-  /// Expense. Only ever true for an expense.
-  final bool companyLevelAllowed;
+  TransactionType get type;
 
   int? _stationId;
   int? get stationId => _stationId;
 
-  /// Choosing another station clears the fuel tank and fuel pump, which
-  /// belong to one.
+  /// Choosing another station clears what belongs to the old one.
   set stationId(int? id) {
-    if (id != _stationId) {
-      fuelTankId = null;
-      fuelPumpId = null;
-    }
+    if (id != _stationId) _stationChanged();
     _stationId = id;
   }
 
-  int? fuelTankId;
-
-  /// When the transaction happened, as an instant.
-  DateTime transactedAt;
+  void _stationChanged() {}
 
   String? note;
 
-  // Sell only.
+  String get totalAmount;
+  set totalAmount(String value);
 
-  /// The pump the fuel was sold from; the server takes its tank.
-  int? fuelPumpId;
+  /// What stops this being sent, by API field name, judged at [now].
+  Map<String, FieldProblem> errors({required DateTime now});
 
-  /// The employee who sold it.
-  int? userId;
+  /// The body of `POST /transactions`.
+  Map<String, Object?> toApi();
 
-  /// When a sell started.
-  DateTime? startedAt;
+  String? get _note => (note?.trim().isEmpty ?? true) ? null : note;
+}
 
-  DateTime? _endedAt;
-
-  /// When a sell ended: the start, until set directly.
-  DateTime? get endedAt => _endedAt ?? startedAt;
-  set endedAt(DateTime? value) => _endedAt = value;
+/// A buy or a sell: fuel by the liter, with a total amount that fills itself
+/// in.
+sealed class FuelForm extends TransactionForm {
+  FuelForm._() : super._();
 
   String _literPrice = '';
   String _totalLiter = '';
@@ -118,7 +82,9 @@ class TransactionForm {
 
   /// Filled in as liter price × total liters, rounded to 2 places, until
   /// it is set directly; from then on it keeps what was set.
+  @override
   String get totalAmount => _totalAmount;
+  @override
   set totalAmount(String value) {
     _totalAmount = value;
     _amountEdited = true;
@@ -133,80 +99,143 @@ class TransactionForm {
         : (price * liters).round(scale: 2).toString();
   }
 
-  /// What stops this being sent, by API field name, judged at [now].
-  Map<String, FieldProblem> errors({required DateTime now}) => switch (type) {
-    TransactionType.expense => {
-      if (_stationId == null && !companyLevelAllowed)
-        'stationId': FieldProblem.required,
-      if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
-      ..._amount('totalAmount', _totalAmount),
-    },
-    _ => _fuelErrors(now),
-  };
-
-  Map<String, FieldProblem> _fuelErrors(DateTime now) => {
+  Map<String, FieldProblem> get _fuelErrors => {
     if (_stationId == null) 'stationId': FieldProblem.required,
-    if (type == TransactionType.buy) ...{
-      if (fuelTankId == null) 'fuelTankId': FieldProblem.required,
-      if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
-    },
-    if (type == TransactionType.sell) ..._sellErrors(now),
     ..._amount('literPrice', _literPrice),
     ..._amount('totalLiter', _totalLiter),
     ..._amount('totalAmount', _totalAmount),
   };
 
-  Map<String, FieldProblem> _sellErrors(DateTime now) {
-    final start = startedAt, end = endedAt;
-    return {
-      if (fuelPumpId == null) 'fuelPumpId': FieldProblem.required,
-      if (userId == null) 'userId': FieldProblem.required,
-      if (start == null)
-        'startedAt': FieldProblem.required
-      else if (start.isAfter(now))
-        'startedAt': FieldProblem.inFuture,
-      if (end == null)
-        'endedAt': FieldProblem.required
-      else if (end.isAfter(now))
-        'endedAt': FieldProblem.inFuture
-      else if (start != null && end.isBefore(start))
-        'endedAt': FieldProblem.beforeStart,
-    };
-  }
-
-  /// The body of `POST /transactions`.
-  Map<String, Object?> toApi() => switch (type) {
-    // A Company-level Expense sends no stationId at all.
-    TransactionType.expense => {
-      'transactionType': type.name,
-      if (_stationId != null) 'stationId': _stationId,
-      'transactedAt': apiDateTime(transactedAt),
-      'totalAmount': _totalAmount,
-      'note': _note,
-    },
-    _ => _fuelApi(),
-  };
-
-  Map<String, Object?> _fuelApi() => {
+  Map<String, Object?> get _fuelApi => {
     'transactionType': type.name,
     'stationId': _stationId,
-    if (type == TransactionType.buy) ...{
-      'fuelTankId': fuelTankId,
-      'transactedAt': apiDateTime(transactedAt),
-    },
-    if (type == TransactionType.sell) ...{
-      'fuelPumpId': fuelPumpId,
-      'userId': userId,
-      'startedAt': _apiDateTimeOrNull(startedAt),
-      'endedAt': _apiDateTimeOrNull(endedAt),
-    },
     'literPrice': _literPrice,
     'totalLiter': _totalLiter,
     'totalAmount': _totalAmount,
     'note': _note,
   };
+}
 
-  String? get _note => (note?.trim().isEmpty ?? true) ? null : note;
+/// A new buy: fuel into one fuel tank.
+class BuyForm extends FuelForm {
+  /// Happening [now] (to the minute) unless told otherwise.
+  BuyForm({required DateTime now}) : transactedAt = _toMinute(now), super._();
+
+  @override
+  TransactionType get type => TransactionType.buy;
+
+  int? fuelTankId;
+
+  /// When the buy happened, as an instant.
+  DateTime transactedAt;
+
+  @override
+  void _stationChanged() => fuelTankId = null;
+
+  @override
+  Map<String, FieldProblem> errors({required DateTime now}) => {
+    ..._fuelErrors,
+    if (fuelTankId == null) 'fuelTankId': FieldProblem.required,
+    if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
+  };
+
+  @override
+  Map<String, Object?> toApi() => {
+    ..._fuelApi,
+    'fuelTankId': fuelTankId,
+    'transactedAt': apiDateTime(transactedAt),
+  };
+}
+
+/// A new sell: fuel an employee sold from one fuel pump between a start and
+/// an end.
+class SellForm extends FuelForm {
+  /// Starting [now] (to the minute) and ending when it starts, unless told
+  /// otherwise.
+  SellForm({required DateTime now}) : startedAt = _toMinute(now), super._();
+
+  @override
+  TransactionType get type => TransactionType.sell;
+
+  /// The pump the fuel was sold from; the server takes its tank.
+  int? fuelPumpId;
+
+  /// The employee who sold it.
+  int? userId;
+
+  /// When the sell started.
+  DateTime startedAt;
+
+  DateTime? _endedAt;
+
+  /// When the sell ended: the start, until set directly.
+  DateTime get endedAt => _endedAt ?? startedAt;
+  set endedAt(DateTime value) => _endedAt = value;
+
+  @override
+  void _stationChanged() => fuelPumpId = null;
+
+  @override
+  Map<String, FieldProblem> errors({required DateTime now}) => {
+    ..._fuelErrors,
+    if (fuelPumpId == null) 'fuelPumpId': FieldProblem.required,
+    if (userId == null) 'userId': FieldProblem.required,
+    if (startedAt.isAfter(now)) 'startedAt': FieldProblem.inFuture,
+    if (endedAt.isAfter(now))
+      'endedAt': FieldProblem.inFuture
+    else if (endedAt.isBefore(startedAt))
+      'endedAt': FieldProblem.beforeStart,
+  };
+
+  @override
+  Map<String, Object?> toApi() => {
+    ..._fuelApi,
+    'fuelPumpId': fuelPumpId,
+    'userId': userId,
+    'startedAt': apiDateTime(startedAt),
+    'endedAt': apiDateTime(endedAt),
+  };
+}
+
+/// A new expense: money spent at a station, or for the company as a whole.
+class ExpenseForm extends TransactionForm {
+  /// Happening [now] (to the minute) unless told otherwise. With
+  /// [companyLevelAllowed] (an owner, by the role rules) it starts as a
+  /// Company-level Expense, with no station; otherwise it needs a station.
+  ExpenseForm({required DateTime now, required this.companyLevelAllowed})
+    : transactedAt = _toMinute(now),
+      super._();
+
+  @override
+  TransactionType get type => TransactionType.expense;
+
+  /// Whether the expense may go without a station, as a Company-level
+  /// Expense.
+  final bool companyLevelAllowed;
+
+  /// When the expense happened, as an instant.
+  DateTime transactedAt;
+
+  @override
+  String totalAmount = '';
+
+  @override
+  Map<String, FieldProblem> errors({required DateTime now}) => {
+    if (_stationId == null && !companyLevelAllowed)
+      'stationId': FieldProblem.required,
+    if (transactedAt.isAfter(now)) 'transactedAt': FieldProblem.inFuture,
+    ..._amount('totalAmount', totalAmount),
+  };
+
+  /// A Company-level Expense sends no stationId at all.
+  @override
+  Map<String, Object?> toApi() => {
+    'transactionType': type.name,
+    if (_stationId != null) 'stationId': _stationId,
+    'transactedAt': apiDateTime(transactedAt),
+    'totalAmount': totalAmount,
+    'note': _note,
+  };
 }
 
 final _minimum = Decimal.parse('0.01');
@@ -219,8 +248,6 @@ Map<String, FieldProblem> _amount(String field, String value) {
   }
   return const {};
 }
-
-String? _apiDateTimeOrNull(DateTime? t) => t == null ? null : apiDateTime(t);
 
 DateTime _toMinute(DateTime t) {
   final utc = t.toUtc();

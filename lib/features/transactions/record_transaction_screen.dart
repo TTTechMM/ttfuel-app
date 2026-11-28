@@ -19,8 +19,7 @@ import 'transaction_changes.dart';
 import 'transaction_form.dart';
 import 'transaction_options.dart';
 
-/// The Transactions "+" choice: Buy, Sell or Expense, each enabled once the
-/// app can record it.
+/// The Transactions "+" choice: Buy, Sell or Expense.
 Future<void> showRecordChoice(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
@@ -33,7 +32,6 @@ Future<void> showRecordChoice(BuildContext context) =>
               ListTile(
                 leading: Icon(type.icon),
                 title: Text(sheet.l10n.transactionTypeLabel(type)),
-                enabled: TransactionForm.canRecord(type),
                 onTap: () {
                   Navigator.of(sheet).pop();
                   context.go(RecordTransactionScreen.location(type));
@@ -45,7 +43,7 @@ Future<void> showRecordChoice(BuildContext context) =>
     );
 
 /// Records a new transaction of [type]. The rules live in
-/// [TransactionForm]; this screen shows its fields, the app's and the
+/// [TransactionForm]'s subclass for the type; this screen shows its fields, the app's and the
 /// server's problems under them, and reloads what the new one changes.
 class RecordTransactionScreen extends ConsumerStatefulWidget {
   const RecordTransactionScreen({super.key, required this.type});
@@ -114,19 +112,13 @@ class _RecordTransactionScreenState
     }
   }
 
-  Future<void> _pickTransactedAt() async {
-    final picked = await _pickYangonDateTime(_form.transactedAt);
-    if (picked != null) setState(() => _form.transactedAt = picked);
-  }
-
-  Future<void> _pickStartedAt() async {
-    final picked = await _pickYangonDateTime(_form.startedAt!);
-    if (picked != null) setState(() => _form.startedAt = picked);
-  }
-
-  Future<void> _pickEndedAt() async {
-    final picked = await _pickYangonDateTime(_form.endedAt!);
-    if (picked != null) setState(() => _form.endedAt = picked);
+  /// Asks for a new [current] time and hands it to [set].
+  Future<void> _pickTime(
+    DateTime current,
+    void Function(DateTime picked) set,
+  ) async {
+    final picked = await _pickYangonDateTime(current);
+    if (picked != null) setState(() => set(picked));
   }
 
   /// Asks for a date (up to today) and then a time, in Yangon time.
@@ -219,10 +211,10 @@ class _RecordTransactionScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ...switch (widget.type) {
-              TransactionType.buy => _buyFields(),
-              TransactionType.sell => _sellFields(),
-              TransactionType.expense => _expenseFields(),
+            ...switch (_form) {
+              final BuyForm form => _buyFields(form),
+              final SellForm form => _sellFields(form),
+              final ExpenseForm form => _expenseFields(form),
             },
             const SizedBox(height: 24),
             FilledButton(
@@ -235,55 +227,60 @@ class _RecordTransactionScreenState
     );
   }
 
-  List<Widget> _buyFields() => [
+  List<Widget> _buyFields(BuyForm form) => [
     _stationPicker(),
     _gap,
-    _fuelTankPicker(),
+    _fuelTankPicker(form),
     _gap,
     _dateTimeField(
       context.l10n.transactedAt,
-      _form.transactedAt,
+      form.transactedAt,
       'transactedAt',
-      _pickTransactedAt,
+      (t) => form.transactedAt = t,
     ),
     _gap,
-    ..._fuelAmountFields(),
+    ..._fuelAmountFields(form),
     _gap,
     _noteField(),
   ];
 
-  List<Widget> _sellFields() {
+  List<Widget> _sellFields(SellForm form) {
     final l10n = context.l10n;
     return [
       _stationPicker(),
       _gap,
-      _fuelPumpPicker(),
+      _fuelPumpPicker(form),
       _gap,
-      _employeePicker(),
+      _employeePicker(form),
       _gap,
       _dateTimeField(
         l10n.startedAt,
-        _form.startedAt!,
+        form.startedAt,
         'startedAt',
-        _pickStartedAt,
+        (t) => form.startedAt = t,
       ),
       _gap,
-      _dateTimeField(l10n.endedAt, _form.endedAt!, 'endedAt', _pickEndedAt),
+      _dateTimeField(
+        l10n.endedAt,
+        form.endedAt,
+        'endedAt',
+        (t) => form.endedAt = t,
+      ),
       _gap,
-      ..._fuelAmountFields(),
+      ..._fuelAmountFields(form),
       _gap,
       _noteField(),
     ];
   }
 
-  List<Widget> _expenseFields() => [
-    _expenseStationPicker(),
+  List<Widget> _expenseFields(ExpenseForm form) => [
+    _expenseStationPicker(form),
     _gap,
     _dateTimeField(
       context.l10n.transactedAt,
-      _form.transactedAt,
+      form.transactedAt,
       'transactedAt',
-      _pickTransactedAt,
+      (t) => form.transactedAt = t,
     ),
     _gap,
     _decimalField(
@@ -321,13 +318,13 @@ class _RecordTransactionScreenState
 
   /// The stations, led by "Company-level (no station)" when the form allows a
   /// Company-level Expense; then that option is where it starts.
-  Widget _expenseStationPicker() {
+  Widget _expenseStationPicker(ExpenseForm form) {
     final stations = ref.watch(stationOptionsProvider).value ?? const [];
     return DropdownButtonFormField<int?>(
-      initialValue: _form.stationId,
+      initialValue: form.stationId,
       decoration: _decoration(context.l10n.station, 'stationId'),
       items: [
-        if (_form.companyLevelAllowed)
+        if (form.companyLevelAllowed)
           DropdownMenuItem(child: Text(context.l10n.companyLevelNoStation)),
         for (final station in stations)
           DropdownMenuItem(value: station.id, child: Text(station.name)),
@@ -336,7 +333,7 @@ class _RecordTransactionScreenState
     );
   }
 
-  Widget _fuelTankPicker() {
+  Widget _fuelTankPicker(BuyForm form) {
     final stationId = _form.stationId;
     final tanks = stationId == null
         ? const <PickerOption>[]
@@ -344,7 +341,7 @@ class _RecordTransactionScreenState
     return DropdownButtonFormField<int>(
       // A new station starts the picker afresh.
       key: ValueKey(stationId),
-      initialValue: _form.fuelTankId,
+      initialValue: form.fuelTankId,
       decoration: _decoration(
         context.l10n.fuelTank,
         _rejected?.errorFor('fuelTankId') == null &&
@@ -359,11 +356,11 @@ class _RecordTransactionScreenState
       ],
       onChanged: stationId == null
           ? null
-          : (id) => setState(() => _form.fuelTankId = id),
+          : (id) => setState(() => form.fuelTankId = id),
     );
   }
 
-  Widget _fuelPumpPicker() {
+  Widget _fuelPumpPicker(SellForm form) {
     final stationId = _form.stationId;
     final pumps = stationId == null
         ? const <PickerOption>[]
@@ -371,7 +368,7 @@ class _RecordTransactionScreenState
     return DropdownButtonFormField<int>(
       // A new station starts the picker afresh.
       key: ValueKey(('fuelPump', stationId)),
-      initialValue: _form.fuelPumpId,
+      initialValue: form.fuelPumpId,
       decoration: _decoration(
         context.l10n.fuelPump,
         'fuelPumpId',
@@ -383,20 +380,20 @@ class _RecordTransactionScreenState
       ],
       onChanged: stationId == null
           ? null
-          : (id) => setState(() => _form.fuelPumpId = id),
+          : (id) => setState(() => form.fuelPumpId = id),
     );
   }
 
-  Widget _employeePicker() {
+  Widget _employeePicker(SellForm form) {
     final employees = ref.watch(employeeOptionsProvider).value ?? const [];
     return DropdownButtonFormField<int>(
-      initialValue: _form.userId,
+      initialValue: form.userId,
       decoration: _decoration(context.l10n.employee, 'userId'),
       items: [
         for (final employee in employees)
           DropdownMenuItem(value: employee.id, child: Text(employee.name)),
       ],
-      onChanged: (id) => setState(() => _form.userId = id),
+      onChanged: (id) => setState(() => form.userId = id),
     );
   }
 
@@ -404,9 +401,9 @@ class _RecordTransactionScreenState
     String label,
     DateTime value,
     String field,
-    VoidCallback onTap,
+    void Function(DateTime picked) set,
   ) => InkWell(
-    onTap: onTap,
+    onTap: () => _pickTime(value, set),
     child: InputDecorator(
       decoration: _decoration(
         label,
@@ -417,21 +414,21 @@ class _RecordTransactionScreenState
   );
 
   /// Liter price, total liters and the total amount they fill in.
-  List<Widget> _fuelAmountFields() {
+  List<Widget> _fuelAmountFields(FuelForm form) {
     final l10n = context.l10n;
     return [
       _decimalField(
         _literPrice,
         l10n.literPrice,
         'literPrice',
-        (v) => _amountChanged(() => _form.literPrice = v),
+        (v) => _amountChanged(() => form.literPrice = v),
       ),
       _gap,
       _decimalField(
         _totalLiter,
         l10n.totalLiter,
         'totalLiter',
-        (v) => _amountChanged(() => _form.totalLiter = v),
+        (v) => _amountChanged(() => form.totalLiter = v),
       ),
       _gap,
       _decimalField(
