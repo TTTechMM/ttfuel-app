@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../api/paged_list.dart';
 import '../../formatting.dart';
 import '../home/home_data.dart';
+import '../options/options_data.dart';
 
 /// `GET /stations/:id`: a station's details and its equipment.
 class StationDetail {
@@ -111,18 +112,7 @@ class StationRow {
   final int pumpCount;
 }
 
-/// What the Stations tab's search box holds; empty lists every station.
-class StationSearch extends Notifier<String> {
-  @override
-  String build() => '';
-
-  void set(String search) => state = search.trim();
-}
-
-final stationSearchProvider =
-    NotifierProvider.autoDispose<StationSearch, String>(StationSearch.new);
-
-/// The Stations tab's list for the current search, a page at a time.
+/// The Stations tab's list, a page at a time.
 class StationListController extends PagedListController<StationRow> {
   @override
   String get path => '/stations';
@@ -131,10 +121,7 @@ class StationListController extends PagedListController<StationRow> {
   StationRow decodeItem(Object? json) => StationRow.fromJson(json);
 
   @override
-  Map<String, Object?> watchQuery() {
-    final search = ref.watch(stationSearchProvider);
-    return {if (search.isNotEmpty) 'search': search};
-  }
+  Map<String, Object?> watchQuery() => const {};
 }
 
 final stationListProvider =
@@ -142,3 +129,12 @@ final stationListProvider =
       StationListController,
       PagedList<StationRow>
     >(StationListController.new);
+
+/// After a station is added, edited or deleted, reloads everywhere its name
+/// or details show: its detail, the station list, Home's stock and the
+/// station pickers.
+void stationsChanged(WidgetRef ref, int stationId) => ref
+  ..invalidate(stationDetailProvider(stationId))
+  ..invalidate(stationListProvider)
+  ..invalidate(stockProvider)
+  ..invalidate(stationOptionsProvider);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/home/home_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'language.dart';
 import 'router.dart';
@@ -25,9 +26,18 @@ class _TtFuelAppState extends ConsumerState<TtFuelApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(sessionProvider.notifier).renew(),
-    );
+    _lifecycle = AppLifecycleListener(onResume: _resumed);
+  }
+
+  /// Renews the session, then reloads Home, which may be stale after time
+  /// away: stations, tanks or transactions may have been added elsewhere.
+  /// Renewing first keeps the reloads from racing it with an expired token.
+  Future<void> _resumed() async {
+    await ref.read(sessionProvider.notifier).renew();
+    if (!mounted) return;
+    for (final provider in homeProviders) {
+      ref.invalidate(provider);
+    }
   }
 
   @override

@@ -175,4 +175,30 @@ void main() {
     expect(api.sent('GET', '/stations'), hasLength(2));
     expect(find.text('1 Ks'), findsOneWidget);
   });
+
+  testWidgets('returning to the app reloads Home, stations included', (
+    tester,
+  ) async {
+    final api = homeApi();
+    await pumpHome(tester, api);
+
+    api
+      ..on('GET', '/transactions/summary', 200, summaryJson(buyAmount: '1.00'))
+      ..on(
+        'GET',
+        '/options/stations',
+        200,
+        envelope([
+          {'id': 1, 'name': 'Hlaing Station'},
+          {'id': 3, 'name': 'Thingangyun Station'},
+        ]),
+      );
+    await leaveAndReturn(tester);
+
+    expect(find.text('1 Ks'), findsOneWidget);
+    expect(api.sent('GET', '/stations'), hasLength(2));
+    await tester.tap(find.text('All stations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thingangyun Station').last, findsOneWidget);
+  });
 }

@@ -601,12 +601,6 @@ abstract class L10n {
   /// **'Transaction deleted.'**
   String get transactionDeleted;
 
-  /// No description provided for @searchStations.
-  ///
-  /// In en, this message translates to:
-  /// **'Search stations'**
-  String get searchStations;
-
   /// No description provided for @noStations.
   ///
   /// In en, this message translates to:
@@ -642,6 +636,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Edit station'**
   String get editStation;
+
+  /// No description provided for @addStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add station'**
+  String get addStation;
+
+  /// No description provided for @stationAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Station added.'**
+  String get stationAdded;
+
+  /// No description provided for @stationActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Station actions'**
+  String get stationActions;
+
+  /// No description provided for @deleteStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete station'**
+  String get deleteStation;
+
+  /// No description provided for @deleteStationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This can\'t be undone. Its transactions stay.'**
+  String deleteStationConfirm(String name);
+
+  /// No description provided for @stationDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Station deleted.'**
+  String get stationDeleted;
+
+  /// No description provided for @cantDeleteStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t delete station'**
+  String get cantDeleteStation;
+
+  /// Deleting a station that was already deleted elsewhere (404).
+  ///
+  /// In en, this message translates to:
+  /// **'This station no longer exists.'**
+  String get stationNotFound;
 
   /// No description provided for @addFuelTank.
   ///

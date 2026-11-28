@@ -65,9 +65,9 @@ flutter:
   generate: true
 
   assets:
-    # The transparent logo, shown on sign-in (the native splash has its own
+    # The logo on brand blue, shown on sign-in (the native splash has its own
     # copy under android/app/src/main/res).
-    - assets/branding/logo_transparent.png
+    - assets/branding/logo_primary.png
 
   # Burmese renders the same on every phone (Unicode only, never Zawgyi).
   # Licensed under the SIL Open Font License; see assets/fonts/.

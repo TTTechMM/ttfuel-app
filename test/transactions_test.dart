@@ -262,6 +262,25 @@ void main() {
       expect(listQueries(api).last, {...defaultQuery, 'stationId': '2'});
     });
 
+    testWidgets('offers a station added since Home loaded', (tester) async {
+      final api = transactionsApi();
+      await openTransactions(tester, api);
+      api.on(
+        'GET',
+        '/options/stations',
+        200,
+        envelope([
+          {'id': 1, 'name': 'Hlaing Station'},
+          {'id': 3, 'name': 'Thingangyun Station'},
+        ]),
+      );
+      await openFilter(tester);
+      await choose(tester, 'All stations', 'Thingangyun Station');
+      await apply(tester);
+
+      expect(listQueries(api).last, {...defaultQuery, 'stationId': '3'});
+    });
+
     testWidgets('narrows to a fuel type', (tester) async {
       final api = transactionsApi();
       await openTransactions(tester, api);

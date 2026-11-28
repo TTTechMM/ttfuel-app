@@ -236,6 +236,48 @@ void main() {
     expect(find.text('Tank A'), findsOneWidget);
   });
 
+  testWidgets('offers a station added since Home loaded', (tester) async {
+    final api = recordApi();
+    await openTransactions(tester, api);
+    api.on(
+      'GET',
+      '/options/stations',
+      200,
+      envelope([
+        {'id': 1, 'name': 'Hlaing Station'},
+        {'id': 2, 'name': 'Mayangone Station'},
+        {'id': 3, 'name': 'Thingangyun Station'},
+      ]),
+    );
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buy'));
+    await tester.pumpAndSettle();
+
+    await choose(tester, 'Station', 'Thingangyun Station');
+
+    expect(find.text('Thingangyun Station'), findsOneWidget);
+  });
+
+  testWidgets('stations that fail to load say so, and Retry loads them', (
+    tester,
+  ) async {
+    final api = recordApi()..offline('GET', '/options/stations');
+    await openBuyForm(tester, api);
+
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsOneWidget,
+    );
+    api.on('GET', '/options/stations', 200, stationOptionsJson);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Retry'), findsNothing);
+    await choose(tester, 'Station', 'Mayangone Station');
+    expect(find.text('Mayangone Station'), findsOneWidget);
+  });
+
   testWidgets('"+" offers Buy, Sell and Expense, all recordable', (
     tester,
   ) async {

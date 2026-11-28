@@ -46,6 +46,7 @@ Map<String, Object?> stationDetailJson({
   String name = 'Hlaing Station',
   String? phone = '09111222333',
   String? address = 'Hlaing, Yangon',
+  bool withTanks = true,
 }) => envelope({
   'id': 1,
   'companyId': 7,
@@ -53,29 +54,31 @@ Map<String, Object?> stationDetailJson({
   'phone': phone,
   'address': address,
   'fuelTanks': [
-    {
-      'id': 11,
-      'name': 'Tank A',
-      'fuelType': 'octane92',
-      'capacity': '5000.00',
-      'currentAmount': '1250.50',
-      'currentCost': '4376750.00',
-      'fuelPumps': [
-        {'id': 101, 'name': 'Pump 1'},
-        {'id': 102, 'name': 'Pump 2'},
-      ],
-    },
-    {
-      'id': 12,
-      'name': 'Tank B',
-      'fuelType': 'diesel',
-      'capacity': '8000.00',
-      'currentAmount': '0.00',
-      'currentCost': '0.00',
-      'fuelPumps': [
-        {'id': 103, 'name': 'Pump 3'},
-      ],
-    },
+    if (withTanks) ...[
+      {
+        'id': 11,
+        'name': 'Tank A',
+        'fuelType': 'octane92',
+        'capacity': '5000.00',
+        'currentAmount': '1250.50',
+        'currentCost': '4376750.00',
+        'fuelPumps': [
+          {'id': 101, 'name': 'Pump 1'},
+          {'id': 102, 'name': 'Pump 2'},
+        ],
+      },
+      {
+        'id': 12,
+        'name': 'Tank B',
+        'fuelType': 'diesel',
+        'capacity': '8000.00',
+        'currentAmount': '0.00',
+        'currentCost': '0.00',
+        'fuelPumps': [
+          {'id': 103, 'name': 'Pump 3'},
+        ],
+      },
+    ],
   ],
 });
 

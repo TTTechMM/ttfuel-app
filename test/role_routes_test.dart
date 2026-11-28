@@ -55,4 +55,23 @@ void main() {
 
     expect(find.widgetWithText(AppBar, 'Add fuel tank'), findsOneWidget);
   });
+
+  testWidgets('a manager sent to add a station lands on Stations', (
+    tester,
+  ) async {
+    await signIn(tester, managerApi());
+
+    await openLink(tester, '/stations/new');
+
+    expect(find.text('Add station'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Stations'), findsOneWidget);
+  });
+
+  testWidgets('an owner sent to add a station gets the form', (tester) async {
+    await signIn(tester, stationsApi());
+
+    await openLink(tester, '/stations/new');
+
+    expect(find.widgetWithText(AppBar, 'Add station'), findsOneWidget);
+  });
 }

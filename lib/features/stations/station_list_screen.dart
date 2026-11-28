@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,51 +5,31 @@ import 'package:go_router/go_router.dart';
 import '../../api/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/failure_view.dart';
+import 'station_actions.dart';
+import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
-/// The Stations tab: the company's stations, searchable by name, loading
-/// more as the list scrolls.
-class StationListScreen extends ConsumerStatefulWidget {
+/// The Stations tab: the company's stations, loading more as the list
+/// scrolls.
+class StationListScreen extends ConsumerWidget {
   const StationListScreen({super.key});
 
   @override
-  ConsumerState<StationListScreen> createState() => _StationListScreenState();
-}
-
-class _StationListScreenState extends ConsumerState<StationListScreen> {
-  Timer? _debounce;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    super.dispose();
-  }
-
-  /// Searches once typing pauses, not on every key.
-  void _searchChanged(String text) {
-    _debounce?.cancel();
-    _debounce = Timer(
-      const Duration(milliseconds: 300),
-      () => ref.read(stationSearchProvider.notifier).set(text),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final list = ref.watch(stationListProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabStations)),
+      floatingActionButton: canManageStations(ref)
+          ? FloatingActionButton(
+              tooltip: l10n.addStation,
+              onPressed: () =>
+                  context.go('/stations/${StationEditScreen.addPath}'),
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SearchBar(
-              hintText: l10n.searchStations,
-              leading: const Icon(Icons.search),
-              onChanged: _searchChanged,
-            ),
-          ),
           if (list.isLoading && list.hasValue)
             const LinearProgressIndicator(minHeight: 2),
           Expanded(

@@ -271,9 +271,6 @@ class L10nMy extends L10n {
   String get transactionDeleted => 'အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။';
 
   @override
-  String get searchStations => 'ဆီဆိုင် ရှာရန်';
-
-  @override
   String get noStations => 'ဆီဆိုင် မရှိပါ';
 
   @override
@@ -292,6 +289,32 @@ class L10nMy extends L10n {
 
   @override
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';
+
+  @override
+  String get addStation => 'ဆီဆိုင် ထည့်ရန်';
+
+  @override
+  String get stationAdded => 'ဆီဆိုင် ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get stationActions => 'ဆီဆိုင် လုပ်ဆောင်ချက်များ';
+
+  @override
+  String get deleteStation => 'ဆီဆိုင် ဖျက်ရန်';
+
+  @override
+  String deleteStationConfirm(String name) {
+    return '$name ကို ဖျက်မလား။ ပြန်ယူ၍ မရပါ။ ၎င်း၏ အရောင်းအဝယ်များ ကျန်ရှိပါမည်။';
+  }
+
+  @override
+  String get stationDeleted => 'ဆီဆိုင် ဖျက်ပြီးပါပြီ။';
+
+  @override
+  String get cantDeleteStation => 'ဆီဆိုင် ဖျက်၍ မရပါ';
+
+  @override
+  String get stationNotFound => 'ဤဆီဆိုင် မရှိတော့ပါ။';
 
   @override
   String get addFuelTank => 'ဆီတိုင်ကီ ထည့်ရန်';

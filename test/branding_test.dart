@@ -41,14 +41,14 @@ void main() {
     expect(theme.floatingActionButtonTheme.backgroundColor, brandYellow);
   });
 
-  testWidgets('sign-in shows the logo', (tester) async {
+  testWidgets('sign-in shows the logo on brand blue', (tester) async {
     await pumpApp(tester, api: FakeApi());
 
     expect(
       find.byWidgetPredicate(
         (w) =>
             w is Image &&
-            w.image == const AssetImage('assets/branding/logo_transparent.png'),
+            w.image == const AssetImage('assets/branding/logo_primary.png'),
       ),
       findsOneWidget,
     );
