@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'stations_test.dart' show stationDetailJson, stationsApi;
 import 'support/harness.dart';
+import 'support/stations.dart';
 
 /// A manager who reaches an owner-only screen by its address, not through
 /// the app's own buttons, lands on the screen above it instead.

@@ -202,6 +202,12 @@ Map<String, Object?> pageJson(
   },
 };
 
+/// `GET /options/stations` for the company's two stations.
+final stationOptionsJson = envelope([
+  {'id': 1, 'name': 'Hlaing Station'},
+  {'id': 2, 'name': 'Mayangone Station'},
+]);
+
 const signedInTokens = TokenPair(access: 'access-1', refresh: 'refresh-1');
 
 /// What `POST /auth/refresh` hands back for [signedInTokens].

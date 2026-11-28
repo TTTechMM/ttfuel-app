@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'record_buy_test.dart' show choose, save;
 import 'support/harness.dart';
-import 'transactions_test.dart'
-    show openTransactions, sellJson, transactionsApi;
+import 'support/transactions.dart';
 
 /// [transactionsApi] plus Hlaing Station's fuel pumps and the active
 /// employees.

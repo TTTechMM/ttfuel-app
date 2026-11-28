@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
-import 'transactions_test.dart'
-    show openTransactions, sellJson, transactionsApi;
+import 'support/transactions.dart';
 
 Map<String, Object?> buyJson(int id) => {
   'id': id,
@@ -50,13 +49,6 @@ Future<void> openBuyForm(WidgetTester tester, FakeApi api) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> choose(WidgetTester tester, String from, String to) async {
-  await tester.tap(find.text(from));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(to).last);
-  await tester.pumpAndSettle();
-}
-
 /// Fills in a complete buy at Mayangone Station.
 Future<void> fillBuy(WidgetTester tester) async {
   await choose(tester, 'Station', 'Mayangone Station');
@@ -64,13 +56,6 @@ Future<void> fillBuy(WidgetTester tester) async {
   await tester.enterText(fieldLabelled('Liter price'), '3500');
   await tester.enterText(fieldLabelled('Total liters'), '120.5');
   await tester.pump();
-}
-
-Future<void> save(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Save'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Save'));
-  await tester.pumpAndSettle();
 }
 
 void main() {

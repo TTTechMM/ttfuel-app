@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fuel_tanks_test.dart' show openTankMenu, TankLoads;
-import 'stations_test.dart' show openHlaing, stationsApi;
+import 'support/fuel_tanks.dart';
 import 'support/harness.dart';
+import 'support/stations.dart';
 
 Map<String, Object?> _tank(
   int id,

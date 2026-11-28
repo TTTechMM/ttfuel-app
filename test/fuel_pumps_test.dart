@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'stations_test.dart' show openHlaing, stationDetailJson, stationsApi;
 import 'support/harness.dart';
+import 'support/stations.dart';
 
 Map<String, Object?> pumpJson(int id, String name, int tankId) =>
     envelope({'id': id, 'fuelTankId': tankId, 'name': name});

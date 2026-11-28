@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ttfuel_app/features/profit/profit_screen.dart';
 
-import 'home_test.dart' show homeApi;
 import 'support/harness.dart';
+import 'support/home.dart';
 
 /// `GET /profit/summary` as the API sends it to an owner.
 Map<String, Object?> profitSummaryJson({
@@ -25,9 +25,6 @@ Map<String, Object?> profitSummaryJson({
 FakeApi profitApi({String role = 'owner'}) => homeApi()
   ..on('GET', '/auth/me', 200, meJson(role: role))
   ..on('GET', '/profit/summary', 200, profitSummaryJson());
-
-Future<void> pumpHome(WidgetTester tester, FakeApi api) =>
-    pumpApp(tester, api: api, tokens: InMemoryTokenStore(signedInTokens));
 
 Map<String, String> lastQuery(FakeApi api, String path) =>
     api.sent('GET', path).last.uri.queryParameters;
