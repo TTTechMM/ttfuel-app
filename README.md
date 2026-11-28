@@ -13,10 +13,34 @@ There are two build flavors. They install side by side and can't be confused.
 | Launcher icon | logo with a red DEV banner | logo |
 | API base URL | `http://10.0.2.2:3000/api/v1` (the Mac, as the emulator sees it) | `https://api.ttfuel.example/api/v1`, a **placeholder** |
 | Plain HTTP | allowed | not allowed (HTTPS only) |
+| Firebase | none | `android/app/src/prod/google-services.json` |
 
 Every `flutter run` and `flutter build` needs `--flavor dev` or `--flavor prod`. A dev build can point at another API with `--dart-define=API_BASE_URL=…`; prod ignores it and always uses `prodApiBaseUrl` in `lib/flavor.dart`.
 
 The prod URL is a placeholder until the real API is hosted. Replace `prodApiBaseUrl` in `lib/flavor.dart` when it is.
+
+### Dev and prod at a glance
+
+Files to change:
+
+| For | File | What |
+|---|---|---|
+| Dev against the local API | nothing | the default `http://10.0.2.2:3000/api/v1` is the Mac's `localhost:3000` as the emulator sees it |
+| Prod against your server | `lib/flavor.dart` | set `prodApiBaseUrl` to the server's HTTPS URL ending in `/api/v1`, and drop the `PLACEHOLDER` comment |
+| Signing the prod APK | `android/key.properties` (git-ignored) | copy `android/key.properties.example` and fill it in (see "Releasing") |
+
+Run and build:
+
+```bash
+flutter run --flavor dev                                    # emulator, local API
+flutter run --flavor dev --dart-define=API_BASE_URL=http://<Mac LAN IP>:3000/api/v1   # phone, local API
+flutter run --flavor prod --release                         # your server
+
+flutter build apk --flavor dev --release                    # build/app/outputs/flutter-apk/app-dev-release.apk (debug key)
+flutter build apk --flavor prod --release                   # build/app/outputs/flutter-apk/app-prod-release.apk (release key)
+```
+
+Firebase is set up for prod only. The dev application ID has no Firebase app, so `android/app/build.gradle.kts` skips the google-services step for dev. To add Firebase to dev, register `com.tttech.ttfuel.dev` in the Firebase console, put its `google-services.json` in `android/app/src/dev/`, and remove that skip.
 
 ## Running the dev flavor
 
