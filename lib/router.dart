@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'api/api_enum.dart';
 import 'features/account/change_password_screen.dart';
 import 'features/account/company_screen.dart';
 import 'features/account/profile_screen.dart';
@@ -116,7 +117,7 @@ final _tabs = [
       GoRoute(
         path: RecordTransactionScreen.path,
         builder: (_, state) => RecordTransactionScreen(
-          type: TransactionType.fromApi(state.pathParameters['type']),
+          type: TransactionType.values.fromApi(state.pathParameters['type']),
         ),
       ),
       GoRoute(

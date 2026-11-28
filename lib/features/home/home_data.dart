@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
+import '../../api/api_enum.dart';
 import '../../fuel_type.dart';
 import '../../formatting.dart';
 import 'home_filter.dart';
@@ -77,7 +78,7 @@ class TankStock {
     final map = json as Map<String, Object?>;
     return TankStock(
       name: map['name'] as String,
-      fuelType: FuelType.fromApi(map['fuelType']),
+      fuelType: FuelType.values.fromApi(map['fuelType']),
       currentAmount: parseDecimal(map['currentAmount'] as String),
       capacity: parseDecimal(map['capacity'] as String),
     );

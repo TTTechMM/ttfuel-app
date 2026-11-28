@@ -1,20 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../api/api_enum.dart';
 import '../api/api_failure.dart';
 import 'session_renewer.dart';
 import 'token_store.dart';
 
 /// Which of the two signed-in roles a person has.
-enum Role {
-  owner,
-  manager;
-
-  static Role fromApi(Object? value) => values.firstWhere(
-    (r) => r.name == value,
-    orElse: () => throw TypeError(),
-  );
-}
+enum Role { owner, manager }
 
 /// The signed-in owner or manager.
 class CurrentUser {
@@ -24,7 +17,7 @@ class CurrentUser {
     final map = json as Map<String, Object?>;
     return CurrentUser(
       name: map['name'] as String,
-      role: Role.fromApi(map['role']),
+      role: Role.values.fromApi(map['role']),
     );
   }
 

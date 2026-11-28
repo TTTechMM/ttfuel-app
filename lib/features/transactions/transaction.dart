@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../api/api_enum.dart';
 import '../../formatting.dart';
 import '../../fuel_type.dart';
 import '../../transaction_type.dart';
@@ -46,10 +47,10 @@ class Transaction {
     final tank = relation('fuelTank');
     return Transaction(
       id: map['id'] as int,
-      type: TransactionType.fromApi(map['transactionType']),
+      type: TransactionType.values.fromApi(map['transactionType']),
       stationName: name('station'),
       fuelTankName: name('fuelTank'),
-      fuelType: tank == null ? null : FuelType.fromApi(tank['fuelType']),
+      fuelType: tank == null ? null : FuelType.values.fromApi(tank['fuelType']),
       fuelPumpName: name('fuelPump'),
       employeeName: name('employee'),
       transactedAt: instant('transactedAt')!,

@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
+import '../../api/api_enum.dart';
 import '../../formatting.dart';
 import '../../fuel_type.dart';
 import '../home/home_filter.dart';
@@ -70,7 +71,7 @@ class FuelTypeProfit {
     Decimal field(String key) => parseDecimal(map[key] as String);
     final type = map['fuelType'];
     return FuelTypeProfit(
-      fuelType: type == null ? null : FuelType.fromApi(type),
+      fuelType: type == null ? null : FuelType.values.fromApi(type),
       revenue: field('revenue'),
       costOfFuelSold: field('costOfFuelSold'),
       grossProfit: field('grossProfit'),

@@ -1,18 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
+import '../../api/api_enum.dart';
 
 /// The roles an owner or manager can manage through Users. Owners never
 /// appear here, not even the signed-in one.
-enum UserRole {
-  manager,
-  employee;
-
-  static UserRole fromApi(Object? value) => values.firstWhere(
-    (r) => r.name == value,
-    orElse: () => throw TypeError(),
-  );
-}
+enum UserRole { manager, employee }
 
 /// One person in `GET /users`.
 class ManagedUser {
@@ -31,7 +24,7 @@ class ManagedUser {
     return ManagedUser(
       id: map['id'] as int,
       name: map['name'] as String,
-      role: UserRole.fromApi(map['role']),
+      role: UserRole.values.fromApi(map['role']),
       active: map['status'] == 'active',
       email: map['email'] as String?,
       phone: map['phone'] as String?,
