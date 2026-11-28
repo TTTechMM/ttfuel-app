@@ -5,14 +5,12 @@ import 'l10n/app_localizations.dart';
 import 'language.dart';
 import 'router.dart';
 import 'session/session.dart';
+import 'theme.dart';
 
 /// Riverpod's `retry`: never retry a failed provider on its own. A failure
 /// shows at once with a Retry button (ADR-0001), instead of the app spinning
 /// through ten backed-off attempts first.
 Duration? noAutomaticRetry(int retryCount, Object error) => null;
-
-/// Bundled so Burmese renders the same on every phone (see pubspec.yaml).
-const appFontFamily = 'NotoSansMyanmar';
 
 class TtFuelApp extends ConsumerStatefulWidget {
   const TtFuelApp({super.key});
@@ -46,7 +44,9 @@ class _TtFuelAppState extends ConsumerState<TtFuelApp> {
       locale: language.locale,
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: L10n.localizationsDelegates,
-      theme: ThemeData(fontFamily: appFontFamily),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
     );
   }

@@ -10,6 +10,7 @@ import 'package:ttfuel_app/api/api_client.dart';
 import 'package:ttfuel_app/app.dart';
 import 'package:ttfuel_app/clock.dart';
 import 'package:ttfuel_app/language.dart';
+import 'package:ttfuel_app/router.dart';
 import 'package:ttfuel_app/session/token_store.dart';
 
 /// Seam 1: the HTTP boundary. Each test scripts the responses it needs and
@@ -184,6 +185,29 @@ Future<void> leaveAndReturn(WidgetTester tester) async {
 /// Wraps [data] in the API's response envelope.
 Map<String, Object?> envelope(Object? data) => {'message': 'OK', 'data': data};
 
+/// Wraps [rows] as one page of a list endpoint: the envelope plus `meta`.
+Map<String, Object?> pageJson(
+  List<Object?> rows, {
+  int? nextPage,
+  int page = 1,
+}) => {
+  ...envelope(rows),
+  'meta': {
+    'totalItems': rows.length,
+    'totalPages': nextPage ?? page,
+    'page': page,
+    'size': 20,
+    'nextPage': nextPage,
+    'previousPage': page > 1 ? page - 1 : null,
+  },
+};
+
+/// `GET /options/stations` for the company's two stations.
+final stationOptionsJson = envelope([
+  {'id': 1, 'name': 'Hlaing Station'},
+  {'id': 2, 'name': 'Mayangone Station'},
+]);
+
 const signedInTokens = TokenPair(access: 'access-1', refresh: 'refresh-1');
 
 /// What `POST /auth/refresh` hands back for [signedInTokens].
@@ -223,3 +247,13 @@ Map<String, Object?> meJson({
 
 Finder fieldLabelled(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(TextField));
+
+/// Opens [location] as a link from outside the app would, past the screens
+/// that lead to it.
+Future<void> openLink(WidgetTester tester, String location) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(TtFuelApp)),
+  );
+  container.read(routerProvider).go(location);
+  await tester.pumpAndSettle();
+}

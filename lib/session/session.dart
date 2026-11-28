@@ -1,20 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../api/api_enum.dart';
 import '../api/api_failure.dart';
 import 'session_renewer.dart';
 import 'token_store.dart';
 
 /// Which of the two signed-in roles a person has.
-enum Role {
-  owner,
-  manager;
-
-  static Role fromApi(Object? value) => values.firstWhere(
-    (r) => r.name == value,
-    orElse: () => throw TypeError(),
-  );
-}
+enum Role { owner, manager }
 
 /// The signed-in owner or manager.
 class CurrentUser {
@@ -24,7 +17,7 @@ class CurrentUser {
     final map = json as Map<String, Object?>;
     return CurrentUser(
       name: map['name'] as String,
-      role: Role.fromApi(map['role']),
+      role: Role.values.fromApi(map['role']),
     );
   }
 
@@ -75,6 +68,21 @@ class SessionController extends AsyncNotifier<CurrentUser?> {
     await _tokens.clear();
     ref.read(sessionEndedProvider.notifier).clear();
     state = const AsyncData(null);
+  }
+
+  /// Shows [user] as the signed-in person after they edited their profile.
+  void profileChanged(CurrentUser user) {
+    if (state.value != null) state = AsyncData(user);
+  }
+
+  /// Changes the password. The API signs out every other device and hands
+  /// back a fresh token pair, which is stored so this phone stays signed in.
+  Future<void> changePassword(String current, String next) async {
+    final pair = await _api.patch('/auth/me/password', {
+      'currentPassword': current,
+      'newPassword': next,
+    }, decode: TokenPair.fromJson);
+    await _tokens.write(pair);
   }
 
   /// Renews a signed-in session, as on each return to the app. A refusal

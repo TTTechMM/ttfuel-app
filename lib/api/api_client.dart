@@ -1,17 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../flavor.dart';
 import '../language.dart';
 import '../session/session_renewer.dart';
 import '../session/token_store.dart';
 import 'api_failure.dart';
-
-/// The API's base URL, set at build time with `--dart-define=API_BASE_URL=…`.
-/// Defaults to the dev API on the host Mac as seen from the Android emulator.
-const apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000/api/v1',
-);
 
 /// The transport under dio. `null` uses dio's real HTTP client; tests replace
 /// it with a scripted fake.
@@ -25,8 +19,25 @@ class ApiClient {
 
   final Dio _dio;
 
-  Future<T> get<T>(String path, {required T Function(Object? data) decode}) =>
-      _send(() => _dio.get<Object?>(path), decode);
+  Future<T> get<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? data) decode,
+  }) => _send(() => _dio.get<Object?>(path, queryParameters: query), decode);
+
+  /// One page of a list endpoint: its items and the next page's number
+  /// (`meta.nextPage`), which drives infinite scroll.
+  Future<ApiPage<T>> getPage<T>(
+    String path, {
+    Map<String, Object?>? query,
+    required T Function(Object? item) decodeItem,
+  }) => _sendForBody(
+    () => _dio.get<Object?>(path, queryParameters: query),
+    (body) => ApiPage(
+      items: [for (final item in body['data'] as List) decodeItem(item)],
+      nextPage: (body['meta'] as Map<String, Object?>)['nextPage'] as int?,
+    ),
+  );
 
   Future<T> post<T>(
     String path,
@@ -34,12 +45,23 @@ class ApiClient {
     required T Function(Object? data) decode,
   }) => _send(() => _dio.post<Object?>(path, data: body), decode);
 
+  Future<T> patch<T>(
+    String path,
+    Map<String, Object?> body, {
+    required T Function(Object? data) decode,
+  }) => _send(() => _dio.patch<Object?>(path, data: body), decode);
+
   Future<void> delete(String path) =>
       _send(() => _dio.delete<Object?>(path), (_) {});
 
   Future<T> _send<T>(
     Future<Response<Object?>> Function() request,
     T Function(Object? data) decode,
+  ) => _sendForBody(request, (body) => decode(body['data']));
+
+  Future<T> _sendForBody<T>(
+    Future<Response<Object?>> Function() request,
+    T Function(Map<String, Object?> body) decode,
   ) async {
     final Response<Object?> response;
     try {
@@ -48,11 +70,21 @@ class ApiClient {
       throw ApiFailure.from(e);
     }
     try {
-      return decode((response.data as Map<String, Object?>)['data']);
+      return decode(response.data as Map<String, Object?>);
     } on TypeError {
       throw const UnknownFailure(null);
     }
   }
+}
+
+/// One page of a list endpoint.
+class ApiPage<T> {
+  const ApiPage({required this.items, this.nextPage});
+
+  final List<T> items;
+
+  /// The page to ask for next, or `null` on the last page.
+  final int? nextPage;
 }
 
 /// How long to wait for a connection before calling the phone [Offline].

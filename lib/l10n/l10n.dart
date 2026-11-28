@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import '../features/users/user.dart';
+import '../fuel_type.dart';
 import '../session/session.dart';
+import '../transaction_type.dart';
 import 'app_localizations.dart';
 
 export 'app_localizations.dart';
@@ -15,5 +18,28 @@ extension DomainLabels on L10n {
   String roleLabel(Role role) => switch (role) {
     Role.owner => roleOwner,
     Role.manager => roleManager,
+  };
+
+  String userRoleLabel(UserRole role) => switch (role) {
+    UserRole.manager => roleManager,
+    UserRole.employee => roleEmployee,
+  };
+
+  String userStatusLabel(UserStatus status) => switch (status) {
+    UserStatus.active => statusActive,
+    UserStatus.inactive => statusInactive,
+  };
+
+  String fuelTypeLabel(FuelType type) => switch (type) {
+    FuelType.octane92 => fuelTypeOctane92,
+    FuelType.octane95 => fuelTypeOctane95,
+    FuelType.diesel => fuelTypeDiesel,
+    FuelType.premium => fuelTypePremium,
+  };
+
+  String transactionTypeLabel(TransactionType type) => switch (type) {
+    TransactionType.buy => transactionTypeBuy,
+    TransactionType.sell => transactionTypeSell,
+    TransactionType.expense => transactionTypeExpense,
   };
 }

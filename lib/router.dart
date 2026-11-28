@@ -2,11 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'api/api_enum.dart';
+import 'features/account/change_password_screen.dart';
+import 'features/account/company_screen.dart';
+import 'features/account/profile_screen.dart';
+import 'features/home/home_screen.dart';
 import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
+import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
+import 'features/transactions/record_transaction_screen.dart';
+import 'features/transactions/transaction_detail_screen.dart';
+import 'features/transactions/transactions_screen.dart';
+import 'features/stations/fuel_tank_form_screen.dart';
+import 'features/stations/station_list_screen.dart';
+import 'features/stations/station_routes.dart';
+import 'features/users/user_detail_screen.dart';
+import 'features/users/user_form_screen.dart';
+import 'features/users/users_screen.dart';
+import 'session/role_rules.dart';
 import 'session/session.dart';
+import 'transaction_type.dart';
 import 'widgets/failure_view.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -25,7 +42,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = session.value != null;
       if (!signedIn) return location == '/sign-in' ? null : '/sign-in';
       const entryPoints = {'/', '/sign-in', '/unavailable'};
-      return entryPoints.contains(location) ? '/home' : null;
+      if (entryPoints.contains(location)) return '/home';
+      return _awayFromOwnerOnly(session.requireValue!.role, state);
     },
     routes: [
       GoRoute(
@@ -64,21 +82,98 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Where a [role] that may not see the screen at [state] goes instead: the
+/// screen above it. `null` when it may.
+String? _awayFromOwnerOnly(Role role, GoRouterState state) {
+  final path = state.fullPath;
+  if (path == '/more/${CompanyScreen.path}' && !role.canManageCompany) {
+    return '/more';
+  }
+  const tankForms = {FuelTankFormScreen.addPath, FuelTankFormScreen.editPath};
+  if (!role.canManageFuelTanks &&
+      tankForms.any((form) => path == '/stations/:id/$form')) {
+    return '/stations/${state.pathParameters['id']}';
+  }
+  return null;
+}
+
 /// The bottom tabs, in order.
 final _tabs = [
-  ShellTab('/home', (l) => l.tabHome, Icons.home_outlined),
+  ShellTab(
+    '/home',
+    (l) => l.tabHome,
+    Icons.home_outlined,
+    screen: (_) => const HomeScreen(),
+    routes: [
+      GoRoute(path: ProfitScreen.path, builder: (_, _) => const ProfitScreen()),
+    ],
+  ),
   ShellTab(
     '/transactions',
     (l) => l.tabTransactions,
     Icons.receipt_long_outlined,
+    screen: (_) => const TransactionsScreen(),
+    routes: [
+      GoRoute(
+        path: RecordTransactionScreen.path,
+        builder: (_, state) => RecordTransactionScreen(
+          type: TransactionType.values.fromApi(state.pathParameters['type']),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (_, state) =>
+            TransactionDetailScreen(id: int.parse(state.pathParameters['id']!)),
+      ),
+    ],
   ),
-  ShellTab('/stations', (l) => l.tabStations, Icons.local_gas_station_outlined),
+  ShellTab(
+    '/stations',
+    (l) => l.tabStations,
+    Icons.local_gas_station_outlined,
+    screen: (_) => const StationListScreen(),
+    routes: stationRoutes,
+  ),
   ShellTab(
     '/more',
     (l) => l.tabMore,
     Icons.menu,
     screen: (_) => const MoreScreen(),
     routes: [
+      GoRoute(
+        path: UsersScreen.path,
+        builder: (_, _) => const UsersScreen(),
+        routes: [
+          GoRoute(
+            path: CreateUserScreen.path,
+            builder: (_, _) => const CreateUserScreen(),
+          ),
+          GoRoute(
+            path: UserDetailScreen.path,
+            builder: (_, state) =>
+                UserDetailScreen(id: int.parse(state.pathParameters['id']!)),
+            routes: [
+              GoRoute(
+                path: EditUserScreen.path,
+                builder: (_, state) =>
+                    EditUserScreen(id: int.parse(state.pathParameters['id']!)),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: CompanyScreen.path,
+        builder: (_, _) => const CompanyScreen(),
+      ),
+      GoRoute(
+        path: ProfileScreen.path,
+        builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: ChangePasswordScreen.path,
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
       GoRoute(
         path: LanguageScreen.path,
         builder: (_, _) => const LanguageScreen(),

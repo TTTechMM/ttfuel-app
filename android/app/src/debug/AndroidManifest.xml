@@ -4,7 +4,4 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Debug builds talk to the dev API on the Mac over plain HTTP.
-         Build flavors (dev/prod) take this over in a later ticket. -->
-    <application android:usesCleartextTraffic="true"/>
 </manifest>

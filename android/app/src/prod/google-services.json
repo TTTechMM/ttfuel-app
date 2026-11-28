@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "671840963856",
+    "project_id": "tttech-c577b",
+    "storage_bucket": "tttech-c577b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671840963856:android:994fc743f332a0fca4a995",
+        "android_client_info": {
+          "package_name": "com.tttech.ttfuel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFe6QU4bdEF5xFSNzdISd6eCAJ0QVtPDQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671840963856:android:7778e65803dfcf85a4a995",
+        "android_client_info": {
+          "package_name": "com.tttech.ttvoucher"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFe6QU4bdEF5xFSNzdISd6eCAJ0QVtPDQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
