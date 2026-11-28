@@ -1,0 +1,10 @@
+{
+  "OWNER_LOGIN": "owner email or 09… phone",
+  "OWNER_PASSWORD": "owner password",
+  "MANAGER_LOGIN": "manager email or 09… phone",
+  "MANAGER_PASSWORD": "manager password",
+  "STATION": "a station name, exactly as the app shows it",
+  "FUEL_TANK": "a fuel tank at that station with at least 1 L of free space",
+  "FUEL_PUMP": "a fuel pump at that station whose tank holds at least 1 L",
+  "API_BASE_URL": ""
+}

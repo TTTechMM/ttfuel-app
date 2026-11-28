@@ -98,6 +98,27 @@ flutter analyze
 flutter test
 ```
 
+`flutter test` runs only `test/`: widget and unit tests with the API faked. It never touches a network.
+
+### Integration test against the dev API
+
+`integration_test/dev_api_test.dart` drives the real app against the real dev API, once as the test owner and once as the test manager. Each run records a buy and checks the tank's stock on Home goes up by 1 L, deletes it and checks the stock goes back, adds an employee, records a sell against them and an expense, deletes the sell and the expense, then makes the employee inactive.
+
+It is run by hand, never in CI, and **it changes dev data**: the deleted transactions stay in the list as Deleted, and each run leaves an inactive employee named `Integration test employee <timestamp>`. Point it only at the dev API.
+
+1. Start `ttfuel-api` on the Mac (see "Running the dev flavor") and an Android emulator or phone.
+2. The test owner and manager accounts are in the Laravel admin panel's database. In the app or the admin panel, pick a station of their company with a fuel tank that has at least 1 L of free space and a fuel pump whose tank holds at least 1 L.
+3. Copy `integration_test/dev_accounts.example.json` to `integration_test/dev_accounts.json` and fill it in: both sign-ins (email or `09…` phone, and password) and the station, fuel tank and fuel pump names exactly as the app shows them. Leave `API_BASE_URL` empty on the emulator; on a phone set it to `http://<Mac LAN IP>:3000/api/v1`. `dev_accounts.json` is git-ignored: never commit it.
+4. Run it:
+
+   ```sh
+   flutter test integration_test/dev_api_test.dart --flavor dev \
+     --dart-define-from-file=integration_test/dev_accounts.json \
+     -d <device id>   # `flutter devices` lists them
+   ```
+
+   Add `--plain-name owner` or `--plain-name manager` to run one role only. Without the file, the test stops at once and names the missing keys.
+
 ## Branding
 
 - `assets/branding/logo_primary.png`: the logo on TT Fuel blue. The launcher icons are made from it: an adaptive icon (its white and yellow mark on `#16569C`) plus legacy icons for Android 7.
