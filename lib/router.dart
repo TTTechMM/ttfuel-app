@@ -17,6 +17,7 @@ import 'features/transactions/transaction_detail_screen.dart';
 import 'features/transactions/transactions_screen.dart';
 import 'features/stations/fuel_tank_form_screen.dart';
 import 'features/stations/station_list_screen.dart';
+import 'features/stations/station_edit_screen.dart';
 import 'features/stations/station_routes.dart';
 import 'features/users/user_detail_screen.dart';
 import 'features/users/user_form_screen.dart';
@@ -88,6 +89,10 @@ String? _awayFromOwnerOnly(Role role, GoRouterState state) {
   final path = state.fullPath;
   if (path == '/more/${CompanyScreen.path}' && !role.canManageCompany) {
     return '/more';
+  }
+  if (path == '/stations/${StationEditScreen.addPath}' &&
+      !role.canManageStations) {
+    return '/stations';
   }
   const tankForms = {FuelTankFormScreen.addPath, FuelTankFormScreen.editPath};
   if (!role.canManageFuelTanks &&

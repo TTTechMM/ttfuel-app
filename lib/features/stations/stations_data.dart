@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../api/paged_list.dart';
 import '../../formatting.dart';
 import '../home/home_data.dart';
+import '../options/options_data.dart';
 
 /// `GET /stations/:id`: a station's details and its equipment.
 class StationDetail {
@@ -142,3 +143,12 @@ final stationListProvider =
       StationListController,
       PagedList<StationRow>
     >(StationListController.new);
+
+/// After a station is added, edited or deleted, reloads everywhere its name
+/// or details show: its detail, the station list, Home's stock and the
+/// station pickers.
+void stationsChanged(WidgetRef ref, int stationId) => ref
+  ..invalidate(stationDetailProvider(stationId))
+  ..invalidate(stationListProvider)
+  ..invalidate(stockProvider)
+  ..invalidate(stationOptionsProvider);

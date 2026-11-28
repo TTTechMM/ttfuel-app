@@ -8,6 +8,7 @@ import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
 import 'fuel_pump_screen.dart';
 import 'fuel_tank_actions.dart';
+import 'station_actions.dart';
 import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
@@ -22,7 +23,8 @@ class StationDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final provider = stationDetailProvider(id);
-    final name = ref.watch(provider).value?.name;
+    final station = ref.watch(provider).value;
+    final name = station?.name;
     return Scaffold(
       appBar: AppBar(
         title: Text(name ?? l10n.station),
@@ -34,6 +36,7 @@ class StationDetailScreen extends ConsumerWidget {
               onPressed: () =>
                   context.go('/stations/$id/${StationEditScreen.path}'),
             ),
+          if (station != null) StationMenu(station: station),
         ],
       ),
       body: PullToRefresh(

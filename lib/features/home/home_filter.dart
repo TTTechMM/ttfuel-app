@@ -44,6 +44,11 @@ class HomeFilterController extends Notifier<HomeFilter> {
     stationId: stationId,
   );
 
+  /// Back to every station if [stationId], now deleted, was the one shown.
+  void forgetStation(int stationId) {
+    if (state.stationId == stationId) setStation(null);
+  }
+
   /// A date picker's local midnight as the calendar date it names.
   static DateTime _dateOnly(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 }

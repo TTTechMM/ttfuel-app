@@ -61,6 +61,19 @@ class TransactionFilterController extends Notifier<TransactionFilter> {
   }
 
   void apply(TransactionFilter filter) => state = filter;
+
+  /// Back to every station if [stationId], now deleted, was the one
+  /// filtered on. The rest of the filter stays.
+  void forgetStation(int stationId) {
+    if (state.stationId != stationId) return;
+    state = TransactionFilter(
+      start: state.start,
+      end: state.end,
+      fuelType: state.fuelType,
+      type: state.type,
+      deleted: state.deleted,
+    );
+  }
 }
 
 final transactionFilterProvider =

@@ -305,6 +305,32 @@ class L10nEn extends L10n {
   String get editStation => 'Edit station';
 
   @override
+  String get addStation => 'Add station';
+
+  @override
+  String get stationAdded => 'Station added.';
+
+  @override
+  String get stationActions => 'Station actions';
+
+  @override
+  String get deleteStation => 'Delete station';
+
+  @override
+  String deleteStationConfirm(String name) {
+    return 'Delete $name? This can\'t be undone. Its transactions stay.';
+  }
+
+  @override
+  String get stationDeleted => 'Station deleted.';
+
+  @override
+  String get cantDeleteStation => 'Can\'t delete station';
+
+  @override
+  String get stationNotFound => 'This station no longer exists.';
+
+  @override
   String get addFuelTank => 'Add fuel tank';
 
   @override

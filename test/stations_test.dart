@@ -241,4 +241,261 @@ void main() {
 
     expect(find.text('Hlaing Station'), findsOneWidget);
   });
+
+  Map<String, Object?> newStationJson() => envelope({
+    'id': 3,
+    'companyId': 7,
+    'name': 'Insein Station',
+    'phone': '09777888999',
+    'address': null,
+    'fuelTanks': <Object?>[],
+  });
+
+  testWidgets('an owner adds a station and lands on its detail', (
+    tester,
+  ) async {
+    final api = stationsApi()
+      ..on('POST', '/stations', 201, newStationJson())
+      ..on('GET', '/stations/3', 200, newStationJson());
+    await openStations(tester, api);
+    final listLoads = api.sent('GET', '/stations').length;
+    final pickerLoads = api.sent('GET', '/options/stations').length;
+
+    await tester.tap(find.byTooltip('Add station'));
+    await tester.pumpAndSettle();
+    await tester.enterText(fieldLabelled('Name'), 'Insein Station');
+    await tester.enterText(fieldLabelled('Phone'), '09777888999');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    // No companyId: the API takes it from the signed-in owner.
+    expect(api.sent('POST', '/stations').single.data, {
+      'name': 'Insein Station',
+      'phone': '09777888999',
+      'address': '',
+    });
+    expect(find.text('Station added.'), findsOneWidget);
+    // On the new station's detail, ready for "Add fuel tank".
+    expect(find.text('Insein Station'), findsWidgets);
+    expect(find.byTooltip('Add fuel tank'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(api.sent('GET', '/stations').length, greaterThan(listLoads));
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(
+      api.sent('GET', '/options/stations').length,
+      greaterThan(pickerLoads),
+    );
+  });
+
+  testWidgets('a rejected new station shows the reason under its field', (
+    tester,
+  ) async {
+    final api = stationsApi()
+      ..on('POST', '/stations', 400, {
+        'message': 'Validation failed.',
+        'errors': {
+          'name': ['The name field is required.'],
+        },
+      });
+    await openStations(tester, api);
+
+    await tester.tap(find.byTooltip('Add station'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    TextField field(String label) => tester.widget(fieldLabelled(label));
+    expect(field('Name').decoration?.errorText, 'The name field is required.');
+    expect(find.text('Station added.'), findsNothing);
+  });
+
+  testWidgets('a manager sees no add station', (tester) async {
+    final api = stationsApi()
+      ..on('GET', '/auth/me', 200, meJson(role: 'manager'));
+    await openStations(tester, api);
+
+    expect(find.text('Hlaing Station'), findsOneWidget);
+    expect(find.byTooltip('Add station'), findsNothing);
+  });
+
+  Future<void> chooseDeleteStation(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Station actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete station'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> confirmDeleteStation(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an owner deletes a station with no fuel tanks, asked first', (
+    tester,
+  ) async {
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson(withTanks: false))
+      ..on('DELETE', '/stations/1', 200, envelope(null));
+    await openHlaing(tester, api);
+
+    await chooseDeleteStation(tester);
+    expect(
+      find.text(
+        'Delete Hlaing Station? This can\'t be undone. Its transactions stay.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.sent('DELETE', '/stations/1'), isEmpty);
+
+    await chooseDeleteStation(tester);
+    final listLoads = api.sent('GET', '/stations').length;
+    final pickerLoads = api.sent('GET', '/options/stations').length;
+    api.on(
+      'GET',
+      '/stations',
+      200,
+      pageJson([stationRow(2, 'Mayangone Station', tanks: 1, pumps: 1)]),
+    );
+    await confirmDeleteStation(tester);
+
+    expect(api.sent('DELETE', '/stations/1'), hasLength(1));
+    expect(find.text('Station deleted.'), findsOneWidget);
+    // Back on the station list, without the deleted station.
+    expect(find.widgetWithText(AppBar, 'Stations'), findsOneWidget);
+    expect(api.sent('GET', '/stations').length, greaterThan(listLoads));
+    expect(find.text('Hlaing Station'), findsNothing);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(
+      api.sent('GET', '/options/stations').length,
+      greaterThan(pickerLoads),
+    );
+  });
+
+  testWidgets(
+    'a station with fuel tanks shows the server\'s reason unchanged',
+    (tester) async {
+      const reason =
+          'Fuel tanks left at this station: 2. Delete them before deleting the '
+          'station.';
+      final api = stationsApi()
+        ..on('GET', '/stations/1', 200, stationDetailJson())
+        ..on('DELETE', '/stations/1', 400, {
+          'message': 'Validation failed.',
+          'errors': {
+            'station': [reason],
+          },
+        });
+      await openHlaing(tester, api);
+
+      await chooseDeleteStation(tester);
+      await confirmDeleteStation(tester);
+
+      expect(find.text('Can\'t delete station'), findsOneWidget);
+      expect(find.text(reason), findsOneWidget);
+      expect(find.text('Station deleted.'), findsNothing);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      // Still on its detail.
+      expect(find.widgetWithText(AppBar, 'Hlaing Station'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a station already deleted elsewhere says so and leaves', (
+    tester,
+  ) async {
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson(withTanks: false))
+      ..on('DELETE', '/stations/1', 404, {'message': 'Station not found.'});
+    await openHlaing(tester, api);
+
+    await chooseDeleteStation(tester);
+    await confirmDeleteStation(tester);
+
+    expect(find.text('This station no longer exists.'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Stations'), findsOneWidget);
+  });
+
+  testWidgets(
+    'deleting the station Home is showing puts Home on all stations',
+    (tester) async {
+      final api = stationsApi()
+        ..on(
+          'GET',
+          '/options/stations',
+          200,
+          envelope([
+            {'id': 1, 'name': 'Hlaing Station'},
+          ]),
+        )
+        ..on('GET', '/stations/1', 200, stationDetailJson(withTanks: false))
+        ..on('DELETE', '/stations/1', 200, envelope(null));
+      await pumpApp(
+        tester,
+        api: api,
+        tokens: InMemoryTokenStore(signedInTokens),
+      );
+      await tester.tap(find.text('All stations'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hlaing Station').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Stations'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hlaing Station'));
+      await tester.pumpAndSettle();
+      api.on('GET', '/options/stations', 200, envelope(<Object?>[]));
+      await chooseDeleteStation(tester);
+      await confirmDeleteStation(tester);
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('All stations'), findsOneWidget);
+      expect(
+        api.sent('GET', '/transactions/summary').last.uri.queryParameters,
+        isNot(contains('stationId')),
+      );
+    },
+  );
+
+  testWidgets('a manager sees no delete station', (tester) async {
+    final api = stationsApi()
+      ..on('GET', '/auth/me', 200, meJson(role: 'manager'))
+      ..on('GET', '/stations/1', 200, stationDetailJson(withTanks: false));
+    await openHlaing(tester, api);
+
+    expect(find.byTooltip('Edit station'), findsOneWidget);
+    expect(find.byTooltip('Station actions'), findsNothing);
+    expect(find.text('Delete station'), findsNothing);
+  });
+
+  testWidgets('an owner sees add and delete station, with a long name', (
+    tester,
+  ) async {
+    const long = 'Shwe Pyi Thar Industrial Zone Number Three Fuel Station';
+    final api = stationsApi()
+      ..on('GET', '/stations', 200, pageJson([stationRow(1, long)]))
+      ..on('GET', '/stations/1', 200, stationDetailJson(name: long));
+    await openStations(tester, api);
+    expect(find.byTooltip('Add station'), findsOneWidget);
+
+    await tester.tap(find.text(long));
+    await tester.pumpAndSettle();
+    await chooseDeleteStation(tester);
+
+    expect(
+      find.text('Delete $long? This can\'t be undone. Its transactions stay.'),
+      findsOneWidget,
+    );
+  });
 }

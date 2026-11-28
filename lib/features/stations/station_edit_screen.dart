@@ -7,23 +7,37 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/failure_view.dart';
-import '../home/home_data.dart';
-import '../options/options_data.dart';
 import 'stations_data.dart';
 
-/// Edit a station's name, phone and address (`PATCH /stations/:id`).
+/// Add a station (`POST /stations`, owner only) or edit one's name, phone
+/// and address (`PATCH /stations/:id`). Both send the same fields.
 class StationEditScreen extends StatelessWidget {
-  const StationEditScreen({super.key, required this.id});
+  const StationEditScreen({super.key, required int this.id});
+
+  /// A new station, at [addPath].
+  const StationEditScreen.add({super.key}) : id = null;
 
   /// The route's path under a station.
   static const path = 'edit';
 
-  final int id;
+  /// The route's path under the Stations tab.
+  static const addPath = 'new';
+
+  /// The station to edit; `null` adds one.
+  final int? id;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final id = this.id;
+    if (id == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.addStation)),
+        body: const _StationForm(station: null),
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.editStation)),
+      appBar: AppBar(title: Text(l10n.editStation)),
       body: AsyncSection(
         provider: stationDetailProvider(id),
         builder: (_, station) =>
@@ -36,16 +50,17 @@ class StationEditScreen extends StatelessWidget {
 class _StationForm extends ConsumerStatefulWidget {
   const _StationForm({super.key, required this.station});
 
-  final StationDetail station;
+  /// `null` for a new station.
+  final StationDetail? station;
 
   @override
   ConsumerState<_StationForm> createState() => _StationFormState();
 }
 
 class _StationFormState extends ConsumerState<_StationForm> {
-  late final _name = TextEditingController(text: widget.station.name);
-  late final _phone = TextEditingController(text: widget.station.phone);
-  late final _address = TextEditingController(text: widget.station.address);
+  late final _name = TextEditingController(text: widget.station?.name);
+  late final _phone = TextEditingController(text: widget.station?.phone);
+  late final _address = TextEditingController(text: widget.station?.address);
   Rejected? _rejected;
   bool _saving = false;
 
@@ -61,25 +76,34 @@ class _StationFormState extends ConsumerState<_StationForm> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    final id = widget.station.id;
+    final api = ref.read(apiClientProvider);
+    final body = {
+      'name': _name.text,
+      'phone': _phone.text,
+      'address': _address.text,
+    };
     setState(() {
       _saving = true;
       _rejected = null;
     });
     try {
-      await ref.read(apiClientProvider).patch('/stations/$id', {
-        'name': _name.text,
-        'phone': _phone.text,
-        'address': _address.text,
-      }, decode: (_) {});
-      // Everywhere the station's name or details show reloads.
-      ref
-        ..invalidate(stationDetailProvider(id))
-        ..invalidate(stationListProvider)
-        ..invalidate(stockProvider)
-        ..invalidate(stationOptionsProvider);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
-      router.pop();
+      if (widget.station case final station?) {
+        await api.patch('/stations/${station.id}', body, decode: (_) {});
+        stationsChanged(ref, station.id);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
+        router.pop();
+      } else {
+        // No companyId: the API takes it from the signed-in owner.
+        final added = await api.post(
+          '/stations',
+          body,
+          decode: StationDetail.fromJson,
+        );
+        stationsChanged(ref, added.id);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.stationAdded)));
+        // On to its detail, where the owner adds its fuel tanks.
+        router.go('/stations/${added.id}');
+      }
     } on Rejected catch (rejected) {
       if (mounted) setState(() => _rejected = rejected);
       if (rejected.errors.isEmpty) {

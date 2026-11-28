@@ -5,9 +5,14 @@ import 'fuel_tank_form_screen.dart';
 import 'station_detail_screen.dart';
 import 'station_edit_screen.dart';
 
-/// The screens pushed inside the Stations tab: `/stations/:id` and what
-/// opens from it.
+/// The screens pushed inside the Stations tab: `/stations/new`,
+/// `/stations/:id` and what opens from it.
 final stationRoutes = <RouteBase>[
+  // Before `:id`, which would otherwise take `new` as an id.
+  GoRoute(
+    path: StationEditScreen.addPath,
+    builder: (_, _) => const StationEditScreen.add(),
+  ),
   GoRoute(
     path: ':id',
     builder: (_, state) => StationDetailScreen(id: _id(state)),

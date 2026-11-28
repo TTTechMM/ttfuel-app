@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../api/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/failure_view.dart';
+import 'station_actions.dart';
+import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
 /// The Stations tab: the company's stations, searchable by name, loading
@@ -41,7 +43,18 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
     final l10n = context.l10n;
     final list = ref.watch(stationListProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabStations)),
+      appBar: AppBar(
+        title: Text(l10n.tabStations),
+        actions: [
+          if (canManageStations(ref))
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: l10n.addStation,
+              onPressed: () =>
+                  context.go('/stations/${StationEditScreen.addPath}'),
+            ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
