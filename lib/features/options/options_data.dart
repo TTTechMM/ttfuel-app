@@ -38,16 +38,14 @@ final stationOptionsProvider = FutureProvider.autoDispose(
 /// The fuel tanks at one station, for the buy form's picker.
 final fuelTankOptionsProvider = FutureProvider.autoDispose
     .family<List<PickerOption>, int>(
-      (ref, stationId) =>
-          _options(ref, 'fuel-tanks', {'stationId': stationId}),
+      (ref, stationId) => _options(ref, 'fuel-tanks', {'stationId': stationId}),
     );
 
 /// The fuel pumps at one station, for the sell form's picker, each named
 /// "`<pump>` (`<tank>`)".
 final fuelPumpOptionsProvider = FutureProvider.autoDispose
     .family<List<PickerOption>, int>(
-      (ref, stationId) =>
-          _options(ref, 'fuel-pumps', {'stationId': stationId}),
+      (ref, stationId) => _options(ref, 'fuel-pumps', {'stationId': stationId}),
     );
 
 /// The company's active employees, for the sell form's picker. Employees

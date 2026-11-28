@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/paged_list.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../transaction_type.dart';
@@ -45,53 +46,35 @@ class _TransactionList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pageCount = ref.watch(loadedPagesProvider);
-    final pages = [
-      for (var page = 1; page <= pageCount; page++)
-        ref.watch(transactionPageProvider(page)),
-    ];
-    final first = pages.first;
-    if (first.hasError && !first.isLoading) {
-      return FailureView(
-        error: first.error!,
-        onRetry: () => ref.invalidate(transactionPageProvider(1)),
-      );
-    }
-    if (!first.hasValue) {
-      return const Center(child: CircularProgressIndicator());
+    final list = ref.watch(transactionListProvider);
+    final value = list.value;
+    if (value == null) {
+      return list.hasError && !list.isLoading
+          ? FailureView(
+              error: list.error!,
+              onRetry: () => ref.invalidate(transactionListProvider),
+            )
+          : const Center(child: CircularProgressIndicator());
     }
 
-    final items = [for (final page in pages) ...?page.value?.items];
-    final last = pages.last;
-    final Widget? footer;
-    if (last.hasError && !last.isLoading) {
-      footer = FailureView(
-        error: last.error!,
-        onRetry: () => ref.invalidate(transactionPageProvider(pageCount)),
-      );
-    } else if (!last.hasValue) {
-      footer = const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    } else if (last.requireValue.nextPage != null) {
-      footer = _LoadMore(ref.read(loadedPagesProvider.notifier).loadMore);
-    } else {
-      footer = null;
-    }
+    final items = value.items;
+    final controller = ref.read(transactionListProvider.notifier);
+    final Widget? footer = switch (value) {
+      PagedList(:final loadMoreFailure?) => FailureView(
+        error: loadMoreFailure,
+        onRetry: controller.loadMore,
+      ),
+      PagedList(hasMore: true) => _LoadMore(controller.loadMore),
+      _ => null,
+    };
 
     return RefreshIndicator(
-      onRefresh: () {
-        ref
-          ..invalidate(loadedPagesProvider)
-          ..invalidate(transactionPageProvider);
-        return ref
-            .read(transactionPageProvider(1).future)
-            .then<void>((_) {}, onError: (_) {});
-      },
+      onRefresh: () => ref
+          .refresh(transactionListProvider.future)
+          .then<void>((_) {}, onError: (_) {}),
       child: Column(
         children: [
-          if (first.isLoading) const LinearProgressIndicator(minHeight: 2),
+          if (list.isLoading) const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: items.isEmpty && footer == null
                 ? ListView(

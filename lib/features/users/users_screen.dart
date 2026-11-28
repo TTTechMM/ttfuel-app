@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/failure_view.dart';
 import 'user.dart';
@@ -92,13 +93,13 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
 class _UserList extends StatelessWidget {
   const _UserList({required this.list, required this.onLoadMore});
 
-  final UsersList list;
+  final PagedList<ManagedUser> list;
   final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final users = list.users;
+    final users = list.items;
     if (users.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/failure_view.dart';
 import 'stations_data.dart';
@@ -77,13 +78,13 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
 class _Rows extends ConsumerWidget {
   const _Rows(this.list);
 
-  final StationList list;
+  final PagedList<StationRow> list;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final more = list.nextPage != null;
-    if (list.rows.isEmpty) {
+    final rows = list.items;
+    if (rows.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -96,11 +97,11 @@ class _Rows extends ConsumerWidget {
     }
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: list.rows.length + (more ? 1 : 0),
+      itemCount: rows.length + (list.hasMore ? 1 : 0),
       itemBuilder: (context, i) {
-        if (i == list.rows.length) {
+        if (i == rows.length) {
           final controller = ref.read(stationListProvider.notifier);
-          if (list.moreFailed) {
+          if (list.loadMoreFailure != null) {
             return Center(
               child: TextButton(
                 onPressed: controller.loadMore,
@@ -115,7 +116,7 @@ class _Rows extends ConsumerWidget {
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        final station = list.rows[i];
+        final station = rows[i];
         return ListTile(
           leading: const Icon(Icons.local_gas_station_outlined),
           title: Text(station.name),

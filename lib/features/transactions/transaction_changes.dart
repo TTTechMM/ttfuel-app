@@ -10,8 +10,7 @@ import 'transactions_data.dart';
 /// screen keeps what the change made stale. Station detail shows each
 /// tank's stock and Current Cost, which a buy or sell moves.
 void reloadAfterTransactionChange(WidgetRef ref) => ref
-  ..invalidate(loadedPagesProvider)
-  ..invalidate(transactionPageProvider)
+  ..invalidate(transactionListProvider)
   ..invalidate(transactionProvider)
   ..invalidate(transactionSummaryProvider)
   ..invalidate(stockProvider)

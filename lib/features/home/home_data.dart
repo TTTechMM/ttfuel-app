@@ -117,4 +117,3 @@ final stockProvider = FutureProvider.autoDispose((ref) async {
   }
   return stations;
 });
-
