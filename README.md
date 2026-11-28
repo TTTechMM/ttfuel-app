@@ -119,6 +119,7 @@ The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails
 
 ```sh
 flutter analyze
+dart run tool/check_strings.dart   # duplicate or missing translations, glossary words, picker overflow
 flutter test
 ```
 
