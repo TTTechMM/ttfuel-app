@@ -330,6 +330,28 @@ class L10nMy extends L10n {
   String get cantDeleteFuelTank => 'ဆီတိုင်ကီ ဖျက်၍ မရပါ';
 
   @override
+  String get transferFuel => 'ဆီ လွှဲပြောင်းရန်';
+
+  @override
+  String freeSpaceOf(String liters) {
+    return '$liters လွတ်';
+  }
+
+  @override
+  String get notEnoughSpace => 'နေရာ မလောက်ပါ';
+
+  @override
+  String transferFuelConfirm(String liters, String source, String target) {
+    return '$source မှ $liters အားလုံးကို $target သို့ ရွှေ့မလား။';
+  }
+
+  @override
+  String get transfer => 'လွှဲပြောင်းရန်';
+
+  @override
+  String get fuelTransferred => 'ဆီ လွှဲပြောင်းပြီးပါပြီ။';
+
+  @override
   String currentCostOf(String amount) {
     return 'လက်ရှိကုန်ကျစရိတ်: $amount';
   }

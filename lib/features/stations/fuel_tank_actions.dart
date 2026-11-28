@@ -9,6 +9,7 @@ import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 import 'fuel_tank_form_screen.dart';
+import 'fuel_transfer.dart';
 import 'fuel_tanks_data.dart';
 import 'stations_data.dart';
 
@@ -34,12 +35,15 @@ class AddFuelTankButton extends ConsumerWidget {
   }
 }
 
-/// A fuel tank's Edit and Delete menu on station detail, for an owner only.
+/// A fuel tank's Edit, Delete and Transfer fuel menu on station detail, for
+/// an owner only.
 class FuelTankMenu extends ConsumerWidget {
-  const FuelTankMenu({super.key, required this.stationId, required this.tank});
+  const FuelTankMenu({super.key, required this.station, required this.tank});
 
-  final int stationId;
+  final StationDetail station;
   final StationTank tank;
+
+  int get stationId => station.id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +63,11 @@ class FuelTankMenu extends ConsumerWidget {
           value: () => _delete(context, ref),
           child: Text(l10n.delete),
         ),
+        if (canTransferFuel(ref, station, tank))
+          PopupMenuItem(
+            value: () => transferFuel(context, ref, station, tank),
+            child: Text(l10n.transferFuel),
+          ),
       ],
     );
   }
@@ -95,19 +104,30 @@ class FuelTankMenu extends ConsumerWidget {
           rejected.errors.values.firstOrNull?.firstOrNull ??
           failureMessage(l10n, rejected);
       if (!context.mounted) return;
-      await showDialog<void>(
+      final offerTransfer = canTransferFuel(ref, station, tank);
+      final transfer = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l10n.cantDeleteFuelTank),
           content: Text(reason),
           actions: [
+            if (offerTransfer)
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.transferFuel),
+              ),
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.ok),
             ),
           ],
         ),
       );
+      // The owner deletes again after the transfer: the API has no combined
+      // call.
+      if (transfer == true && context.mounted) {
+        await transferFuel(context, ref, station, tank);
+      }
     } on ApiFailure catch (failure) {
       messenger.showSnackBar(
         SnackBar(content: Text(failureMessage(l10n, failure))),
