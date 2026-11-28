@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Test owner and manager accounts for the hand-run integration test
+/integration_test/dev_accounts.json
