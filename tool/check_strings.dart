@@ -96,25 +96,30 @@ void _checkParity(Map<String, String> en, Map<String, String> my) {
       }
     }
   }
-  // Longest terms first, so "Gross Profit" is cleared before "Profit" could be.
-  terms.sort((a, b) => b.length.compareTo(a.length));
   return (terms: terms, avoid: avoid);
 }
+
+/// Where [phrase] occurs in [text] as whole words; a hyphen joins words, so
+/// "company" doesn't occur in "company-wide".
+Iterable<Match> _wholeWords(String phrase, String text) =>
+    RegExp('(?<![\\w-])${RegExp.escape(phrase)}(?![\\w-])').allMatches(text);
 
 void _checkAvoidWords(Map<String, String> en) {
   final glossary = _readGlossaries();
   for (final MapEntry(:key, :value) in en.entries) {
     if (key.startsWith('@')) continue;
+    final text = value.toLowerCase();
     // A glossary term may contain an avoided word ("Gross Profit" holds
-    // "profit"), so clear the terms out before looking.
-    var text = value.toLowerCase();
-    for (final term in glossary.terms) {
-      text = text.replaceAll(term, ' ');
-    }
+    // "profit"); a match inside a term is the term, not the word.
+    final termSpans = [
+      for (final term in glossary.terms) ..._wholeWords(term, text),
+    ];
+    bool insideTerm(Match match) => termSpans.any(
+      (span) => span.start <= match.start && match.end <= span.end,
+    );
     for (final MapEntry(key: word, value: term) in glossary.avoid.entries) {
       if (_allowed[key] == word) continue;
-      final pattern = RegExp('\\b${RegExp.escape(word)}\\b');
-      if (pattern.hasMatch(text)) {
+      if (_wholeWords(word, text).any((match) => !insideTerm(match))) {
         _problems.add(
           '$_arbDir/app_en.arb: "$key" says "$word"; the glossary says '
           '"$term" (or allow it in tool/check_strings.dart with a reason)',

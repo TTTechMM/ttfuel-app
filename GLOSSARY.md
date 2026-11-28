@@ -22,7 +22,7 @@ These terms are missing from `../ttfuel-api/GLOSSARY.md` and are candidates to u
 
 **Company-level Expense**:
 An expense tied to no station, belonging to the company as a whole. Only the owner sees or records one.
-_Avoid_: company-wide expense, general expense
+_Avoid_: company-wide, company-wide expense, general expense
 
 **Current Cost**:
 What the fuel a fuel tank holds right now cost to buy: each of its fuel lots' remaining liters at that lot's liter price.
