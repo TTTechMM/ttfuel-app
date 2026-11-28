@@ -251,9 +251,7 @@ void main() {
     expect(find.text('Tank A'), findsOneWidget);
   });
 
-  testWidgets('"+" offers Buy, Sell and Expense, and only Buy for now', (
-    tester,
-  ) async {
+  testWidgets('"+" offers Buy, Sell and Expense, Sell not yet', (tester) async {
     await openTransactions(tester, transactionsApi());
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -263,6 +261,6 @@ void main() {
     );
     expect(choice('Buy').enabled, isTrue);
     expect(choice('Sell').enabled, isFalse);
-    expect(choice('Expense').enabled, isFalse);
+    expect(choice('Expense').enabled, isTrue);
   });
 }

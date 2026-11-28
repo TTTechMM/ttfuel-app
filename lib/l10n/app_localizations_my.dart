@@ -159,6 +159,9 @@ class L10nMy extends L10n {
   String get transactionTypeExpense => 'အသုံးစရိတ်';
 
   @override
+  String get companyWideNoStation => 'ကုမ္ပဏီတစ်ခုလုံး (ဆီဆိုင် မရှိ)';
+
+  @override
   String get companyLevel => 'ကုမ္ပဏီ';
 
   @override

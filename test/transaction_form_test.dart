@@ -104,10 +104,74 @@ void main() {
     });
   });
 
-  test('only a buy can be recorded so far', () {
-    expect(TransactionType.values.where(TransactionForm.canRecord), [
-      TransactionType.buy,
-    ]);
+  test('an expense can be recorded', () {
+    expect(TransactionForm.canRecord(TransactionType.expense), isTrue);
+  });
+
+  group("an owner's expense", () {
+    TransactionForm start() => TransactionForm.start(
+      TransactionType.expense,
+      now: DateTime.utc(2026, 11, 22, 3, 30, 45),
+      companyLevelAllowed: true,
+    );
+
+    test('starts Company-level, now to the minute', () {
+      final form = start();
+      expect(form.stationId, isNull);
+      expect(form.transactedAt, now);
+    });
+
+    test('needs only a total amount', () {
+      expect(start().errors(now: now), {'totalAmount': FieldProblem.required});
+      expect((start()..totalAmount = '0').errors(now: now), {
+        'totalAmount': FieldProblem.belowMinimum,
+      });
+      expect((start()..totalAmount = '50000').errors(now: now), isEmpty);
+    });
+
+    test('refuses a time in the future', () {
+      final form = start()
+        ..totalAmount = '50000'
+        ..transactedAt = now.add(const Duration(minutes: 1));
+      expect(form.errors(now: now), {'transactedAt': FieldProblem.inFuture});
+    });
+
+    test('is sent with no stationId when Company-level', () {
+      final form = start()
+        ..totalAmount = '50000'
+        ..note = 'Office rent';
+      expect(form.toApi(), {
+        'transactionType': 'expense',
+        'transactedAt': '2026-11-22T10:00:00+06:30',
+        'totalAmount': '50000',
+        'note': 'Office rent',
+      });
+    });
+
+    test("is sent with the station when there's one", () {
+      final form = start()
+        ..stationId = 2
+        ..totalAmount = '12000.50';
+      expect(form.toApi(), {
+        'transactionType': 'expense',
+        'stationId': 2,
+        'transactedAt': '2026-11-22T10:00:00+06:30',
+        'totalAmount': '12000.50',
+        'note': null,
+      });
+    });
+  });
+
+  group("a manager's expense", () {
+    TransactionForm start() =>
+        TransactionForm.start(TransactionType.expense, now: now);
+
+    test('needs a station', () {
+      final form = start()..totalAmount = '50000';
+      expect(form.stationId, isNull);
+      expect(form.errors(now: now), {'stationId': FieldProblem.required});
+      expect((form..stationId = 2).errors(now: now), isEmpty);
+    });
   });
 
   test('liter price starts empty on every new entry', () {

@@ -157,6 +157,9 @@ class L10nEn extends L10n {
   String get transactionTypeExpense => 'Expense';
 
   @override
+  String get companyWideNoStation => 'Company-wide (no station)';
+
+  @override
   String get companyLevel => 'Company-level';
 
   @override

@@ -50,6 +50,8 @@
   "transactionTypeBuy": "Buy",
   "transactionTypeSell": "Sell",
   "transactionTypeExpense": "Expense",
+  "companyWideNoStation": "Company-wide (no station)",
+  "@companyWideNoStation": {"description": "The owner's expense station picker option for a Company-level Expense."},
   "companyLevel": "Company-level",
   "@companyLevel": {"description": "Shown in place of a station for a Company-level Expense."},
   "deleted": "Deleted",
