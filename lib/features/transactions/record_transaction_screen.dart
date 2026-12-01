@@ -313,10 +313,10 @@ class _RecordTransactionScreenState
   Widget _stationPicker() {
     final options = ref.watch(stationOptionsProvider);
     final stations = options.value ?? const [];
-    return _withRetry(
-      options,
-      () => ref.invalidate(stationOptionsProvider),
-      DropdownButtonFormField<int>(
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: DropdownButtonFormField<int>(
         isExpanded: true,
         initialValue: _form.stationId,
         decoration: _decoration(context.l10n.station, 'stationId'),
@@ -329,28 +329,15 @@ class _RecordTransactionScreenState
     );
   }
 
-  /// [picker], with why its [options] failed to load and [retry] under it.
-  Widget _withRetry(
-    AsyncValue<Object?> options,
-    VoidCallback retry,
-    Widget picker,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      picker,
-      PickerLoadFailure(options: options, onRetry: retry),
-    ],
-  );
-
   /// The stations, led by "Company-level (no station)" when the form allows a
   /// Company-level Expense; then that option is where it starts.
   Widget _expenseStationPicker(ExpenseForm form) {
     final options = ref.watch(stationOptionsProvider);
     final stations = options.value ?? const [];
-    return _withRetry(
-      options,
-      () => ref.invalidate(stationOptionsProvider),
-      DropdownButtonFormField<int?>(
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: DropdownButtonFormField<int?>(
         isExpanded: true,
         initialValue: form.stationId,
         decoration: _decoration(context.l10n.station, 'stationId'),
@@ -370,10 +357,10 @@ class _RecordTransactionScreenState
     if (stationId == null) return _fuelTankDropdown(form, null, const []);
     final provider = fuelTankOptionsProvider(stationId);
     final options = ref.watch(provider);
-    return _withRetry(
-      options,
-      () => ref.invalidate(provider),
-      _fuelTankDropdown(form, stationId, options.value ?? const []),
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(provider),
+      picker: _fuelTankDropdown(form, stationId, options.value ?? const []),
     );
   }
 
@@ -410,10 +397,10 @@ class _RecordTransactionScreenState
     if (stationId == null) return _fuelPumpDropdown(form, null, const []);
     final provider = fuelPumpOptionsProvider(stationId);
     final options = ref.watch(provider);
-    return _withRetry(
-      options,
-      () => ref.invalidate(provider),
-      _fuelPumpDropdown(form, stationId, options.value ?? const []),
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(provider),
+      picker: _fuelPumpDropdown(form, stationId, options.value ?? const []),
     );
   }
 
@@ -443,21 +430,50 @@ class _RecordTransactionScreenState
   }
 
   Widget _employeePicker(SellForm form) {
-    final options = ref.watch(employeeOptionsProvider);
-    final employees = options.value ?? const [];
-    return _withRetry(
-      options,
-      () => ref.invalidate(employeeOptionsProvider),
-      DropdownButtonFormField<int>(
-        isExpanded: true,
-        initialValue: form.userId,
-        decoration: _decoration(context.l10n.employee, 'userId'),
-        items: [
-          for (final employee in employees)
-            DropdownMenuItem(value: employee.id, child: Text(employee.name)),
-        ],
-        onChanged: (id) => setState(() => form.userId = id),
+    final stationId = _form.stationId;
+    if (stationId == null) {
+      return _employeeDropdown(
+        form,
+        null,
+        const [],
+        helper: context.l10n.chooseStationFirst,
+      );
+    }
+    final provider = employeeOptionsProvider(stationId);
+    final options = ref.watch(provider);
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(provider),
+      picker: _employeeDropdown(
+        form,
+        stationId,
+        options.value ?? const [],
+        helper: (options.value?.isEmpty ?? false)
+            ? context.l10n.noActiveEmployeesAtStation
+            : null,
       ),
+    );
+  }
+
+  Widget _employeeDropdown(
+    SellForm form,
+    int? stationId,
+    List<PickerOption> employees, {
+    String? helper,
+  }) {
+    return DropdownButtonFormField<int>(
+      isExpanded: true,
+      // A new station starts the picker afresh.
+      key: ValueKey(('employee', stationId)),
+      initialValue: form.userId,
+      decoration: _decoration(context.l10n.employee, 'userId', helper: helper),
+      items: [
+        for (final employee in employees)
+          DropdownMenuItem(value: employee.id, child: Text(employee.name)),
+      ],
+      onChanged: stationId == null
+          ? null
+          : (id) => setState(() => form.userId = id),
     );
   }
 

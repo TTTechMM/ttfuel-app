@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/paged_list.dart';
 import '../../l10n/l10n.dart';
+import '../options/options_data.dart';
 import '../../widgets/failure_view.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
@@ -27,6 +28,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   static const _searchDelay = Duration(milliseconds: 400);
 
   String _search = '';
+  int? _stationId;
   Timer? _debounce;
 
   @override
@@ -45,8 +47,12 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = usersListProvider(_search);
+    final provider = usersListProvider((
+      search: _search,
+      stationId: _stationId,
+    ));
     final list = ref.watch(provider);
+    final stations = ref.watch(stationOptionsProvider).value ?? const [];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.users)),
       floatingActionButton: FloatingActionButton.extended(
@@ -68,6 +74,28 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               ),
             ),
           ),
+          // A choice between fewer than two stations changes nothing.
+          if (stations.length >= 2)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: DropdownButtonFormField<int?>(
+                isExpanded: true,
+                initialValue: _stationId,
+                decoration: InputDecoration(
+                  labelText: l10n.station,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(child: Text(l10n.allStations)),
+                  for (final station in stations)
+                    DropdownMenuItem(
+                      value: station.id,
+                      child: Text(station.name),
+                    ),
+                ],
+                onChanged: (id) => setState(() => _stationId = id),
+              ),
+            ),
           Expanded(
             child: switch (list) {
               AsyncValue(:final error?, isLoading: false) => FailureView(
@@ -152,7 +180,15 @@ class _UserTile extends StatelessWidget {
     return ListTile(
       onTap: () => context.go(UserDetailScreen.location(user.id)),
       title: Text(user.name),
-      subtitle: Text([l10n.userRoleLabel(user.role), ?contact].join(' · ')),
+      subtitle: Text(
+        [
+          l10n.userRoleLabel(user.role),
+          l10n.userStationsLabel(user),
+          ?contact,
+        ].join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: Text(
         l10n.userStatusLabel(user.status),
         style: theme.textTheme.labelMedium?.copyWith(

@@ -15,6 +15,7 @@ class StationDetail {
     required this.phone,
     required this.address,
     required this.tanks,
+    required this.managers,
   });
 
   factory StationDetail.fromJson(Object? json) {
@@ -27,6 +28,10 @@ class StationDetail {
       tanks: [
         for (final tank in map['fuelTanks'] as List) StationTank.fromJson(tank),
       ],
+      managers: [
+        for (final manager in map['managers'] as List? ?? const [])
+          PickerOption.fromJson(manager),
+      ],
     );
   }
 
@@ -35,6 +40,11 @@ class StationDetail {
   final String? phone;
   final String? address;
   final List<StationTank> tanks;
+
+  /// The managers whose Station Access holds this station, in
+  /// the API's order. Read-only: Station Access is set from the manager's
+  /// side.
+  final List<PickerOption> managers;
 }
 
 /// A fuel tank on station detail: its stock, its Current Cost, and the fuel

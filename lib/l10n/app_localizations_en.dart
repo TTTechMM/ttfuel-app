@@ -120,6 +120,9 @@ class L10nEn extends L10n {
   String get profile => 'Profile';
 
   @override
+  String get yourStations => 'Your stations';
+
+  @override
   String get name => 'Name';
 
   @override
@@ -211,6 +214,10 @@ class L10nEn extends L10n {
   String get employee => 'Employee';
 
   @override
+  String get noActiveEmployeesAtStation =>
+      'No active employees at this station';
+
+  @override
   String get date => 'Date';
 
   @override
@@ -270,7 +277,13 @@ class L10nEn extends L10n {
   String get transactionDeleted => 'Transaction deleted.';
 
   @override
+  String get noStation => 'No station';
+
+  @override
   String get noStations => 'No stations';
+
+  @override
+  String get stations => 'Stations';
 
   @override
   String stationEquipment(int tanks, int pumps) {
@@ -297,6 +310,12 @@ class L10nEn extends L10n {
 
   @override
   String get noFuelPumps => 'No fuel pumps';
+
+  @override
+  String get managers => 'Managers';
+
+  @override
+  String get noManagers => 'No managers';
 
   @override
   String get editStation => 'Edit station';

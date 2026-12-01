@@ -56,6 +56,179 @@ void main() {
     },
   );
 
+  for (final role in ['owner', 'manager']) {
+    testWidgets('station detail lists its managers, seen by the $role', (
+      tester,
+    ) async {
+      final api = stationsApi()
+        ..on('GET', '/auth/me', 200, meJson(role: role))
+        ..on(
+          'GET',
+          '/stations/1',
+          200,
+          stationDetailJson(managers: ['Ma Hla', 'Ko Aung']),
+        );
+      await openHlaing(tester, api);
+      await tester.scrollUntilVisible(
+        find.text('Ko Aung'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      expect(find.text('Managers'), findsOneWidget);
+      expect(find.text('No managers'), findsNothing);
+      // In the order the API sends them.
+      expect(
+        tester.getTopLeft(find.text('Ma Hla')).dy,
+        lessThan(tester.getTopLeft(find.text('Ko Aung')).dy),
+      );
+    });
+  }
+
+  testWidgets('a long manager name fits in the Managers section', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    const long = 'Daw Khin Thandar Aung Myint Myat Moe Hnin Wai Phyu';
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson(managers: [long]));
+    await openHlaing(tester, api);
+    await tester.scrollUntilVisible(
+      find.text(long),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text(long), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a station with no managers reads "No managers"', (tester) async {
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson());
+    await openHlaing(tester, api);
+    await tester.scrollUntilVisible(
+      find.text('No managers'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text('Managers'), findsOneWidget);
+  });
+
+  testWidgets('saving a user reloads station detail, so its managers stay '
+      'current', (tester) async {
+    final koAung = {
+      'id': 50,
+      'name': 'Ko Aung',
+      'email': 'ka@gmail.com',
+      'phone': '09111222333',
+      'role': 'manager',
+      'status': 'active',
+      'address': null,
+      'stations': [
+        {'id': 1, 'name': 'Hlaing Station'},
+      ],
+    };
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson())
+      ..on('GET', '/users', 200, pageJson([koAung]))
+      ..on('GET', '/users/50', 200, envelope(koAung))
+      ..on('PATCH', '/users/50', 200, envelope(koAung));
+    await openHlaing(tester, api);
+    expect(api.sent('GET', '/stations/1'), hasLength(1));
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Users'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ko Aung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    api.on('GET', '/stations/1', 200, stationDetailJson(managers: ['Ko Aung']));
+    // The form's list, not a text field's own scrollable.
+    final form = find
+        .ancestor(of: fieldLabelled('Name'), matching: find.byType(Scrollable))
+        .first;
+    await tester.drag(form, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(api.sent('PATCH', '/users/50'), hasLength(1));
+
+    await tester.tap(find.text('Stations').last);
+    await tester.pumpAndSettle();
+    expect(api.sent('GET', '/stations/1'), hasLength(2));
+    await tester.scrollUntilVisible(
+      find.text('Ko Aung'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('No managers'), findsNothing);
+  });
+
+  for (final (change, buttons) in [
+    ('making a manager inactive', ['Make inactive']),
+    ('deleting a manager', ['Delete user', 'Delete']),
+  ]) {
+    testWidgets('$change reloads station detail, so its managers stay '
+        'current', (tester) async {
+      final koAung = {
+        'id': 50,
+        'name': 'Ko Aung',
+        'email': 'ka@gmail.com',
+        'phone': '09111222333',
+        'role': 'manager',
+        'status': 'active',
+        'address': null,
+        'stations': [
+          {'id': 1, 'name': 'Hlaing Station'},
+        ],
+      };
+      final api = stationsApi()
+        ..on(
+          'GET',
+          '/stations/1',
+          200,
+          stationDetailJson(managers: ['Ko Aung']),
+        )
+        ..on('GET', '/users', 200, pageJson([koAung]))
+        ..on('GET', '/users/50', 200, envelope(koAung))
+        ..on(
+          'PATCH',
+          '/users/50',
+          200,
+          envelope({...koAung, 'status': 'inactive'}),
+        )
+        ..on('DELETE', '/users/50', 200, envelope(null));
+      await openHlaing(tester, api);
+      expect(api.sent('GET', '/stations/1'), hasLength(1));
+
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Users'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ko Aung'));
+      await tester.pumpAndSettle();
+      api.on('GET', '/stations/1', 200, stationDetailJson());
+      for (final button in buttons) {
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.text('Stations').last);
+      await tester.pumpAndSettle();
+      expect(api.sent('GET', '/stations/1'), hasLength(2));
+      await tester.scrollUntilVisible(
+        find.text('No managers'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Ko Aung'), findsNothing);
+    });
+  }
+
   testWidgets('pulling down reloads station detail', (tester) async {
     final api = stationsApi()
       ..on('GET', '/stations/1', 200, stationDetailJson());
@@ -109,11 +282,13 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
+    // No managerIds: Station Access is set from the manager's side only.
     expect(api.sent('PATCH', '/stations/1').single.data, {
       'name': 'Hlaing Main',
       'phone': '09444555666',
       'address': 'Insein Rd',
     });
+    expect(api.sent('GET', '/options/managers'), isEmpty);
     expect(find.text('Saved.'), findsOneWidget);
     // Back on station detail, which shows the saved details.
     expect(find.byTooltip('Edit station'), findsOneWidget);
@@ -254,12 +429,14 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    // No companyId: the API takes it from the signed-in owner.
+    // No companyId: the API takes it from the signed-in owner. No
+    // managerIds: Station Access is set from the manager's side only.
     expect(api.sent('POST', '/stations').single.data, {
       'name': 'Insein Station',
       'phone': '09777888999',
       'address': '',
     });
+    expect(api.sent('GET', '/options/managers'), isEmpty);
     expect(find.text('Station added.'), findsOneWidget);
     // On the new station's detail, ready for "Add fuel tank".
     expect(find.text('Insein Station'), findsWidgets);
@@ -368,12 +545,21 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a station with fuel tanks shows the server\'s reason unchanged',
-    (tester) async {
-      const reason =
-          'Fuel tanks left at this station: 2. Delete them before deleting the '
-          'station.';
+  for (final (left, reason) in [
+    (
+      'fuel tanks',
+      'Fuel tanks left at this station: 2. Delete them before deleting the '
+          'station.',
+    ),
+    (
+      'employees',
+      'Employees left at this station: 2. Move them to another station or '
+          'delete them before deleting the station.',
+    ),
+  ]) {
+    testWidgets('a station with $left shows the server\'s reason unchanged', (
+      tester,
+    ) async {
       final api = stationsApi()
         ..on('GET', '/stations/1', 200, stationDetailJson())
         ..on('DELETE', '/stations/1', 400, {
@@ -394,8 +580,8 @@ void main() {
       await tester.pumpAndSettle();
       // Still on its detail.
       expect(find.widgetWithText(AppBar, 'Hlaing Station'), findsOneWidget);
-    },
-  );
+    });
+  }
 
   testWidgets('a station already deleted elsewhere says so and leaves', (
     tester,

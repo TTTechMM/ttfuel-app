@@ -90,6 +90,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a long employee name fits in its picker', (tester) async {
+    usePhoneScreen(tester);
+    const long = 'Daw Khin Thandar Aung Myint Myat Moe Hnin Wai Phyu';
+    final api = sellApi()
+      ..on(
+        'GET',
+        '/options/employees',
+        200,
+        envelope([
+          {'id': 41, 'name': long},
+        ]),
+      );
+    await openSellForm(tester, api);
+
+    await choose(tester, 'Station', 'Hlaing Station');
+    await choose(tester, 'Employee', long);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('records a sell, then the list and Home reload', (tester) async {
     final api = sellApi();
     await openSellForm(tester, api);
@@ -97,8 +117,9 @@ void main() {
     expect(find.text('New Sell'), findsOneWidget);
     // Started now, ended when it started.
     expect(find.text('22 Nov 2026, 10:00 AM'), findsNWidgets(2));
-    expect(find.text('Choose a station first'), findsOneWidget);
+    expect(find.text('Choose a station first'), findsNWidgets(2));
     expect(api.sent('GET', '/options/fuel-pumps'), isEmpty);
+    expect(api.sent('GET', '/options/employees'), isEmpty);
 
     await fillSell(tester);
     expect(api.sent('GET', '/options/fuel-pumps').single.uri.queryParameters, {
@@ -106,6 +127,7 @@ void main() {
       'pagination': 'false',
     });
     expect(api.sent('GET', '/options/employees').single.uri.queryParameters, {
+      'stationId': '1',
       'pagination': 'false',
     });
     expect(
@@ -218,21 +240,83 @@ void main() {
     expect(find.text("Can't be in the future"), findsNWidgets(2));
   });
 
-  testWidgets('the fuel pump follows the station; the employee stays', (
+  testWidgets('the employee picker waits for a station', (tester) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+
+    await tester.ensureVisible(find.text('Employee'));
+    await tester.tap(find.text('Employee'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ko Ko'), findsNothing);
+    expect(api.sent('GET', '/options/employees'), isEmpty);
+  });
+
+  testWidgets('the fuel pump and the employee follow the station', (
     tester,
   ) async {
     final api = sellApi();
     await openSellForm(tester, api);
     await fillSell(tester);
 
+    api.on(
+      'GET',
+      '/options/employees',
+      200,
+      envelope([
+        {'id': 43, 'name': 'Aung Aung'},
+      ]),
+    );
     await tester.ensureVisible(find.text('Hlaing Station'));
     await tester.pumpAndSettle();
     await choose(tester, 'Hlaing Station', 'Mayangone Station');
     expect(find.text('Pump 1 (Tank A)'), findsNothing);
-    expect(find.text('Ko Ko'), findsOneWidget);
+    expect(find.text('Ko Ko'), findsNothing);
     expect(api.sent('GET', '/options/fuel-pumps').last.uri.queryParameters, {
       'stationId': '2',
       'pagination': 'false',
     });
+    expect(api.sent('GET', '/options/employees').last.uri.queryParameters, {
+      'stationId': '2',
+      'pagination': 'false',
+    });
+
+    await choose(tester, 'Employee', 'Aung Aung');
+    await choose(tester, 'Fuel pump', 'Pump 2 (Tank B)');
+    await tester.enterText(fieldLabelled('Liter price'), '3600');
+    await tester.enterText(fieldLabelled('Total liters'), '40');
+    await save(tester);
+    expect(
+      api.sent('POST', '/transactions').single.data,
+      containsPair('userId', 43),
+    );
+  });
+
+  testWidgets('a station with no active employees says so', (tester) async {
+    final api = sellApi()..on('GET', '/options/employees', 200, envelope([]));
+    await openSellForm(tester, api);
+
+    await choose(tester, 'Station', 'Hlaing Station');
+
+    expect(find.text('No active employees at this station'), findsOneWidget);
+  });
+
+  testWidgets("the API's employee error shows under the picker", (
+    tester,
+  ) async {
+    const notHere = 'The employee does not belong to this station.';
+    final api = sellApi()
+      ..on('POST', '/transactions', 400, {
+        'message': 'Validation failed',
+        'errors': {
+          'userId': [notHere],
+        },
+      });
+    await openSellForm(tester, api);
+    await fillSell(tester);
+    await save(tester);
+
+    expect(find.text(notHere), findsOneWidget);
+    expect(find.text('Ko Ko'), findsOneWidget);
   });
 }

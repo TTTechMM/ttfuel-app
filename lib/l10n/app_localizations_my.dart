@@ -40,7 +40,7 @@ class L10nMy extends L10n {
   String get emailOrPhone => 'အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်';
 
   @override
-  String get phoneHint => '…@gmail.com သို့မဟုတ် 09… ';
+  String get phoneHint => '09…';
 
   @override
   String get password => 'စကားဝှက်';
@@ -120,6 +120,9 @@ class L10nMy extends L10n {
 
   @override
   String get profile => 'ကိုယ်ရေးအချက်အလက်';
+
+  @override
+  String get yourStations => 'သင့်ဆီဆိုင်များ';
 
   @override
   String get name => 'အမည်';
@@ -213,6 +216,10 @@ class L10nMy extends L10n {
   String get employee => 'ဝန်ထမ်း';
 
   @override
+  String get noActiveEmployeesAtStation =>
+      'ဤဆီဆိုင်တွင် အလုပ်ဆင်းနေသော ဝန်ထမ်း မရှိပါ';
+
+  @override
   String get date => 'ရက်စွဲ';
 
   @override
@@ -271,7 +278,13 @@ class L10nMy extends L10n {
   String get transactionDeleted => 'အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။';
 
   @override
+  String get noStation => 'ဆီဆိုင် မသတ်မှတ်ရသေးပါ';
+
+  @override
   String get noStations => 'ဆီဆိုင် မရှိပါ';
+
+  @override
+  String get stations => 'ဆီဆိုင်များ';
 
   @override
   String stationEquipment(int tanks, int pumps) {
@@ -286,6 +299,12 @@ class L10nMy extends L10n {
 
   @override
   String get noFuelPumps => 'ဆီပန့် မရှိပါ';
+
+  @override
+  String get managers => 'မန်နေဂျာများ';
+
+  @override
+  String get noManagers => 'မန်နေဂျာ မရှိပါ';
 
   @override
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';

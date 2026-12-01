@@ -4,12 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/api_client.dart';
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
+import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import '../options/options_data.dart';
 
-/// The editable part of `GET /auth/me`.
+/// The editable part of `GET /auth/me`, plus a manager's Station Access.
 class Profile {
-  const Profile({required this.user, this.phone, this.address});
+  const Profile({
+    required this.user,
+    this.phone,
+    this.address,
+    this.stations = const [],
+  });
 
   factory Profile.fromJson(Object? json) {
     final map = json as Map<String, Object?>;
@@ -17,12 +24,19 @@ class Profile {
       user: CurrentUser.fromJson(map),
       phone: map['phone'] as String?,
       address: map['address'] as String?,
+      stations: [
+        for (final station in (map['stations'] as List<Object?>?) ?? const [])
+          PickerOption.fromJson(station),
+      ],
     );
   }
 
   final CurrentUser user;
   final String? phone;
   final String? address;
+
+  /// The stations a manager runs; empty for an owner.
+  final List<PickerOption> stations;
 }
 
 /// Loaded fresh each time the screen opens (ADR-0001).
@@ -144,6 +158,39 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         ),
         const SizedBox(height: 24),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
+        if (widget.profile.user.role.hasStationAccess)
+          _YourStations(stations: widget.profile.stations),
+      ],
+    );
+  }
+}
+
+/// A manager's Station Access, read-only. "No stations" is a fallback for bad
+/// data: a manager always runs at least one station.
+class _YourStations extends StatelessWidget {
+  const _YourStations({required this.stations});
+
+  final List<PickerOption> stations;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 32),
+        Text(l10n.yourStations, style: Theme.of(context).textTheme.titleMedium),
+        if (stations.isEmpty)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.noStations),
+          )
+        else
+          for (final station in stations)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(station.name),
+            ),
       ],
     );
   }

@@ -170,6 +170,69 @@ void main() {
     expect(find.text('+959123'), findsOneWidget);
   });
 
+  Map<String, Object?> meWithStations(String role, List<String>? names) {
+    final me = meJson(role: role);
+    final data = {...me['data']! as Map<String, Object?>};
+    if (names != null) {
+      data['stations'] = [
+        for (final (i, name) in names.indexed) {'id': i + 1, 'name': name},
+      ];
+    }
+    return envelope(data);
+  }
+
+  testWidgets('a manager sees the stations they run on Profile', (
+    tester,
+  ) async {
+    final api = signedInAs('manager');
+    api.on(
+      'GET',
+      '/auth/me',
+      200,
+      meWithStations('manager', ['Yangon North', 'Mandalay']),
+    );
+    await open(tester, api, 'Profile');
+
+    expect(find.text('Your stations'), findsOneWidget);
+    expect(find.text('Yangon North'), findsOneWidget);
+    expect(find.text('Mandalay'), findsOneWidget);
+    expect(find.text('No stations'), findsNothing);
+  });
+
+  testWidgets('a long station name fits under Your stations', (tester) async {
+    usePhoneScreen(tester);
+    const long = 'Shwe Pyi Thar Industrial Zone Number Three Fuel Station';
+    final api = signedInAs('manager');
+    api.on('GET', '/auth/me', 200, meWithStations('manager', [long]));
+    await open(tester, api, 'Profile');
+    await tester.scrollUntilVisible(
+      find.text(long),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text(long), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a manager whose stations come back empty reads No stations', (
+    tester,
+  ) async {
+    final api = signedInAs('manager');
+    api.on('GET', '/auth/me', 200, meWithStations('manager', []));
+    await open(tester, api, 'Profile');
+
+    expect(find.text('Your stations'), findsOneWidget);
+    expect(find.text('No stations'), findsOneWidget);
+  });
+
+  testWidgets('an owner sees no stations section on Profile', (tester) async {
+    await open(tester, signedInAs('owner'), 'Profile');
+
+    expect(find.text('Your stations'), findsNothing);
+    expect(find.text('No stations'), findsNothing);
+  });
+
   Future<void> changePassword(WidgetTester tester) async {
     await tester.enterText(fieldLabelled('Current password'), 'old-secret');
     await tester.enterText(fieldLabelled('New password'), 'new-secret');

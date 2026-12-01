@@ -74,3 +74,26 @@ class PickerLoadFailure extends StatelessWidget {
     );
   }
 }
+
+/// [picker] with a [PickerLoadFailure] for its [options] under it.
+class RetryablePicker extends StatelessWidget {
+  const RetryablePicker({
+    super.key,
+    required this.options,
+    required this.onRetry,
+    required this.picker,
+  });
+
+  final AsyncValue<Object?> options;
+  final VoidCallback onRetry;
+  final Widget picker;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      picker,
+      PickerLoadFailure(options: options, onRetry: onRetry),
+    ],
+  );
+}

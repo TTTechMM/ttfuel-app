@@ -313,6 +313,12 @@ abstract class L10n {
   /// **'Profile'**
   String get profile;
 
+  /// Profile: the read-only list of stations a manager runs (Station Access).
+  ///
+  /// In en, this message translates to:
+  /// **'Your stations'**
+  String get yourStations;
+
   /// No description provided for @name.
   ///
   /// In en, this message translates to:
@@ -493,6 +499,12 @@ abstract class L10n {
   /// **'Employee'**
   String get employee;
 
+  /// No description provided for @noActiveEmployeesAtStation.
+  ///
+  /// In en, this message translates to:
+  /// **'No active employees at this station'**
+  String get noActiveEmployeesAtStation;
+
   /// No description provided for @date.
   ///
   /// In en, this message translates to:
@@ -601,11 +613,23 @@ abstract class L10n {
   /// **'Transaction deleted.'**
   String get transactionDeleted;
 
+  /// Where an employee with no station belongs, on Users rows and detail.
+  ///
+  /// In en, this message translates to:
+  /// **'No station'**
+  String get noStation;
+
   /// No description provided for @noStations.
   ///
   /// In en, this message translates to:
   /// **'No stations'**
   String get noStations;
+
+  /// A manager's Station Access: the chips on the user form and the row on user detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Stations'**
+  String get stations;
 
   /// No description provided for @stationEquipment.
   ///
@@ -630,6 +654,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No fuel pumps'**
   String get noFuelPumps;
+
+  /// Station detail's read-only list of the managers whose Station Access holds the station.
+  ///
+  /// In en, this message translates to:
+  /// **'Managers'**
+  String get managers;
+
+  /// No description provided for @noManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'No managers'**
+  String get noManagers;
 
   /// No description provided for @editStation.
   ///

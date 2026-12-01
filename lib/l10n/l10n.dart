@@ -25,6 +25,24 @@ extension DomainLabels on L10n {
     UserRole.employee => roleEmployee,
   };
 
+  /// What [ManagedUser.stationNames] is called: "Station" for an employee,
+  /// "Stations" for a manager.
+  String userStationsTitle(UserRole role) => switch (role) {
+    UserRole.employee => station,
+    UserRole.manager => stations,
+  };
+
+  /// [user]'s stations joined by [separator], or "No station(s)" when they
+  /// have none.
+  String userStationsLabel(ManagedUser user, {String separator = ', '}) =>
+      switch (user.stationNames) {
+        [] => switch (user.role) {
+          UserRole.employee => noStation,
+          UserRole.manager => noStations,
+        },
+        final names => names.join(separator),
+      };
+
   String userStatusLabel(UserStatus status) => switch (status) {
     UserStatus.active => statusActive,
     UserStatus.inactive => statusInactive,

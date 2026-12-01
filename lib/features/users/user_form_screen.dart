@@ -7,7 +7,9 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
 import '../../session/session.dart';
+import '../../widgets/chip_multi_select.dart';
 import '../../widgets/failure_view.dart';
+import '../options/options_data.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 
@@ -65,6 +67,13 @@ class _UserFormState extends ConsumerState<_UserForm> {
   late final _address = TextEditingController(text: widget.user?.address);
   final _password = TextEditingController();
   late var _role = widget.user?.role ?? UserRole.employee;
+
+  /// The employee's station as chosen here; null until a choice is made.
+  late int? _stationId = widget.user?.station?.id;
+
+  /// The manager's stations (Station Access) as chosen here. Kept apart
+  /// from the employee's station, so switching roles and back loses neither.
+  late var _stationIds = {...?widget.user?.stations.map((s) => s.id)};
   Rejected? _rejected;
   bool _saving = false;
 
@@ -80,11 +89,18 @@ class _UserFormState extends ConsumerState<_UserForm> {
 
   bool get _signsIn => _role == UserRole.manager;
 
+  /// The employee's station: the one chosen, or on create the only station
+  /// on offer.
+  int? _employeeStationId(List<PickerOption> stations) =>
+      _stationId ??
+      (!_editing && stations.length == 1 ? stations.single.id : null);
+
   Future<void> _save() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final api = ref.read(apiClientProvider);
     final user = widget.user;
+    final stations = ref.read(stationOptionsProvider).value ?? const [];
     setState(() {
       _saving = true;
       _rejected = null;
@@ -97,6 +113,8 @@ class _UserFormState extends ConsumerState<_UserForm> {
       'address': _address.text,
       if (_signsIn && (!_editing || _password.text.isNotEmpty))
         'password': _password.text,
+      if (_role == UserRole.employee) 'stationId': _employeeStationId(stations),
+      if (_role == UserRole.manager) 'stationIds': _stationIds.toList(),
     };
     try {
       if (user == null) {
@@ -109,7 +127,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
         );
         ref.invalidate(userProvider(user.id));
       }
-      ref.invalidate(usersListProvider);
+      usersChanged(ref);
       messenger.showSnackBar(
         SnackBar(content: Text(_editing ? l10n.saved : l10n.userAdded)),
       );
@@ -176,6 +194,14 @@ class _UserFormState extends ConsumerState<_UserForm> {
             const SizedBox(height: 8),
           ],
           TextField(controller: _name, decoration: field(l10n.name, 'name')),
+          if (_role == UserRole.employee) ...[
+            _stationPicker(),
+            const SizedBox(height: 8),
+          ],
+          if (_role == UserRole.manager) ...[
+            const SizedBox(height: 16),
+            _stationsPicker(),
+          ],
           if (_signsIn)
             TextField(
               controller: _email,
@@ -207,6 +233,47 @@ class _UserFormState extends ConsumerState<_UserForm> {
             child: Text(l10n.save),
           ),
         ],
+      ),
+    );
+  }
+
+  /// The manager's Station Access, from the company's stations.
+  Widget _stationsPicker() {
+    final options = ref.watch(stationOptionsProvider);
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: ChipMultiSelect(
+        label: context.l10n.stations,
+        options: options.value ?? const [],
+        selected: _stationIds,
+        errorText: _rejected?.errorFor('stationIds'),
+        onChanged: (ids) => setState(() => _stationIds = ids),
+      ),
+    );
+  }
+
+  /// The employee's station, from the stations this person can reach.
+  Widget _stationPicker() {
+    final options = ref.watch(stationOptionsProvider);
+    final stations = options.value ?? const [];
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: DropdownButtonFormField<int>(
+        // Starts afresh once the stations arrive, so a pre-fill shows.
+        key: ValueKey(('station', options.hasValue)),
+        isExpanded: true,
+        initialValue: _employeeStationId(stations),
+        decoration: InputDecoration(
+          labelText: context.l10n.station,
+          errorText: _rejected?.errorFor('stationId'),
+        ),
+        items: [
+          for (final station in stations)
+            DropdownMenuItem(value: station.id, child: Text(station.name)),
+        ],
+        onChanged: (id) => setState(() => _stationId = id),
       ),
     );
   }
