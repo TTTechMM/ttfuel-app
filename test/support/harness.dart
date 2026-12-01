@@ -167,6 +167,16 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
+/// Shrinks the test screen to a small Android phone (360 × 690 logical
+/// pixels) for the rest of the test, so a long name that would overflow on
+/// a phone overflows here too.
+void usePhoneScreen(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(360, 690)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 /// Sends the app to the background and back, as on Android.
 Future<void> leaveAndReturn(WidgetTester tester) async {
   for (final state in [

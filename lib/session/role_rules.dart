@@ -34,4 +34,8 @@ extension RoleRules on Role {
 
   /// Fuel Transfer is the owner's alone.
   bool get canTransferFuel => this == Role.owner;
+
+  /// A manager runs only the stations in their Station Access, so Profile
+  /// lists them. An owner reaches every station and has none.
+  bool get hasStationAccess => this == Role.manager;
 }

@@ -4,6 +4,7 @@ import '../../api/api_client.dart';
 import '../../api/api_enum.dart';
 import '../../api/paged_list.dart';
 import '../options/options_data.dart';
+import '../stations/stations_data.dart';
 
 /// The roles an owner or manager can manage through Users. Owners never
 /// appear here, not even the signed-in one.
@@ -70,10 +71,12 @@ class ManagedUser {
   /// and for a manager whose stations were all deleted.
   final List<PickerOption> stations;
 
-  /// A manager's station names joined by commas, or null when there are
-  /// none.
-  String? get stationNames =>
-      stations.isEmpty ? null : stations.map((s) => s.name).join(', ');
+  /// Where this user works: an employee's one station, or the stations a
+  /// manager runs. Empty when there are none.
+  List<String> get stationNames => switch (role) {
+    UserRole.employee => [?station?.name],
+    UserRole.manager => [for (final station in stations) station.name],
+  };
 
   bool get isActive => status == UserStatus.active;
 }
@@ -114,3 +117,10 @@ final usersListProvider = AsyncNotifierProvider.autoDispose
     .family<UsersListController, PagedList<ManagedUser>, UsersQuery>(
       UsersListController.new,
     );
+
+/// After a user is added, edited, made (in)active or deleted: reload the
+/// users list, and every station's detail, whose Managers section lists
+/// whoever now runs it (story 30).
+void usersChanged(WidgetRef ref) => ref
+  ..invalidate(usersListProvider)
+  ..invalidate(stationDetailProvider);

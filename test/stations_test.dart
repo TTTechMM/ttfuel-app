@@ -85,6 +85,24 @@ void main() {
     });
   }
 
+  testWidgets('a long manager name fits in the Managers section', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    const long = 'Daw Khin Thandar Aung Myint Myat Moe Hnin Wai Phyu';
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson(managers: [long]));
+    await openHlaing(tester, api);
+    await tester.scrollUntilVisible(
+      find.text(long),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text(long), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a station with no managers reads "No managers"', (tester) async {
     final api = stationsApi()
       ..on('GET', '/stations/1', 200, stationDetailJson());
@@ -149,6 +167,67 @@ void main() {
     );
     expect(find.text('No managers'), findsNothing);
   });
+
+  for (final (change, buttons) in [
+    ('making a manager inactive', ['Make inactive']),
+    ('deleting a manager', ['Delete user', 'Delete']),
+  ]) {
+    testWidgets('$change reloads station detail, so its managers stay '
+        'current', (tester) async {
+      final koAung = {
+        'id': 50,
+        'name': 'Ko Aung',
+        'email': 'ka@gmail.com',
+        'phone': '09111222333',
+        'role': 'manager',
+        'status': 'active',
+        'address': null,
+        'stations': [
+          {'id': 1, 'name': 'Hlaing Station'},
+        ],
+      };
+      final api = stationsApi()
+        ..on(
+          'GET',
+          '/stations/1',
+          200,
+          stationDetailJson(managers: ['Ko Aung']),
+        )
+        ..on('GET', '/users', 200, pageJson([koAung]))
+        ..on('GET', '/users/50', 200, envelope(koAung))
+        ..on(
+          'PATCH',
+          '/users/50',
+          200,
+          envelope({...koAung, 'status': 'inactive'}),
+        )
+        ..on('DELETE', '/users/50', 200, envelope(null));
+      await openHlaing(tester, api);
+      expect(api.sent('GET', '/stations/1'), hasLength(1));
+
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Users'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ko Aung'));
+      await tester.pumpAndSettle();
+      api.on('GET', '/stations/1', 200, stationDetailJson());
+      for (final button in buttons) {
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.text('Stations').last);
+      await tester.pumpAndSettle();
+      expect(api.sent('GET', '/stations/1'), hasLength(2));
+      await tester.scrollUntilVisible(
+        find.text('No managers'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Ko Aung'), findsNothing);
+    });
+  }
 
   testWidgets('pulling down reloads station detail', (tester) async {
     final api = stationsApi()

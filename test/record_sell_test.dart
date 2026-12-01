@@ -90,6 +90,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a long employee name fits in its picker', (tester) async {
+    usePhoneScreen(tester);
+    const long = 'Daw Khin Thandar Aung Myint Myat Moe Hnin Wai Phyu';
+    final api = sellApi()
+      ..on(
+        'GET',
+        '/options/employees',
+        200,
+        envelope([
+          {'id': 41, 'name': long},
+        ]),
+      );
+    await openSellForm(tester, api);
+
+    await choose(tester, 'Station', 'Hlaing Station');
+    await choose(tester, 'Employee', long);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('records a sell, then the list and Home reload', (tester) async {
     final api = sellApi();
     await openSellForm(tester, api);

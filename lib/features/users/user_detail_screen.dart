@@ -120,7 +120,7 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
       {'status': _user.status.toggled.name},
       decode: ManagedUser.fromJson,
     );
-    ref.invalidate(usersListProvider);
+    usersChanged(ref);
     if (mounted) setState(() => _user = saved);
     messenger.showSnackBar(
       SnackBar(
@@ -157,7 +157,7 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
     final router = GoRouter.of(context);
     await _run(() async {
       await ref.read(apiClientProvider).delete('/users/${_user.id}');
-      ref.invalidate(usersListProvider);
+      usersChanged(ref);
       messenger.showSnackBar(SnackBar(content: Text(l10n.userDeleted)));
       router.go('/more/${UsersScreen.path}');
     });
@@ -174,20 +174,10 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
           title: Text(l10n.role),
           subtitle: Text(l10n.userRoleLabel(user.role)),
         ),
-        if (user.role == UserRole.employee)
-          ListTile(
-            title: Text(l10n.station),
-            subtitle: Text(user.station?.name ?? l10n.noStation),
-          ),
-        if (user.role == UserRole.manager)
-          ListTile(
-            title: Text(l10n.stations),
-            subtitle: Text(
-              user.stations.isEmpty
-                  ? l10n.noStations
-                  : user.stations.map((s) => s.name).join('\n'),
-            ),
-          ),
+        ListTile(
+          title: Text(l10n.userStationsTitle(user.role)),
+          subtitle: Text(l10n.userStationsLabel(user, separator: '\n')),
+        ),
         ListTile(
           title: Text(l10n.status),
           subtitle: Text(l10n.userStatusLabel(user.status)),

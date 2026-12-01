@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/api_client.dart';
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
+import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import '../options/options_data.dart';
 
 /// The editable part of `GET /auth/me`, plus a manager's Station Access.
 class Profile {
@@ -24,7 +26,7 @@ class Profile {
       address: map['address'] as String?,
       stations: [
         for (final station in (map['stations'] as List<Object?>?) ?? const [])
-          (station! as Map<String, Object?>)['name'] as String,
+          PickerOption.fromJson(station),
       ],
     );
   }
@@ -33,8 +35,8 @@ class Profile {
   final String? phone;
   final String? address;
 
-  /// The names of the stations a manager runs; empty for an owner.
-  final List<String> stations;
+  /// The stations a manager runs; empty for an owner.
+  final List<PickerOption> stations;
 }
 
 /// Loaded fresh each time the screen opens (ADR-0001).
@@ -156,8 +158,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         ),
         const SizedBox(height: 24),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
-        if (widget.profile.user.role == Role.manager)
-          _YourStations(names: widget.profile.stations),
+        if (widget.profile.user.role.hasStationAccess)
+          _YourStations(stations: widget.profile.stations),
       ],
     );
   }
@@ -166,9 +168,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 /// A manager's Station Access, read-only. "No stations" is a fallback for bad
 /// data: a manager always runs at least one station.
 class _YourStations extends StatelessWidget {
-  const _YourStations({required this.names});
+  const _YourStations({required this.stations});
 
-  final List<String> names;
+  final List<PickerOption> stations;
 
   @override
   Widget build(BuildContext context) {
@@ -178,14 +180,17 @@ class _YourStations extends StatelessWidget {
       children: [
         const SizedBox(height: 32),
         Text(l10n.yourStations, style: Theme.of(context).textTheme.titleMedium),
-        if (names.isEmpty)
+        if (stations.isEmpty)
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.noStations),
           )
         else
-          for (final name in names)
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(name)),
+          for (final station in stations)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(station.name),
+            ),
       ],
     );
   }
