@@ -72,12 +72,16 @@ final userProvider = FutureProvider.autoDispose.family<ManagedUser, int>(
       .get('/users/$id', decode: ManagedUser.fromJson),
 );
 
-/// `GET /users` for a search, a page at a time. The API already limits the
-/// list to the roles the signed-in person manages.
-class UsersListController extends PagedListController<ManagedUser> {
-  UsersListController(this.search);
+/// What the users list asks for: the search text, and the one station to
+/// narrow it to (null for every station).
+typedef UsersQuery = ({String search, int? stationId});
 
-  final String search;
+/// `GET /users` for a [UsersQuery], a page at a time. The API already limits
+/// the list to the roles and stations the signed-in person manages.
+class UsersListController extends PagedListController<ManagedUser> {
+  UsersListController(this.query);
+
+  final UsersQuery query;
 
   @override
   String get path => '/users';
@@ -87,11 +91,12 @@ class UsersListController extends PagedListController<ManagedUser> {
 
   @override
   Map<String, Object?> watchQuery() => {
-    if (search.isNotEmpty) 'search': search,
+    if (query.search.isNotEmpty) 'search': query.search,
+    'stationId': ?query.stationId,
   };
 }
 
 final usersListProvider = AsyncNotifierProvider.autoDispose
-    .family<UsersListController, PagedList<ManagedUser>, String>(
+    .family<UsersListController, PagedList<ManagedUser>, UsersQuery>(
       UsersListController.new,
     );

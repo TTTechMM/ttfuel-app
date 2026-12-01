@@ -173,6 +173,72 @@ void main() {
     expect(find.text('Hla Hla'), findsOneWidget);
   });
 
+  testWidgets('the station filter asks for one station, or all of them', (
+    tester,
+  ) async {
+    final api = signedInAs('owner')
+      ..on(
+        'GET',
+        '/users',
+        200,
+        usersPage([userJson(3, 'Mya Mya'), userJson(4, 'Hla Hla')]),
+      );
+    await openUsers(tester, api);
+
+    expect(find.text('All stations'), findsOneWidget);
+    expect(
+      api.sent('GET', '/users').last.queryParameters,
+      isNot(contains('stationId')),
+    );
+
+    api.on('GET', '/users', 200, usersPage([userJson(4, 'Hla Hla')]));
+    await choose(tester, 'All stations', 'Mandalay');
+
+    expect(api.sent('GET', '/users').last.queryParameters['stationId'], 2);
+    expect(find.text('Mya Mya'), findsNothing);
+    expect(find.text('Hla Hla'), findsOneWidget);
+
+    await choose(tester, 'Mandalay', 'All stations');
+
+    expect(
+      api.sent('GET', '/users').last.queryParameters,
+      isNot(contains('stationId')),
+    );
+  });
+
+  testWidgets('the station filter and search combine in one request', (
+    tester,
+  ) async {
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([userJson(4, 'Hla Hla')]));
+    await openUsers(tester, api);
+
+    await choose(tester, 'All stations', 'Yangon North');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search by name, email or phone'),
+      'hla',
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    final query = api.sent('GET', '/users').last.queryParameters;
+    expect(query['search'], 'hla');
+    expect(query['stationId'], 1);
+  });
+
+  testWidgets('a manager offered one station sees no station filter', (
+    tester,
+  ) async {
+    final api = signedInAs('manager')
+      ..on('GET', '/options/stations', 200, stationOptions([yangonNorth]))
+      ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]));
+    await openUsers(tester, api);
+
+    expect(find.text('Mya Mya'), findsOneWidget);
+    expect(find.text('All stations'), findsNothing);
+    expect(find.widgetWithText(InputDecorator, 'Station'), findsNothing);
+  });
+
   testWidgets('scrolling to the end loads the next page', (tester) async {
     final api = signedInAs('owner')
       ..once(
