@@ -313,6 +313,12 @@ abstract class L10n {
   /// **'Profile'**
   String get profile;
 
+  /// Profile: the read-only list of stations a manager runs (Station Access).
+  ///
+  /// In en, this message translates to:
+  /// **'Your stations'**
+  String get yourStations;
+
   /// No description provided for @name.
   ///
   /// In en, this message translates to:
