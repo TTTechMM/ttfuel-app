@@ -122,6 +122,9 @@ class L10nMy extends L10n {
   String get profile => 'ကိုယ်ရေးအချက်အလက်';
 
   @override
+  String get yourStations => 'သင့်ဆီဆိုင်များ';
+
+  @override
   String get name => 'အမည်';
 
   @override
@@ -289,6 +292,12 @@ class L10nMy extends L10n {
 
   @override
   String get noFuelPumps => 'ဆီပန့် မရှိပါ';
+
+  @override
+  String get managers => 'မန်နေဂျာများ';
+
+  @override
+  String get noManagers => 'မန်နေဂျာ မရှိပါ';
 
   @override
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';

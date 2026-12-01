@@ -120,6 +120,9 @@ class L10nEn extends L10n {
   String get profile => 'Profile';
 
   @override
+  String get yourStations => 'Your stations';
+
+  @override
   String get name => 'Name';
 
   @override
@@ -300,6 +303,12 @@ class L10nEn extends L10n {
 
   @override
   String get noFuelPumps => 'No fuel pumps';
+
+  @override
+  String get managers => 'Managers';
+
+  @override
+  String get noManagers => 'No managers';
 
   @override
   String get editStation => 'Edit station';

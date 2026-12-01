@@ -313,6 +313,12 @@ abstract class L10n {
   /// **'Profile'**
   String get profile;
 
+  /// Profile: the read-only list of stations a manager runs (Station Access).
+  ///
+  /// In en, this message translates to:
+  /// **'Your stations'**
+  String get yourStations;
+
   /// No description provided for @name.
   ///
   /// In en, this message translates to:
@@ -636,6 +642,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No fuel pumps'**
   String get noFuelPumps;
+
+  /// Station detail's read-only list of the managers whose Station Access holds the station.
+  ///
+  /// In en, this message translates to:
+  /// **'Managers'**
+  String get managers;
+
+  /// No description provided for @noManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'No managers'**
+  String get noManagers;
 
   /// No description provided for @editStation.
   ///

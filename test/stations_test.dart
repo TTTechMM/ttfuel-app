@@ -56,6 +56,48 @@ void main() {
     },
   );
 
+  for (final role in ['owner', 'manager']) {
+    testWidgets('station detail lists its managers, seen by the $role', (
+      tester,
+    ) async {
+      final api = stationsApi()
+        ..on('GET', '/auth/me', 200, meJson(role: role))
+        ..on(
+          'GET',
+          '/stations/1',
+          200,
+          stationDetailJson(managers: ['Ma Hla', 'Ko Aung']),
+        );
+      await openHlaing(tester, api);
+      await tester.scrollUntilVisible(
+        find.text('Ko Aung'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      expect(find.text('Managers'), findsOneWidget);
+      expect(find.text('No managers'), findsNothing);
+      // In the order the API sends them.
+      expect(
+        tester.getTopLeft(find.text('Ma Hla')).dy,
+        lessThan(tester.getTopLeft(find.text('Ko Aung')).dy),
+      );
+    });
+  }
+
+  testWidgets('a station with no managers reads "No managers"', (tester) async {
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson());
+    await openHlaing(tester, api);
+    await tester.scrollUntilVisible(
+      find.text('No managers'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text('Managers'), findsOneWidget);
+  });
+
   testWidgets('pulling down reloads station detail', (tester) async {
     final api = stationsApi()
       ..on('GET', '/stations/1', 200, stationDetailJson());
@@ -109,11 +151,13 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
+    // No managerIds: Station Access is set from the manager's side only.
     expect(api.sent('PATCH', '/stations/1').single.data, {
       'name': 'Hlaing Main',
       'phone': '09444555666',
       'address': 'Insein Rd',
     });
+    expect(api.sent('GET', '/options/managers'), isEmpty);
     expect(find.text('Saved.'), findsOneWidget);
     // Back on station detail, which shows the saved details.
     expect(find.byTooltip('Edit station'), findsOneWidget);
@@ -254,12 +298,14 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    // No companyId: the API takes it from the signed-in owner.
+    // No companyId: the API takes it from the signed-in owner. No
+    // managerIds: Station Access is set from the manager's side only.
     expect(api.sent('POST', '/stations').single.data, {
       'name': 'Insein Station',
       'phone': '09777888999',
       'address': '',
     });
+    expect(api.sent('GET', '/options/managers'), isEmpty);
     expect(find.text('Station added.'), findsOneWidget);
     // On the new station's detail, ready for "Add fuel tank".
     expect(find.text('Insein Station'), findsWidgets);
@@ -368,12 +414,21 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a station with fuel tanks shows the server\'s reason unchanged',
-    (tester) async {
-      const reason =
-          'Fuel tanks left at this station: 2. Delete them before deleting the '
-          'station.';
+  for (final (left, reason) in [
+    (
+      'fuel tanks',
+      'Fuel tanks left at this station: 2. Delete them before deleting the '
+          'station.',
+    ),
+    (
+      'employees',
+      'Employees left at this station: 2. Move them to another station or '
+          'delete them before deleting the station.',
+    ),
+  ]) {
+    testWidgets('a station with $left shows the server\'s reason unchanged', (
+      tester,
+    ) async {
       final api = stationsApi()
         ..on('GET', '/stations/1', 200, stationDetailJson())
         ..on('DELETE', '/stations/1', 400, {
@@ -394,8 +449,8 @@ void main() {
       await tester.pumpAndSettle();
       // Still on its detail.
       expect(find.widgetWithText(AppBar, 'Hlaing Station'), findsOneWidget);
-    },
-  );
+    });
+  }
 
   testWidgets('a station already deleted elsewhere says so and leaves', (
     tester,
