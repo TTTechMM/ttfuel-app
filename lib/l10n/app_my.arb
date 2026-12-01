@@ -86,6 +86,7 @@
   "deleteSellEffect": "{liters} ကို {tank} သို့ ပြန်ထည့်ပါမည်။ ပြန်ပြင်၍ မရပါ။",
   "deleteExpenseEffect": "ဆီလက်ကျန်ကို မထိခိုက်ပါ။ ပြန်ပြင်၍ မရပါ။",
   "transactionDeleted": "အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။",
+  "noStation": "ဆီဆိုင် မသတ်မှတ်ရသေးပါ",
   "noStations": "ဆီဆိုင် မရှိပါ",
   "stationEquipment": "ဆီတိုင်ကီ {tanks} လုံး · ဆီပန့် {pumps} လုံး",
   "@stationEquipment": {"placeholders": {"tanks": {"type": "int"}, "pumps": {"type": "int"}}},

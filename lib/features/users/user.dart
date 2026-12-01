@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/api_client.dart';
 import '../../api/api_enum.dart';
 import '../../api/paged_list.dart';
+import '../options/options_data.dart';
 
 /// The roles an owner or manager can manage through Users. Owners never
 /// appear here, not even the signed-in one.
@@ -27,6 +28,7 @@ class ManagedUser {
     this.email,
     this.phone,
     this.address,
+    this.station,
   });
 
   factory ManagedUser.fromJson(Object? json) {
@@ -39,6 +41,10 @@ class ManagedUser {
       email: map['email'] as String?,
       phone: map['phone'] as String?,
       address: map['address'] as String?,
+      station: switch (map['station']) {
+        null => null,
+        final station => PickerOption.fromJson(station),
+      },
     );
   }
 
@@ -50,6 +56,10 @@ class ManagedUser {
   final String? email;
   final String? phone;
   final String? address;
+
+  /// The station an employee belongs to. Null for a manager, and for a
+  /// legacy employee record that has none.
+  final PickerOption? station;
 
   bool get isActive => status == UserStatus.active;
 }

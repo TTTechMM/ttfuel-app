@@ -278,6 +278,9 @@ class L10nMy extends L10n {
   String get transactionDeleted => 'အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။';
 
   @override
+  String get noStation => 'ဆီဆိုင် မသတ်မှတ်ရသေးပါ';
+
+  @override
   String get noStations => 'ဆီဆိုင် မရှိပါ';
 
   @override

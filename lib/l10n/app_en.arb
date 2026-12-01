@@ -93,6 +93,8 @@
   "@deleteSellEffect": {"placeholders": {"liters": {"type": "String"}, "tank": {"type": "String"}}},
   "deleteExpenseEffect": "This has no effect on stock. This can't be undone.",
   "transactionDeleted": "Transaction deleted.",
+  "noStation": "No station",
+  "@noStation": {"description": "Where an employee with no station belongs, on Users rows and detail."},
   "noStations": "No stations",
   "stationEquipment": "{tanks, plural, =1{1 fuel tank} other{{tanks} fuel tanks}} · {pumps, plural, =1{1 fuel pump} other{{pumps} fuel pumps}}",
   "@stationEquipment": {"placeholders": {"tanks": {"type": "int"}, "pumps": {"type": "int"}}},
