@@ -137,6 +137,8 @@ class _Run {
     await waitFor(fieldLabelled('Name'));
     await tester.enterText(fieldLabelled('Name'), employeeName);
     await tester.enterText(fieldLabelled('Phone'), employeePhone);
+    // An employee belongs to a station (Station Access).
+    await choose('Station', _station);
     await save();
     await waitForSnackBar('User added.');
 
@@ -168,11 +170,39 @@ class _Run {
     // The search box holds the name too, so tap the list row.
     final row = find.widgetWithText(ListTile, employeeName);
     await waitFor(row);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.textContaining('Employee · $_station'),
+      ),
+      findsOneWidget,
+      reason: "The employee's row should show the station they belong to.",
+    );
     await tester.tap(row);
     await waitFor(find.text('Make inactive'));
     await tester.tap(find.text('Make inactive'));
     await waitForSnackBar('$employeeName is now inactive.');
     expect(find.text('Inactive'), findsOneWidget);
+
+    // A manager's Profile lists the stations they run; an owner's has none.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Profile'));
+    await waitFor(find.widgetWithText(FilledButton, 'Save'));
+    if (role == 'manager') {
+      final profile = find.byType(Scrollable).last;
+      for (final text in ['Your stations', _station]) {
+        await tester.scrollUntilVisible(
+          find.text(text),
+          100,
+          scrollable: profile,
+        );
+      }
+    } else {
+      expect(find.text('Your stations'), findsNothing);
+    }
   }
 
   // Navigation.
@@ -318,10 +348,15 @@ class _Run {
     }
   }
 
+  /// Taps the form's Save button. The on-screen keyboard, still up from the
+  /// last field, can cover it, so close it first and tap the button itself.
   Future<void> save() async {
-    await tester.ensureVisible(find.text('Save'));
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
+    final button = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
   }
 
   // Waiting on the dev API.
