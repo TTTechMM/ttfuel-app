@@ -179,6 +179,15 @@ class _UserDetailsState extends ConsumerState<_UserDetails> {
             title: Text(l10n.station),
             subtitle: Text(user.station?.name ?? l10n.noStation),
           ),
+        if (user.role == UserRole.manager)
+          ListTile(
+            title: Text(l10n.stations),
+            subtitle: Text(
+              user.stations.isEmpty
+                  ? l10n.noStations
+                  : user.stations.map((s) => s.name).join('\n'),
+            ),
+          ),
         ListTile(
           title: Text(l10n.status),
           subtitle: Text(l10n.userStatusLabel(user.status)),

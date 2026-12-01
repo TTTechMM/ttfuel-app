@@ -283,6 +283,9 @@ class L10nEn extends L10n {
   String get noStations => 'No stations';
 
   @override
+  String get stations => 'Stations';
+
+  @override
   String stationEquipment(int tanks, int pumps) {
     String _temp0 = intl.Intl.pluralLogic(
       tanks,

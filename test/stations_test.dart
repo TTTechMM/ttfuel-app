@@ -98,6 +98,58 @@ void main() {
     expect(find.text('Managers'), findsOneWidget);
   });
 
+  testWidgets('saving a user reloads station detail, so its managers stay '
+      'current', (tester) async {
+    final koAung = {
+      'id': 50,
+      'name': 'Ko Aung',
+      'email': 'ka@gmail.com',
+      'phone': '09111222333',
+      'role': 'manager',
+      'status': 'active',
+      'address': null,
+      'stations': [
+        {'id': 1, 'name': 'Hlaing Station'},
+      ],
+    };
+    final api = stationsApi()
+      ..on('GET', '/stations/1', 200, stationDetailJson())
+      ..on('GET', '/users', 200, pageJson([koAung]))
+      ..on('GET', '/users/50', 200, envelope(koAung))
+      ..on('PATCH', '/users/50', 200, envelope(koAung));
+    await openHlaing(tester, api);
+    expect(api.sent('GET', '/stations/1'), hasLength(1));
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Users'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ko Aung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    api.on('GET', '/stations/1', 200, stationDetailJson(managers: ['Ko Aung']));
+    // The form's list, not a text field's own scrollable.
+    final form = find
+        .ancestor(of: fieldLabelled('Name'), matching: find.byType(Scrollable))
+        .first;
+    await tester.drag(form, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(api.sent('PATCH', '/users/50'), hasLength(1));
+
+    await tester.tap(find.text('Stations').last);
+    await tester.pumpAndSettle();
+    expect(api.sent('GET', '/stations/1'), hasLength(2));
+    await tester.scrollUntilVisible(
+      find.text('Ko Aung'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('No managers'), findsNothing);
+  });
+
   testWidgets('pulling down reloads station detail', (tester) async {
     final api = stationsApi()
       ..on('GET', '/stations/1', 200, stationDetailJson());
