@@ -48,8 +48,10 @@ final fuelPumpOptionsProvider = FutureProvider.autoDispose
       (ref, stationId) => _options(ref, 'fuel-pumps', {'stationId': stationId}),
     );
 
-/// The company's active employees, for the sell form's picker. Employees
-/// have no station, so the list doesn't follow the chosen one.
-final employeeOptionsProvider = FutureProvider.autoDispose(
-  (ref) => _options(ref, 'employees'),
-);
+/// The active employees of one station, for the sell form's picker. An
+/// employee belongs to exactly one station, so the list follows the chosen
+/// one.
+final employeeOptionsProvider = FutureProvider.autoDispose
+    .family<List<PickerOption>, int>(
+      (ref, stationId) => _options(ref, 'employees', {'stationId': stationId}),
+    );

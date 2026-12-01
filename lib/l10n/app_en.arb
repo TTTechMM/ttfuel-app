@@ -70,6 +70,7 @@
   "fuelTank": "Fuel tank",
   "fuelPump": "Fuel pump",
   "employee": "Employee",
+  "noActiveEmployeesAtStation": "No active employees at this station",
   "date": "Date",
   "startedAt": "Started",
   "endedAt": "Ended",

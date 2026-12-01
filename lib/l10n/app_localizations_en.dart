@@ -211,6 +211,10 @@ class L10nEn extends L10n {
   String get employee => 'Employee';
 
   @override
+  String get noActiveEmployeesAtStation =>
+      'No active employees at this station';
+
+  @override
   String get date => 'Date';
 
   @override

@@ -172,8 +172,12 @@ class SellForm extends FuelForm {
   DateTime get endedAt => _endedAt ?? startedAt;
   set endedAt(DateTime value) => _endedAt = value;
 
+  /// The pump and the employee both belong to the old station.
   @override
-  void _stationChanged() => fuelPumpId = null;
+  void _stationChanged() {
+    fuelPumpId = null;
+    userId = null;
+  }
 
   @override
   Map<String, FieldProblem> errors({required DateTime now}) => {

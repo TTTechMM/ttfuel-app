@@ -66,6 +66,7 @@
   "fuelTank": "ဆီတိုင်ကီ",
   "fuelPump": "ဆီပန့်",
   "employee": "ဝန်ထမ်း",
+  "noActiveEmployeesAtStation": "ဤဆီဆိုင်တွင် အလုပ်ဆင်းနေသော ဝန်ထမ်း မရှိပါ",
   "date": "ရက်စွဲ",
   "startedAt": "စတင်ချိန်",
   "endedAt": "ပြီးဆုံးချိန်",
