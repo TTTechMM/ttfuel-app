@@ -499,6 +499,12 @@ abstract class L10n {
   /// **'Employee'**
   String get employee;
 
+  /// No description provided for @noActiveEmployeesAtStation.
+  ///
+  /// In en, this message translates to:
+  /// **'No active employees at this station'**
+  String get noActiveEmployeesAtStation;
+
   /// No description provided for @date.
   ///
   /// In en, this message translates to:

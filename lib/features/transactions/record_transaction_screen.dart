@@ -443,21 +443,50 @@ class _RecordTransactionScreenState
   }
 
   Widget _employeePicker(SellForm form) {
-    final options = ref.watch(employeeOptionsProvider);
-    final employees = options.value ?? const [];
+    final stationId = _form.stationId;
+    if (stationId == null) return _employeeDropdown(form, null, const []);
+    final provider = employeeOptionsProvider(stationId);
+    final options = ref.watch(provider);
     return _withRetry(
       options,
-      () => ref.invalidate(employeeOptionsProvider),
-      DropdownButtonFormField<int>(
-        isExpanded: true,
-        initialValue: form.userId,
-        decoration: _decoration(context.l10n.employee, 'userId'),
-        items: [
-          for (final employee in employees)
-            DropdownMenuItem(value: employee.id, child: Text(employee.name)),
-        ],
-        onChanged: (id) => setState(() => form.userId = id),
+      () => ref.invalidate(provider),
+      _employeeDropdown(
+        form,
+        stationId,
+        options.value ?? const [],
+        empty: options.hasValue && options.requireValue.isEmpty,
       ),
+    );
+  }
+
+  Widget _employeeDropdown(
+    SellForm form,
+    int? stationId,
+    List<PickerOption> employees, {
+    bool empty = false,
+  }) {
+    final l10n = context.l10n;
+    return DropdownButtonFormField<int>(
+      isExpanded: true,
+      // A new station starts the picker afresh.
+      key: ValueKey(('employee', stationId)),
+      initialValue: form.userId,
+      decoration: _decoration(
+        l10n.employee,
+        'userId',
+        helper: stationId == null
+            ? l10n.chooseStationFirst
+            : empty
+            ? l10n.noActiveEmployeesAtStation
+            : null,
+      ),
+      items: [
+        for (final employee in employees)
+          DropdownMenuItem(value: employee.id, child: Text(employee.name)),
+      ],
+      onChanged: stationId == null
+          ? null
+          : (id) => setState(() => form.userId = id),
     );
   }
 

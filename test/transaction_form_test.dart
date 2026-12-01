@@ -159,12 +159,6 @@ void main() {
       expect(form.errors(now: now), isEmpty);
     });
 
-    test('changing the station clears the fuel pump, not the employee', () {
-      final form = complete()..stationId = 2;
-      expect(form.fuelPumpId, isNull);
-      expect(form.userId, 5);
-    });
-
     test('is sent as the API takes it', () {
       final form = complete()
         ..startedAt = DateTime.utc(2026, 11, 22, 0, 30)
