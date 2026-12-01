@@ -631,6 +631,18 @@ abstract class L10n {
   /// **'No fuel pumps'**
   String get noFuelPumps;
 
+  /// Station detail's read-only list of the managers whose Station Access holds the station.
+  ///
+  /// In en, this message translates to:
+  /// **'Managers'**
+  String get managers;
+
+  /// No description provided for @noManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'No managers'**
+  String get noManagers;
+
   /// No description provided for @editStation.
   ///
   /// In en, this message translates to:

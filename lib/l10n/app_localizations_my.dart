@@ -40,7 +40,7 @@ class L10nMy extends L10n {
   String get emailOrPhone => 'အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်';
 
   @override
-  String get phoneHint => '…@gmail.com သို့မဟုတ် 09… ';
+  String get phoneHint => '09…';
 
   @override
   String get password => 'စကားဝှက်';
@@ -286,6 +286,12 @@ class L10nMy extends L10n {
 
   @override
   String get noFuelPumps => 'ဆီပန့် မရှိပါ';
+
+  @override
+  String get managers => 'မန်နေဂျာများ';
+
+  @override
+  String get noManagers => 'မန်နေဂျာ မရှိပါ';
 
   @override
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';

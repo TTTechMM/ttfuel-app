@@ -90,6 +90,8 @@
   "fuelTanks": "ဆီတိုင်ကီများ",
   "fuelPumps": "ဆီပန့်များ",
   "noFuelPumps": "ဆီပန့် မရှိပါ",
+  "managers": "မန်နေဂျာများ",
+  "noManagers": "မန်နေဂျာ မရှိပါ",
   "editStation": "ဆီဆိုင် ပြင်ရန်",
   "addStation": "ဆီဆိုင် ထည့်ရန်",
   "stationAdded": "ဆီဆိုင် ထည့်ပြီးပါပြီ။",
