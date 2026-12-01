@@ -185,6 +185,8 @@ class _UserTile extends StatelessWidget {
           l10n.userRoleLabel(user.role),
           if (user.role == UserRole.employee)
             user.station?.name ?? l10n.noStation,
+          if (user.role == UserRole.manager)
+            user.stationNames ?? l10n.noStations,
           ?contact,
         ].join(' · '),
         maxLines: 1,

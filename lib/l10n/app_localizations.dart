@@ -625,6 +625,12 @@ abstract class L10n {
   /// **'No stations'**
   String get noStations;
 
+  /// A manager's Station Access: the chips on the user form and the row on user detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Stations'**
+  String get stations;
+
   /// No description provided for @stationEquipment.
   ///
   /// In en, this message translates to:

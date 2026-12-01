@@ -88,6 +88,7 @@
   "transactionDeleted": "အရောင်းအဝယ် ဖျက်ပြီးပါပြီ။",
   "noStation": "ဆီဆိုင် မသတ်မှတ်ရသေးပါ",
   "noStations": "ဆီဆိုင် မရှိပါ",
+  "stations": "ဆီဆိုင်များ",
   "stationEquipment": "ဆီတိုင်ကီ {tanks} လုံး · ဆီပန့် {pumps} လုံး",
   "@stationEquipment": {"placeholders": {"tanks": {"type": "int"}, "pumps": {"type": "int"}}},
   "fuelTanks": "ဆီတိုင်ကီများ",

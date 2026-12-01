@@ -284,6 +284,9 @@ class L10nMy extends L10n {
   String get noStations => 'ဆီဆိုင် မရှိပါ';
 
   @override
+  String get stations => 'ဆီဆိုင်များ';
+
+  @override
   String stationEquipment(int tanks, int pumps) {
     return 'ဆီတိုင်ကီ $tanks လုံး · ဆီပန့် $pumps လုံး';
   }

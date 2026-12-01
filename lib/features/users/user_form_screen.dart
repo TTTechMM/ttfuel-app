@@ -7,8 +7,10 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
 import '../../session/session.dart';
+import '../../widgets/chip_multi_select.dart';
 import '../../widgets/failure_view.dart';
 import '../options/options_data.dart';
+import '../stations/stations_data.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 
@@ -69,6 +71,10 @@ class _UserFormState extends ConsumerState<_UserForm> {
 
   /// The employee's station as chosen here; null until a choice is made.
   late int? _stationId = widget.user?.station?.id;
+
+  /// The manager's stations (Station Access) as chosen here. Kept apart
+  /// from the employee's station, so switching roles and back loses neither.
+  late var _stationIds = {...?widget.user?.stations.map((s) => s.id)};
   Rejected? _rejected;
   bool _saving = false;
 
@@ -109,6 +115,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
       if (_signsIn && (!_editing || _password.text.isNotEmpty))
         'password': _password.text,
       if (_role == UserRole.employee) 'stationId': _employeeStationId(stations),
+      if (_role == UserRole.manager) 'stationIds': _stationIds.toList(),
     };
     try {
       if (user == null) {
@@ -121,7 +128,10 @@ class _UserFormState extends ConsumerState<_UserForm> {
         );
         ref.invalidate(userProvider(user.id));
       }
-      ref.invalidate(usersListProvider);
+      ref
+        ..invalidate(usersListProvider)
+        // A station's Managers section lists whoever now runs it.
+        ..invalidate(stationDetailProvider);
       messenger.showSnackBar(
         SnackBar(content: Text(_editing ? l10n.saved : l10n.userAdded)),
       );
@@ -192,6 +202,10 @@ class _UserFormState extends ConsumerState<_UserForm> {
             _stationPicker(),
             const SizedBox(height: 8),
           ],
+          if (_role == UserRole.manager) ...[
+            const SizedBox(height: 16),
+            _stationsPicker(),
+          ],
           if (_signsIn)
             TextField(
               controller: _email,
@@ -224,6 +238,27 @@ class _UserFormState extends ConsumerState<_UserForm> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The manager's Station Access, from the company's stations.
+  Widget _stationsPicker() {
+    final options = ref.watch(stationOptionsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChipMultiSelect(
+          label: context.l10n.stations,
+          options: options.value ?? const [],
+          selected: _stationIds,
+          errorText: _rejected?.errorFor('stationIds'),
+          onChanged: (ids) => setState(() => _stationIds = ids),
+        ),
+        PickerLoadFailure(
+          options: options,
+          onRetry: () => ref.invalidate(stationOptionsProvider),
+        ),
+      ],
     );
   }
 

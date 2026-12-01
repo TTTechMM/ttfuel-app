@@ -29,6 +29,7 @@ class ManagedUser {
     this.phone,
     this.address,
     this.station,
+    this.stations = const [],
   });
 
   factory ManagedUser.fromJson(Object? json) {
@@ -45,6 +46,10 @@ class ManagedUser {
         null => null,
         final station => PickerOption.fromJson(station),
       },
+      stations: [
+        for (final station in (map['stations'] as List<Object?>?) ?? const [])
+          PickerOption.fromJson(station),
+      ],
     );
   }
 
@@ -60,6 +65,15 @@ class ManagedUser {
   /// The station an employee belongs to. Null for a manager, and for a
   /// legacy employee record that has none.
   final PickerOption? station;
+
+  /// The stations a manager runs (Station Access). Empty for an employee,
+  /// and for a manager whose stations were all deleted.
+  final List<PickerOption> stations;
+
+  /// A manager's station names joined by commas, or null when there are
+  /// none.
+  String? get stationNames =>
+      stations.isEmpty ? null : stations.map((s) => s.name).join(', ');
 
   bool get isActive => status == UserStatus.active;
 }
