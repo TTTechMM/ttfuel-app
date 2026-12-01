@@ -7,9 +7,14 @@ import '../../l10n/l10n.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 
-/// The editable part of `GET /auth/me`.
+/// The editable part of `GET /auth/me`, plus a manager's Station Access.
 class Profile {
-  const Profile({required this.user, this.phone, this.address});
+  const Profile({
+    required this.user,
+    this.phone,
+    this.address,
+    this.stations = const [],
+  });
 
   factory Profile.fromJson(Object? json) {
     final map = json as Map<String, Object?>;
@@ -17,12 +22,19 @@ class Profile {
       user: CurrentUser.fromJson(map),
       phone: map['phone'] as String?,
       address: map['address'] as String?,
+      stations: [
+        for (final station in (map['stations'] as List<Object?>?) ?? const [])
+          (station! as Map<String, Object?>)['name'] as String,
+      ],
     );
   }
 
   final CurrentUser user;
   final String? phone;
   final String? address;
+
+  /// The names of the stations a manager runs; empty for an owner.
+  final List<String> stations;
 }
 
 /// Loaded fresh each time the screen opens (ADR-0001).
@@ -144,6 +156,36 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         ),
         const SizedBox(height: 24),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
+        if (widget.profile.user.role == Role.manager)
+          _YourStations(names: widget.profile.stations),
+      ],
+    );
+  }
+}
+
+/// A manager's Station Access, read-only. "No stations" is a fallback for bad
+/// data: a manager always runs at least one station.
+class _YourStations extends StatelessWidget {
+  const _YourStations({required this.names});
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 32),
+        Text(l10n.yourStations, style: Theme.of(context).textTheme.titleMedium),
+        if (names.isEmpty)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.noStations),
+          )
+        else
+          for (final name in names)
+            ListTile(contentPadding: EdgeInsets.zero, title: Text(name)),
       ],
     );
   }

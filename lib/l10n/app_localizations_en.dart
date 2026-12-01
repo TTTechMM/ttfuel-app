@@ -120,6 +120,9 @@ class L10nEn extends L10n {
   String get profile => 'Profile';
 
   @override
+  String get yourStations => 'Your stations';
+
+  @override
   String get name => 'Name';
 
   @override
