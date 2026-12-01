@@ -6,6 +6,14 @@ import 'support/transactions.dart' show choose;
 
 const yangonNorth = {'id': 1, 'name': 'Yangon North'};
 const mandalay = {'id': 2, 'name': 'Mandalay'};
+const longStation = {
+  'id': 3,
+  'name': 'Shwe Pyi Thar Industrial Zone Number Three Fuel Station',
+};
+const longStation2 = {
+  'id': 4,
+  'name': 'Hlaing Thar Yar Township Ward Seven Riverside Fuel Station',
+};
 
 /// `GET /options/stations` offering [stations].
 Map<String, Object?> stationOptions(List<Object?> stations) =>
@@ -213,6 +221,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ListTile, 'Stations'), findsOneWidget);
     expect(find.text('No stations'), findsOneWidget);
+  });
+
+  testWidgets('long station names fit on Users rows, the filter and detail', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final long = longStation['name']! as String;
+    final long2 = longStation2['name']! as String;
+    final manager = userJson(
+      2,
+      'Ko Ko',
+      role: 'manager',
+      phone: '09222',
+      stations: [longStation, longStation2],
+    );
+    final api = signedInAs('owner')
+      ..on(
+        'GET',
+        '/options/stations',
+        200,
+        stationOptions([longStation, longStation2]),
+      )
+      ..on(
+        'GET',
+        '/users',
+        200,
+        usersPage([manager, userJson(3, 'Mya Mya', station: longStation)]),
+      )
+      ..on('GET', '/users/2', 200, envelope(manager));
+    await openUsers(tester, api);
+
+    // One line each, cut short rather than overflowing.
+    final row = tester.widget<Text>(
+      find.text('Manager · $long, $long2 · 09222'),
+    );
+    expect(row.maxLines, 1);
+    expect(row.overflow, TextOverflow.ellipsis);
+    expect(find.text('Employee · $long · 09111222333'), findsOneWidget);
+
+    await choose(tester, 'All stations', long2);
+    expect(api.sent('GET', '/users').last.queryParameters['stationId'], 4);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Ko Ko'));
+    await tester.pumpAndSettle();
+    expect(find.text('$long\n$long2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a manager sees the employees the API returns', (tester) async {
@@ -464,6 +519,33 @@ void main() {
       'stationIds': [1, 2],
     });
     expect(find.text('User added.'), findsOneWidget);
+  });
+
+  testWidgets("long station names fit in the user form's pickers", (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final long = longStation['name']! as String;
+    final long2 = longStation2['name']! as String;
+    final api = signedInAs('owner')
+      ..on(
+        'GET',
+        '/options/stations',
+        200,
+        stationOptions([longStation, longStation2]),
+      )
+      ..on('GET', '/users', 200, usersPage([]));
+    await openAddUser(tester, api);
+
+    await choose(tester, 'Station', long2);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Manager'));
+    await tester.pumpAndSettle();
+    await tapChip(tester, long);
+    await tapChip(tester, long2);
+    expect(find.widgetWithText(FilterChip, long), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('server field errors show under their fields', (tester) async {

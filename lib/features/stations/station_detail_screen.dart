@@ -99,7 +99,7 @@ class _Detail extends StatelessWidget {
         for (final manager in station.managers)
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: Text(manager),
+            title: Text(manager.name),
           ),
         const SizedBox(height: 24),
         Row(

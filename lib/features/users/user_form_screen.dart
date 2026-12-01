@@ -10,7 +10,6 @@ import '../../session/session.dart';
 import '../../widgets/chip_multi_select.dart';
 import '../../widgets/failure_view.dart';
 import '../options/options_data.dart';
-import '../stations/stations_data.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 
@@ -128,10 +127,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
         );
         ref.invalidate(userProvider(user.id));
       }
-      ref
-        ..invalidate(usersListProvider)
-        // A station's Managers section lists whoever now runs it.
-        ..invalidate(stationDetailProvider);
+      usersChanged(ref);
       messenger.showSnackBar(
         SnackBar(content: Text(_editing ? l10n.saved : l10n.userAdded)),
       );
@@ -244,21 +240,16 @@ class _UserFormState extends ConsumerState<_UserForm> {
   /// The manager's Station Access, from the company's stations.
   Widget _stationsPicker() {
     final options = ref.watch(stationOptionsProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChipMultiSelect(
-          label: context.l10n.stations,
-          options: options.value ?? const [],
-          selected: _stationIds,
-          errorText: _rejected?.errorFor('stationIds'),
-          onChanged: (ids) => setState(() => _stationIds = ids),
-        ),
-        PickerLoadFailure(
-          options: options,
-          onRetry: () => ref.invalidate(stationOptionsProvider),
-        ),
-      ],
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: ChipMultiSelect(
+        label: context.l10n.stations,
+        options: options.value ?? const [],
+        selected: _stationIds,
+        errorText: _rejected?.errorFor('stationIds'),
+        onChanged: (ids) => setState(() => _stationIds = ids),
+      ),
     );
   }
 
@@ -266,29 +257,24 @@ class _UserFormState extends ConsumerState<_UserForm> {
   Widget _stationPicker() {
     final options = ref.watch(stationOptionsProvider);
     final stations = options.value ?? const [];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DropdownButtonFormField<int>(
-          // Starts afresh once the stations arrive, so a pre-fill shows.
-          key: ValueKey(('station', options.hasValue)),
-          isExpanded: true,
-          initialValue: _employeeStationId(stations),
-          decoration: InputDecoration(
-            labelText: context.l10n.station,
-            errorText: _rejected?.errorFor('stationId'),
-          ),
-          items: [
-            for (final station in stations)
-              DropdownMenuItem(value: station.id, child: Text(station.name)),
-          ],
-          onChanged: (id) => setState(() => _stationId = id),
+    return RetryablePicker(
+      options: options,
+      onRetry: () => ref.invalidate(stationOptionsProvider),
+      picker: DropdownButtonFormField<int>(
+        // Starts afresh once the stations arrive, so a pre-fill shows.
+        key: ValueKey(('station', options.hasValue)),
+        isExpanded: true,
+        initialValue: _employeeStationId(stations),
+        decoration: InputDecoration(
+          labelText: context.l10n.station,
+          errorText: _rejected?.errorFor('stationId'),
         ),
-        PickerLoadFailure(
-          options: options,
-          onRetry: () => ref.invalidate(stationOptionsProvider),
-        ),
-      ],
+        items: [
+          for (final station in stations)
+            DropdownMenuItem(value: station.id, child: Text(station.name)),
+        ],
+        onChanged: (id) => setState(() => _stationId = id),
+      ),
     );
   }
 }

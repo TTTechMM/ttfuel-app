@@ -199,6 +199,22 @@ void main() {
     expect(find.text('No stations'), findsNothing);
   });
 
+  testWidgets('a long station name fits under Your stations', (tester) async {
+    usePhoneScreen(tester);
+    const long = 'Shwe Pyi Thar Industrial Zone Number Three Fuel Station';
+    final api = signedInAs('manager');
+    api.on('GET', '/auth/me', 200, meWithStations('manager', [long]));
+    await open(tester, api, 'Profile');
+    await tester.scrollUntilVisible(
+      find.text(long),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text(long), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a manager whose stations come back empty reads No stations', (
     tester,
   ) async {

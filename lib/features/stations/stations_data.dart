@@ -30,7 +30,7 @@ class StationDetail {
       ],
       managers: [
         for (final manager in map['managers'] as List? ?? const [])
-          (manager as Map<String, Object?>)['name'] as String,
+          PickerOption.fromJson(manager),
       ],
     );
   }
@@ -41,10 +41,10 @@ class StationDetail {
   final String? address;
   final List<StationTank> tanks;
 
-  /// The names of the managers whose Station Access holds this station, in
+  /// The managers whose Station Access holds this station, in
   /// the API's order. Read-only: Station Access is set from the manager's
   /// side.
-  final List<String> managers;
+  final List<PickerOption> managers;
 }
 
 /// A fuel tank on station detail: its stock, its Current Cost, and the fuel
