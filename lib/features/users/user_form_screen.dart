@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import '../options/options_data.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 
@@ -65,6 +66,9 @@ class _UserFormState extends ConsumerState<_UserForm> {
   late final _address = TextEditingController(text: widget.user?.address);
   final _password = TextEditingController();
   late var _role = widget.user?.role ?? UserRole.employee;
+
+  /// The employee's station as chosen here; null until a choice is made.
+  late int? _stationId = widget.user?.station?.id;
   Rejected? _rejected;
   bool _saving = false;
 
@@ -80,11 +84,18 @@ class _UserFormState extends ConsumerState<_UserForm> {
 
   bool get _signsIn => _role == UserRole.manager;
 
+  /// The employee's station: the one chosen, or on create the only station
+  /// on offer.
+  int? _employeeStationId(List<PickerOption> stations) =>
+      _stationId ??
+      (!_editing && stations.length == 1 ? stations.single.id : null);
+
   Future<void> _save() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final api = ref.read(apiClientProvider);
     final user = widget.user;
+    final stations = ref.read(stationOptionsProvider).value ?? const [];
     setState(() {
       _saving = true;
       _rejected = null;
@@ -97,6 +108,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
       'address': _address.text,
       if (_signsIn && (!_editing || _password.text.isNotEmpty))
         'password': _password.text,
+      if (_role == UserRole.employee) 'stationId': _employeeStationId(stations),
     };
     try {
       if (user == null) {
@@ -176,6 +188,10 @@ class _UserFormState extends ConsumerState<_UserForm> {
             const SizedBox(height: 8),
           ],
           TextField(controller: _name, decoration: field(l10n.name, 'name')),
+          if (_role == UserRole.employee) ...[
+            _stationPicker(),
+            const SizedBox(height: 8),
+          ],
           if (_signsIn)
             TextField(
               controller: _email,
@@ -208,6 +224,36 @@ class _UserFormState extends ConsumerState<_UserForm> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The employee's station, from the stations this person can reach.
+  Widget _stationPicker() {
+    final options = ref.watch(stationOptionsProvider);
+    final stations = options.value ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<int>(
+          // Starts afresh once the stations arrive, so a pre-fill shows.
+          key: ValueKey(('station', options.hasValue)),
+          isExpanded: true,
+          initialValue: _employeeStationId(stations),
+          decoration: InputDecoration(
+            labelText: context.l10n.station,
+            errorText: _rejected?.errorFor('stationId'),
+          ),
+          items: [
+            for (final station in stations)
+              DropdownMenuItem(value: station.id, child: Text(station.name)),
+          ],
+          onChanged: (id) => setState(() => _stationId = id),
+        ),
+        PickerLoadFailure(
+          options: options,
+          onRetry: () => ref.invalidate(stationOptionsProvider),
+        ),
+      ],
     );
   }
 }

@@ -152,7 +152,16 @@ class _UserTile extends StatelessWidget {
     return ListTile(
       onTap: () => context.go(UserDetailScreen.location(user.id)),
       title: Text(user.name),
-      subtitle: Text([l10n.userRoleLabel(user.role), ?contact].join(' · ')),
+      subtitle: Text(
+        [
+          l10n.userRoleLabel(user.role),
+          if (user.role == UserRole.employee)
+            user.station?.name ?? l10n.noStation,
+          ?contact,
+        ].join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: Text(
         l10n.userStatusLabel(user.status),
         style: theme.textTheme.labelMedium?.copyWith(

@@ -2,7 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
+import 'support/transactions.dart' show choose;
 
+const yangonNorth = {'id': 1, 'name': 'Yangon North'};
+const mandalay = {'id': 2, 'name': 'Mandalay'};
+
+/// `GET /options/stations` offering [stations].
+Map<String, Object?> stationOptions(List<Object?> stations) =>
+    envelope(stations);
+
+/// A user in `GET /users` or `GET /users/:id`. An employee belongs to
+/// [station] (Yangon North unless given; `null` for a legacy record).
 Map<String, Object?> userJson(
   int id,
   String name, {
@@ -10,6 +20,7 @@ Map<String, Object?> userJson(
   String status = 'active',
   String? email,
   String? phone = '09111222333',
+  Object? station = yangonNorth,
 }) => {
   'id': id,
   'name': name,
@@ -18,6 +29,7 @@ Map<String, Object?> userJson(
   'role': role,
   'status': status,
   'address': null,
+  if (role == 'employee') 'station': station,
   'companyId': 7,
   'createdAt': '2026-11-01T10:00:00+06:30',
   'updatedAt': '2026-11-01T10:00:00+06:30',
@@ -39,7 +51,25 @@ Map<String, Object?> usersPage(List<Object?> users, {int? nextPage}) => {
 void main() {
   FakeApi signedInAs(String role) => FakeApi()
     ..on('POST', '/auth/refresh', 200, renewedTokenJson)
-    ..on('GET', '/auth/me', 200, meJson(role: role));
+    ..on('GET', '/auth/me', 200, meJson(role: role))
+    // Home loads first; it isn't under test here.
+    ..on('GET', '/transactions/summary', 200, envelope(null))
+    ..on(
+      'GET',
+      '/options/stations',
+      200,
+      stationOptions([yangonNorth, mandalay]),
+    );
+
+  InputDecorator decoratorOf(WidgetTester tester, String label) =>
+      tester.widget(
+        find
+            .ancestor(
+              of: find.text(label),
+              matching: find.byType(InputDecorator),
+            )
+            .first,
+      );
 
   Future<void> openUsers(WidgetTester tester, FakeApi api) async {
     await pumpApp(tester, api: api, tokens: InMemoryTokenStore(signedInTokens));
@@ -70,6 +100,44 @@ void main() {
     expect(find.textContaining('Employee'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('Inactive'), findsOneWidget);
+  });
+
+  testWidgets('employee rows and detail show their station, or No station', (
+    tester,
+  ) async {
+    final legacy = userJson(4, 'Hla Hla', station: null, phone: '09444');
+    final api = signedInAs('owner')
+      ..on(
+        'GET',
+        '/users',
+        200,
+        usersPage([
+          userJson(3, 'Mya Mya', station: mandalay, phone: '09333'),
+          legacy,
+        ]),
+      )
+      ..on(
+        'GET',
+        '/users/3',
+        200,
+        envelope(userJson(3, 'Mya Mya', station: mandalay, phone: '09333')),
+      )
+      ..on('GET', '/users/4', 200, envelope(legacy));
+    await openUsers(tester, api);
+
+    expect(find.text('Employee · Mandalay · 09333'), findsOneWidget);
+    expect(find.text('Employee · No station · 09444'), findsOneWidget);
+
+    await tester.tap(find.text('Mya Mya'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'Station'), findsOneWidget);
+    expect(find.text('Mandalay'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hla Hla'));
+    await tester.pumpAndSettle();
+    expect(find.text('No station'), findsOneWidget);
   });
 
   testWidgets('a manager sees the employees the API returns', (tester) async {
@@ -136,10 +204,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a manager adds an employee, with no role choice', (
-    tester,
-  ) async {
+  testWidgets('a manager adds an employee, with no role choice, at the only '
+      'station they run', (tester) async {
     final api = signedInAs('manager')
+      ..on('GET', '/options/stations', 200, stationOptions([yangonNorth]))
       ..on('GET', '/users', 200, usersPage([]))
       ..on(
         'POST',
@@ -173,14 +241,14 @@ void main() {
       'role': 'employee',
       'phone': '09444555666',
       'address': 'Yangon',
+      'stationId': 1,
     });
     expect(find.text('User added.'), findsOneWidget);
     expect(find.text('Thida'), findsOneWidget);
   });
 
-  testWidgets('an owner adds an employee without email or password', (
-    tester,
-  ) async {
+  testWidgets('an owner adds an employee at a station they choose, without '
+      'email or password', (tester) async {
     final api = signedInAs('owner')
       ..on('GET', '/users', 200, usersPage([]))
       ..on('POST', '/users', 201, envelope(userJson(9, 'Thida')));
@@ -190,8 +258,12 @@ void main() {
     expect(fieldLabelled('Email'), findsNothing);
     expect(fieldLabelled('Password'), findsNothing);
 
+    expect(decoratorOf(tester, 'Station').decoration.labelText, 'Station');
+    expect(find.text('Yangon North'), findsNothing);
+
     await tester.enterText(fieldLabelled('Name'), 'Thida');
     await tester.enterText(fieldLabelled('Phone'), '09444555666');
+    await choose(tester, 'Station', 'Mandalay');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -200,6 +272,7 @@ void main() {
       'role': 'employee',
       'phone': '09444555666',
       'address': '',
+      'stationId': 2,
     });
   });
 
@@ -288,7 +361,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('editing a user sends their changed details', (tester) async {
+  testWidgets('editing a user sends their changed details, with the station '
+      'they belong to', (tester) async {
     final api = signedInAs('owner')
       ..on('GET', '/users', 200, usersPage([userJson(3, 'Mya Mya')]))
       ..on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya')))
@@ -299,6 +373,13 @@ void main() {
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(fieldLabelled('Email'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(DropdownButtonFormField<int>),
+        matching: find.text('Yangon North'),
+      ),
+      findsOneWidget,
+    );
     await tester.enterText(fieldLabelled('Name'), 'Mya Mya Win');
     await tester.enterText(fieldLabelled('Address'), 'Bago');
     api.on('GET', '/users/3', 200, envelope(userJson(3, 'Mya Mya Win')));
@@ -310,6 +391,7 @@ void main() {
       'role': 'employee',
       'phone': '09111222333',
       'address': 'Bago',
+      'stationId': 1,
     });
     expect(find.text('Saved.'), findsOneWidget);
     expect(find.text('Mya Mya Win'), findsOneWidget);
@@ -349,6 +431,41 @@ void main() {
     });
     final email = tester.widget<TextField>(fieldLabelled('Email'));
     expect(email.decoration?.errorText, 'The email has already been taken.');
+    expect(find.text('Saved.'), findsNothing);
+  });
+
+  testWidgets('editing an employee with no station starts the select empty, '
+      'and the API refusal shows under it', (tester) async {
+    final legacy = userJson(3, 'Mya Mya', station: null);
+    final api = signedInAs('owner')
+      ..on('GET', '/options/stations', 200, stationOptions([yangonNorth]))
+      ..on('GET', '/users', 200, usersPage([legacy]))
+      ..on('GET', '/users/3', 200, envelope(legacy))
+      ..on('PATCH', '/users/3', 400, {
+        'message': 'Validation failed.',
+        'errors': {
+          'stationId': ['The station field is required.'],
+        },
+      });
+    await openUser(tester, api, 'Mya Mya');
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yangon North'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(api.sent('PATCH', '/users/3').single.data, {
+      'name': 'Mya Mya',
+      'role': 'employee',
+      'phone': '09111222333',
+      'address': '',
+      'stationId': null,
+    });
+    expect(
+      decoratorOf(tester, 'Station').decoration.errorText,
+      'The station field is required.',
+    );
     expect(find.text('Saved.'), findsNothing);
   });
 

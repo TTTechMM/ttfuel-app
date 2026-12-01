@@ -601,6 +601,12 @@ abstract class L10n {
   /// **'Transaction deleted.'**
   String get transactionDeleted;
 
+  /// Where an employee with no station belongs, on Users rows and detail.
+  ///
+  /// In en, this message translates to:
+  /// **'No station'**
+  String get noStation;
+
   /// No description provided for @noStations.
   ///
   /// In en, this message translates to:
