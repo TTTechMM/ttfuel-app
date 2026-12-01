@@ -302,6 +302,12 @@ class L10nEn extends L10n {
   String get noFuelPumps => 'No fuel pumps';
 
   @override
+  String get managers => 'Managers';
+
+  @override
+  String get noManagers => 'No managers';
+
+  @override
   String get editStation => 'Edit station';
 
   @override

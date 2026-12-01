@@ -12,8 +12,9 @@ import 'station_actions.dart';
 import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
-/// One station: its phone and address, its fuel tanks (stock, capacity and
-/// Current Cost) and its fuel pumps with the tank each draws from.
+/// One station: its phone and address, its managers (read-only), its fuel
+/// tanks (stock, capacity and Current Cost) and its fuel pumps with the tank
+/// each draws from.
 class StationDetailScreen extends ConsumerWidget {
   const StationDetailScreen({super.key, required this.id});
 
@@ -88,6 +89,18 @@ class _Detail extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 24),
+        Text(l10n.managers, style: titleStyle),
+        if (station.managers.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.noManagers),
+          ),
+        for (final manager in station.managers)
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(manager),
+          ),
         const SizedBox(height: 24),
         Row(
           children: [

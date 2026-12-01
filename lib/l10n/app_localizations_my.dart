@@ -291,6 +291,12 @@ class L10nMy extends L10n {
   String get noFuelPumps => 'ဆီပန့် မရှိပါ';
 
   @override
+  String get managers => 'မန်နေဂျာများ';
+
+  @override
+  String get noManagers => 'မန်နေဂျာ မရှိပါ';
+
+  @override
   String get editStation => 'ဆီဆိုင် ပြင်ရန်';
 
   @override

@@ -47,12 +47,16 @@ Map<String, Object?> stationDetailJson({
   String? phone = '09111222333',
   String? address = 'Hlaing, Yangon',
   bool withTanks = true,
+  List<String> managers = const [],
 }) => envelope({
   'id': 1,
   'companyId': 7,
   'name': name,
   'phone': phone,
   'address': address,
+  'managers': [
+    for (final (i, name) in managers.indexed) {'id': 50 + i, 'name': name},
+  ],
   'fuelTanks': [
     if (withTanks) ...[
       {
