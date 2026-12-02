@@ -1,6 +1,6 @@
 # TT Fuel
 
-The Android phone app owners and managers use to run their fuel company's stations, backed by [`ttfuel-api`](../ttfuel-api). Burmese-first, online-only (see `docs/adr/`).
+The Android phone app owners and managers use to run their fuel company's stations, backed by [`ttfuel-api`](../ttfuel-api). Burmese-first, online-only (see `../docs/adr/ttfuel_app/`).
 
 ## Flavors
 

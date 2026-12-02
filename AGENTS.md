@@ -4,17 +4,7 @@ Flutter Android client for `../ttfuel-api`, for owners and managers.
 
 ## Agent skills
 
-### Issue tracker
-
-Issues and specs live in GitHub Issues for `TTTechMM/ttfuel-app`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, with the backend's glossary as upstream vocabulary. See `docs/agents/domain.md`.
+Issue tracking, triage labels and domain docs live at the workspace root (`../`, repo `TTTechMM/tttech`), not here. Specs and tickets are GitHub issues on `TTTechMM/tttech`; vocabulary follows `../GLOSSARY.md`; decisions are in `../docs/adr/` (this repo's earlier ADRs are in `../docs/adr/ttfuel_app/`, same numbers). See `../AGENTS.md`.
 
 ### Merging and dev data
 

@@ -1,6 +1,6 @@
 # Coding standards
 
-Judgement rules for review. Mechanical rules are checked by `dart run tool/check_strings.dart` and `flutter analyze` (`tool/merge_ticket.sh` runs both); vocabulary follows `GLOSSARY.md` and `../ttfuel-api/GLOSSARY.md`.
+Judgement rules for review. Mechanical rules are checked by `dart run tool/check_strings.dart` and `flutter analyze` (`tool/merge_ticket.sh` runs both); vocabulary follows the workspace-root `../GLOSSARY.md`.
 
 ## Role rules
 

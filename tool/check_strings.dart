@@ -17,7 +17,7 @@ const _allowed = {
 };
 
 const _arbDir = 'lib/l10n';
-const _glossaries = ['GLOSSARY.md', '../ttfuel-api/GLOSSARY.md'];
+const _glossaries = ['../GLOSSARY.md'];
 
 final _problems = <String>[];
 
@@ -76,7 +76,7 @@ void _checkParity(Map<String, String> en, Map<String, String> my) {
   final avoid = <String, String>{};
   for (final path in _glossaries) {
     final file = File(path);
-    if (!file.existsSync()) continue; // The upstream glossary is optional.
+    if (!file.existsSync()) continue; // The workspace-root glossary may be absent in a lone clone.
     String? term;
     for (final line in file.readAsLinesSync()) {
       final heading = RegExp(r'^\*\*(.+?)\*\*:').firstMatch(line);
