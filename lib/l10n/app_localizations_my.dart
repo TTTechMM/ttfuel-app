@@ -454,7 +454,9 @@ class L10nMy extends L10n {
   String get confirmNewPassword => 'စကားဝှက် အသစ် အတည်ပြုရန်';
 
   @override
-  String get passwordTooShort => 'အနည်းဆုံး စာလုံး ၈ လုံး ထည့်ပါ။';
+  String passwordTooShort(int min) {
+    return 'အနည်းဆုံး စာလုံး $min လုံး ထည့်ပါ။';
+  }
 
   @override
   String get passwordsDiffer => 'စကားဝှက်များ မကိုက်ညီပါ။';

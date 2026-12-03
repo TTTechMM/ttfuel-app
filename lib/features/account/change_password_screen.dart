@@ -28,7 +28,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   Rejected? _rejected;
 
   /// Errors found here before sending, keyed like the API's field errors.
-  var _invalid = <String, String>{};
+  var _localErrors = <String, String>{};
   bool _saving = false;
 
   @override
@@ -41,16 +41,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   Future<void> _submit() async {
     final l10n = context.l10n;
-    final invalid = {
-      'newPassword': ?passwordTooShort(l10n, _next.text),
-      'newPasswordConfirmation': ?passwordsDiffer(
-        l10n,
-        _next.text,
-        _nextConfirmation.text,
-      ),
-    };
-    setState(() => _invalid = invalid);
-    if (invalid.isNotEmpty) return;
+    final localErrors = newPasswordErrors(
+      l10n,
+      password: _next.text,
+      confirmation: _nextConfirmation.text,
+      passwordKey: 'newPassword',
+      confirmationKey: 'newPasswordConfirmation',
+    );
+    setState(() => _localErrors = localErrors);
+    if (localErrors.isNotEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _saving = true;
@@ -100,7 +99,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             decoration: InputDecoration(
               labelText: l10n.newPassword,
               errorText:
-                  _invalid['newPassword'] ?? _rejected?.errorFor('newPassword'),
+                  _localErrors['newPassword'] ??
+                  _rejected?.errorFor('newPassword'),
             ),
           ),
           TextField(
@@ -108,7 +108,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             obscureText: true,
             decoration: InputDecoration(
               labelText: l10n.confirmNewPassword,
-              errorText: _invalid['newPasswordConfirmation'],
+              errorText: _localErrors['newPasswordConfirmation'],
             ),
           ),
           const SizedBox(height: 24),

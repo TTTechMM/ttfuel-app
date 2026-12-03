@@ -79,7 +79,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
   Rejected? _rejected;
 
   /// Errors found here before sending, keyed like the API's field errors.
-  var _invalid = <String, String>{};
+  var _localErrors = <String, String>{};
   bool _saving = false;
 
   @override
@@ -109,18 +109,17 @@ class _UserFormState extends ConsumerState<_UserForm> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
-    final invalid = {
-      if (_signsIn) ...{
-        'password': ?passwordTooShort(l10n, _password.text),
-        'passwordConfirmation': ?passwordsDiffer(
-          l10n,
-          _password.text,
-          _passwordConfirmation.text,
-        ),
-      },
-    };
-    setState(() => _invalid = invalid);
-    if (invalid.isNotEmpty) return;
+    final localErrors = _signsIn
+        ? newPasswordErrors(
+            l10n,
+            password: _password.text,
+            confirmation: _passwordConfirmation.text,
+            passwordKey: 'password',
+            confirmationKey: 'passwordConfirmation',
+          )
+        : <String, String>{};
+    setState(() => _localErrors = localErrors);
+    if (localErrors.isNotEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final api = ref.read(apiClientProvider);
     final user = widget.user;
@@ -186,7 +185,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
         InputDecoration(
           labelText: label,
           hintText: hint,
-          errorText: _invalid[key] ?? _rejected?.errorFor(key),
+          errorText: _localErrors[key] ?? _rejected?.errorFor(key),
         );
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? l10n.editUser : l10n.addUser)),

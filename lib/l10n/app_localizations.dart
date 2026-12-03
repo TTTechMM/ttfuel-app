@@ -937,11 +937,11 @@ abstract class L10n {
   /// **'Confirm new password'**
   String get confirmNewPassword;
 
-  /// A new password has fewer than 8 characters.
+  /// A new password has fewer than {min} characters.
   ///
   /// In en, this message translates to:
-  /// **'Use at least 8 characters.'**
-  String get passwordTooShort;
+  /// **'Use at least {min} characters.'**
+  String passwordTooShort(int min);
 
   /// No description provided for @passwordsDiffer.
   ///

@@ -464,7 +464,9 @@ class L10nEn extends L10n {
   String get confirmNewPassword => 'Confirm new password';
 
   @override
-  String get passwordTooShort => 'Use at least 8 characters.';
+  String passwordTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
 
   @override
   String get passwordsDiffer => 'The passwords do not match.';
