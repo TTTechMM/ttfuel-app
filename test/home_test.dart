@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ttfuel_app/transaction_type.dart';
 
 import 'support/harness.dart';
 import 'support/home.dart';
@@ -37,33 +38,14 @@ void main() {
   ) async {
     await pumpHome(tester, homeApi());
 
-    const buy = (Icons.south_west, Color(0xFFE65100), Color(0xFFFDE9D9));
-    const sell = (Icons.north_east, Color(0xFF2E7D32), Color(0xFFE3F1E4));
-    const expense = (
-      Icons.payments_outlined,
-      Color(0xFF0288D1),
-      Color(0xFFE1F2FB),
-    );
-    for (final (label, (icon, iconColor, tint)) in [
-      ('Buy amount', buy),
-      ('Liters bought', buy),
-      ('Sell amount', sell),
-      ('Liters sold', sell),
-      ('Expense amount', expense),
+    for (final (label, type) in [
+      ('Buy amount', TransactionType.buy),
+      ('Liters bought', TransactionType.buy),
+      ('Sell amount', TransactionType.sell),
+      ('Liters sold', TransactionType.sell),
+      ('Expense amount', TransactionType.expense),
     ]) {
-      final avatar = tester.widget<CircleAvatar>(
-        find.descendant(
-          of: find.ancestor(
-            of: find.text(label),
-            matching: find.byType(ListTile),
-          ),
-          matching: find.byType(CircleAvatar),
-        ),
-      );
-      final iconWidget = avatar.child! as Icon;
-      expect(avatar.backgroundColor, tint, reason: label);
-      expect(iconWidget.icon, icon, reason: label);
-      expect(iconWidget.color, iconColor, reason: label);
+      expectRowWearsType(tester, label, type);
     }
   });
 

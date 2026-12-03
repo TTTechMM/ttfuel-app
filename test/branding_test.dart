@@ -46,16 +46,16 @@ void main() {
 
     final colors = themeOnScreen(tester).extension<TransactionTypeColors>()!;
     expect(colors.of(TransactionType.sell), (
-      icon: const Color(0xFF2E7D32),
-      tint: const Color(0xFFE3F1E4),
+      foreground: const Color(0xFF2E7D32),
+      background: const Color(0xFFE3F1E4),
     ));
     expect(colors.of(TransactionType.buy), (
-      icon: const Color(0xFFE65100),
-      tint: const Color(0xFFFDE9D9),
+      foreground: const Color(0xFFE65100),
+      background: const Color(0xFFFDE9D9),
     ));
     expect(colors.of(TransactionType.expense), (
-      icon: const Color(0xFF0288D1),
-      tint: const Color(0xFFE1F2FB),
+      foreground: const Color(0xFF0288D1),
+      background: const Color(0xFFE1F2FB),
     ));
   });
 
@@ -68,16 +68,16 @@ void main() {
 
     final colors = themeOnScreen(tester).extension<TransactionTypeColors>()!;
     expect(colors.of(TransactionType.sell), (
-      icon: const Color(0xFF81C784),
-      tint: const Color(0xFF1E3A20),
+      foreground: const Color(0xFF81C784),
+      background: const Color(0xFF1E3A20),
     ));
     expect(colors.of(TransactionType.buy), (
-      icon: const Color(0xFFFFB74D),
-      tint: const Color(0xFF4A2C10),
+      foreground: const Color(0xFFFFB74D),
+      background: const Color(0xFF4A2C10),
     ));
     expect(colors.of(TransactionType.expense), (
-      icon: const Color(0xFF4FC3F7),
-      tint: const Color(0xFF0F3446),
+      foreground: const Color(0xFF4FC3F7),
+      background: const Color(0xFF0F3446),
     ));
   });
 

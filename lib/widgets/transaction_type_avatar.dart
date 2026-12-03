@@ -21,10 +21,10 @@ class TransactionTypeAvatar extends StatelessWidget {
         child: Icon(Icons.delete_outline, color: theme.disabledColor),
       );
     }
-    final color = theme.extension<TransactionTypeColors>()!.of(type);
+    final swatch = theme.extension<TransactionTypeColors>()!.of(type);
     return CircleAvatar(
-      backgroundColor: color.tint,
-      child: Icon(type.icon, color: color.icon),
+      backgroundColor: swatch.background,
+      child: Icon(type.icon, color: swatch.foreground),
     );
   }
 }

@@ -15,9 +15,9 @@ const _onBrandYellow = Color(0xFF2B1700);
 /// Bundled so Burmese renders the same on every phone (see pubspec.yaml).
 const appFontFamily = 'NotoSansMyanmar';
 
-/// The colours one transaction type is shown in: [icon] for its icon, [tint]
-/// for the soft background behind it.
-typedef TransactionTypeColor = ({Color icon, Color tint});
+/// The colours one transaction type is shown in: [foreground] for its icon,
+/// [background] for the soft tint behind it.
+typedef TransactionTypeSwatch = ({Color foreground, Color background});
 
 /// Each transaction type's colour, read as money: a sell brings money in
 /// (green), a buy spends it on fuel (orange), an expense spends it on
@@ -31,22 +31,22 @@ class TransactionTypeColors extends ThemeExtension<TransactionTypeColors> {
   });
 
   static const light = TransactionTypeColors(
-    sell: (icon: Color(0xFF2E7D32), tint: Color(0xFFE3F1E4)),
-    buy: (icon: Color(0xFFE65100), tint: Color(0xFFFDE9D9)),
-    expense: (icon: Color(0xFF0288D1), tint: Color(0xFFE1F2FB)),
+    sell: (foreground: Color(0xFF2E7D32), background: Color(0xFFE3F1E4)),
+    buy: (foreground: Color(0xFFE65100), background: Color(0xFFFDE9D9)),
+    expense: (foreground: Color(0xFF0288D1), background: Color(0xFFE1F2FB)),
   );
 
   static const dark = TransactionTypeColors(
-    sell: (icon: Color(0xFF81C784), tint: Color(0xFF1E3A20)),
-    buy: (icon: Color(0xFFFFB74D), tint: Color(0xFF4A2C10)),
-    expense: (icon: Color(0xFF4FC3F7), tint: Color(0xFF0F3446)),
+    sell: (foreground: Color(0xFF81C784), background: Color(0xFF1E3A20)),
+    buy: (foreground: Color(0xFFFFB74D), background: Color(0xFF4A2C10)),
+    expense: (foreground: Color(0xFF4FC3F7), background: Color(0xFF0F3446)),
   );
 
-  final TransactionTypeColor buy;
-  final TransactionTypeColor sell;
-  final TransactionTypeColor expense;
+  final TransactionTypeSwatch buy;
+  final TransactionTypeSwatch sell;
+  final TransactionTypeSwatch expense;
 
-  TransactionTypeColor of(TransactionType type) => switch (type) {
+  TransactionTypeSwatch of(TransactionType type) => switch (type) {
     TransactionType.buy => buy,
     TransactionType.sell => sell,
     TransactionType.expense => expense,
@@ -54,9 +54,9 @@ class TransactionTypeColors extends ThemeExtension<TransactionTypeColors> {
 
   @override
   TransactionTypeColors copyWith({
-    TransactionTypeColor? buy,
-    TransactionTypeColor? sell,
-    TransactionTypeColor? expense,
+    TransactionTypeSwatch? buy,
+    TransactionTypeSwatch? sell,
+    TransactionTypeSwatch? expense,
   }) => TransactionTypeColors(
     buy: buy ?? this.buy,
     sell: sell ?? this.sell,
@@ -66,11 +66,13 @@ class TransactionTypeColors extends ThemeExtension<TransactionTypeColors> {
   @override
   TransactionTypeColors lerp(TransactionTypeColors? other, double t) {
     if (other == null) return this;
-    TransactionTypeColor mix(TransactionTypeColor a, TransactionTypeColor b) =>
-        (
-          icon: Color.lerp(a.icon, b.icon, t)!,
-          tint: Color.lerp(a.tint, b.tint, t)!,
-        );
+    TransactionTypeSwatch mix(
+      TransactionTypeSwatch a,
+      TransactionTypeSwatch b,
+    ) => (
+      foreground: Color.lerp(a.foreground, b.foreground, t)!,
+      background: Color.lerp(a.background, b.background, t)!,
+    );
     return TransactionTypeColors(
       buy: mix(buy, other.buy),
       sell: mix(sell, other.sell),

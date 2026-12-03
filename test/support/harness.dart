@@ -12,6 +12,9 @@ import 'package:ttfuel_app/clock.dart';
 import 'package:ttfuel_app/language.dart';
 import 'package:ttfuel_app/router.dart';
 import 'package:ttfuel_app/session/token_store.dart';
+import 'package:ttfuel_app/theme.dart';
+import 'package:ttfuel_app/transaction_type.dart';
+import 'package:ttfuel_app/widgets/transaction_type_icon.dart';
 
 /// Seam 1: the HTTP boundary. Each test scripts the responses it needs and
 /// can inspect every request the app sent.
@@ -266,4 +269,28 @@ Future<void> openLink(WidgetTester tester, String location) async {
   );
   container.read(routerProvider).go(location);
   await tester.pumpAndSettle();
+}
+
+/// The avatar leading the list row that shows [text].
+CircleAvatar avatarInRow(WidgetTester tester, String text) =>
+    tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.ancestor(of: find.text(text), matching: find.byType(ListTile)),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+
+/// Checks the row showing [text] leads with [type]'s icon in its light-theme
+/// colours (the palette itself is pinned in branding_test.dart).
+void expectRowWearsType(
+  WidgetTester tester,
+  String text,
+  TransactionType type,
+) {
+  final avatar = avatarInRow(tester, text);
+  final icon = avatar.child! as Icon;
+  final swatch = TransactionTypeColors.light.of(type);
+  expect(avatar.backgroundColor, swatch.background, reason: text);
+  expect(icon.icon, type.icon, reason: text);
+  expect(icon.color, swatch.foreground, reason: text);
 }

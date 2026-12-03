@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ttfuel_app/theme.dart';
+import 'package:ttfuel_app/transaction_type.dart';
 
 import 'support/harness.dart';
 import 'support/transactions.dart';
@@ -73,26 +75,25 @@ void main() {
   testWidgets('each row wears its transaction type colour', (tester) async {
     await openTransactions(tester, transactionsApi());
 
-    CircleAvatar avatarOf(String title) => tester.widget<CircleAvatar>(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text(title),
-          matching: find.byType(ListTile),
-        ),
-        matching: find.byType(CircleAvatar),
-      ),
+    expectRowWearsType(tester, 'Sell · Hlaing Station', TransactionType.sell);
+    expectRowWearsType(
+      tester,
+      'Expense · Company-level',
+      TransactionType.expense,
     );
-    Icon iconOf(CircleAvatar avatar) => avatar.child! as Icon;
+  });
 
-    final sell = avatarOf('Sell · Hlaing Station');
-    expect(sell.backgroundColor, const Color(0xFFE3F1E4));
-    expect(iconOf(sell).icon, Icons.north_east);
-    expect(iconOf(sell).color, const Color(0xFF2E7D32));
+  testWidgets('a long station name fits beside the type avatar', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    const long = 'Shwe Pyi Thar Industrial Zone Number Three Fuel Station';
+    final api = transactionsApi()
+      ..on('GET', '/transactions', 200, pageJson([sellJson(1, station: long)]));
+    await openTransactions(tester, api);
 
-    final expense = avatarOf('Expense · Company-level');
-    expect(expense.backgroundColor, const Color(0xFFE1F2FB));
-    expect(iconOf(expense).icon, Icons.payments_outlined);
-    expect(iconOf(expense).color, const Color(0xFF0288D1));
+    expect(find.text('Sell · $long'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a deleted transaction is greyed out and marked Deleted', (
@@ -130,19 +131,14 @@ void main() {
     );
     expect(colorOf('Sell · Live Station'), isNot(disabled));
 
-    final goneAvatar = tester.widget<CircleAvatar>(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Sell · Gone Station'),
-          matching: find.byType(ListTile),
-        ),
-        matching: find.byType(CircleAvatar),
-      ),
-    );
+    final goneAvatar = avatarInRow(tester, 'Sell · Gone Station');
     final goneIcon = goneAvatar.child! as Icon;
     expect(goneIcon.icon, Icons.delete_outline);
     expect(goneIcon.color, disabled);
-    expect(goneAvatar.backgroundColor, isNot(const Color(0xFFE3F1E4)));
+    expect(
+      goneAvatar.backgroundColor,
+      isNot(TransactionTypeColors.light.sell.background),
+    );
   });
 
   testWidgets('tapping a sell shows everything about it', (tester) async {
