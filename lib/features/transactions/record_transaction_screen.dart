@@ -12,7 +12,7 @@ import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
-import '../../widgets/transaction_type_icon.dart';
+import '../../widgets/transaction_type_avatar.dart';
 import '../options/options_data.dart';
 import 'transaction.dart';
 import 'transaction_changes.dart';
@@ -29,7 +29,7 @@ Future<void> showRecordChoice(BuildContext context) =>
           children: [
             for (final type in TransactionType.values)
               ListTile(
-                leading: Icon(type.icon),
+                leading: TransactionTypeAvatar(type),
                 title: Text(sheet.l10n.transactionTypeLabel(type)),
                 onTap: () {
                   Navigator.of(sheet).pop();

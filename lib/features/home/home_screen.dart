@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
+import '../../transaction_type.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
+import '../../widgets/transaction_type_avatar.dart';
 import '../options/options_data.dart';
 import '../profit/profit_data.dart';
 import '../profit/profit_screen.dart';
@@ -138,12 +140,32 @@ class _Totals extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            _Figure(l10n.buyAmount, formatMoney(summary.buyAmount)),
-            _Figure(l10n.sellAmount, formatMoney(summary.sellAmount)),
-            _Figure(l10n.expenseAmount, formatMoney(summary.expenseAmount)),
+            _Figure(
+              TransactionType.buy,
+              l10n.buyAmount,
+              formatMoney(summary.buyAmount),
+            ),
+            _Figure(
+              TransactionType.sell,
+              l10n.sellAmount,
+              formatMoney(summary.sellAmount),
+            ),
+            _Figure(
+              TransactionType.expense,
+              l10n.expenseAmount,
+              formatMoney(summary.expenseAmount),
+            ),
             const Divider(),
-            _Figure(l10n.litersBought, formatLiters(summary.buyLiter)),
-            _Figure(l10n.litersSold, formatLiters(summary.sellLiter)),
+            _Figure(
+              TransactionType.buy,
+              l10n.litersBought,
+              formatLiters(summary.buyLiter),
+            ),
+            _Figure(
+              TransactionType.sell,
+              l10n.litersSold,
+              formatLiters(summary.sellLiter),
+            ),
           ],
         ),
       ),
@@ -152,8 +174,9 @@ class _Totals extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.value);
+  const _Figure(this.type, this.label, this.value);
 
+  final TransactionType type;
   final String label;
   final String value;
 
@@ -161,6 +184,7 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       dense: true,
+      leading: TransactionTypeAvatar(type),
       title: Text(label),
       trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
     );

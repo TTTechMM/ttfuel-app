@@ -70,6 +70,31 @@ void main() {
     expect(find.text('Sell · Station 21'), findsOneWidget);
   });
 
+  testWidgets('each row wears its transaction type colour', (tester) async {
+    await openTransactions(tester, transactionsApi());
+
+    CircleAvatar avatarOf(String title) => tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(title),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+    Icon iconOf(CircleAvatar avatar) => avatar.child! as Icon;
+
+    final sell = avatarOf('Sell · Hlaing Station');
+    expect(sell.backgroundColor, const Color(0xFFE3F1E4));
+    expect(iconOf(sell).icon, Icons.north_east);
+    expect(iconOf(sell).color, const Color(0xFF2E7D32));
+
+    final expense = avatarOf('Expense · Company-level');
+    expect(expense.backgroundColor, const Color(0xFFE1F2FB));
+    expect(iconOf(expense).icon, Icons.payments_outlined);
+    expect(iconOf(expense).color, const Color(0xFF0288D1));
+  });
+
   testWidgets('a deleted transaction is greyed out and marked Deleted', (
     tester,
   ) async {
@@ -104,6 +129,20 @@ void main() {
       [isNot(disabled), disabled],
     );
     expect(colorOf('Sell · Live Station'), isNot(disabled));
+
+    final goneAvatar = tester.widget<CircleAvatar>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Sell · Gone Station'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(CircleAvatar),
+      ),
+    );
+    final goneIcon = goneAvatar.child! as Icon;
+    expect(goneIcon.icon, Icons.delete_outline);
+    expect(goneIcon.color, disabled);
+    expect(goneAvatar.backgroundColor, isNot(const Color(0xFFE3F1E4)));
   });
 
   testWidgets('tapping a sell shows everything about it', (tester) async {

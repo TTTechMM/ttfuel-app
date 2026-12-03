@@ -7,7 +7,7 @@ import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
-import '../../widgets/transaction_type_icon.dart';
+import '../../widgets/transaction_type_avatar.dart';
 import 'record_transaction_screen.dart';
 import 'transaction.dart';
 import 'transaction_filter_sheet.dart';
@@ -144,7 +144,7 @@ class _TransactionRow extends StatelessWidget {
     return ListTile(
       textColor: grey,
       iconColor: grey,
-      leading: Icon(t.isDeleted ? Icons.delete_outline : t.type.icon),
+      leading: TransactionTypeAvatar(t.type, deleted: t.isDeleted),
       title: Text(
         '${l10n.transactionTypeLabel(t.type)} · '
         '${t.stationName ?? l10n.companyLevel}',

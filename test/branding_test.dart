@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ttfuel_app/theme.dart' show TransactionTypeColors;
+import 'package:ttfuel_app/transaction_type.dart';
+
 import 'support/harness.dart';
 
 const brandBlue = Color(0xFF16569C);
@@ -32,6 +35,50 @@ void main() {
     final theme = themeOnScreen(tester);
     expect(theme.brightness, Brightness.dark);
     expect(theme.colorScheme.tertiary, brandYellow);
+  });
+
+  testWidgets('each transaction type has its colour in light mode', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pumpApp(tester, api: FakeApi());
+
+    final colors = themeOnScreen(tester).extension<TransactionTypeColors>()!;
+    expect(colors.of(TransactionType.sell), (
+      icon: const Color(0xFF2E7D32),
+      tint: const Color(0xFFE3F1E4),
+    ));
+    expect(colors.of(TransactionType.buy), (
+      icon: const Color(0xFFE65100),
+      tint: const Color(0xFFFDE9D9),
+    ));
+    expect(colors.of(TransactionType.expense), (
+      icon: const Color(0xFF0288D1),
+      tint: const Color(0xFFE1F2FB),
+    ));
+  });
+
+  testWidgets('each transaction type has its colour in dark mode', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pumpApp(tester, api: FakeApi());
+
+    final colors = themeOnScreen(tester).extension<TransactionTypeColors>()!;
+    expect(colors.of(TransactionType.sell), (
+      icon: const Color(0xFF81C784),
+      tint: const Color(0xFF1E3A20),
+    ));
+    expect(colors.of(TransactionType.buy), (
+      icon: const Color(0xFFFFB74D),
+      tint: const Color(0xFF4A2C10),
+    ));
+    expect(colors.of(TransactionType.expense), (
+      icon: const Color(0xFF4FC3F7),
+      tint: const Color(0xFF0F3446),
+    ));
   });
 
   testWidgets('the "+" button wears the accent', (tester) async {
