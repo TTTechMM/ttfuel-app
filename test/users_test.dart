@@ -103,6 +103,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Scrolls the form down to the field labelled [label] and types [text].
+  Future<void> enterBelow(
+    WidgetTester tester,
+    String label,
+    String text,
+  ) async {
+    await tester.scrollUntilVisible(
+      fieldLabelled(label),
+      200,
+      scrollable: find
+          .ancestor(
+            of: fieldLabelled('Name'),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.enterText(fieldLabelled(label), text);
+  }
+
   Future<void> tapChip(WidgetTester tester, String label) =>
       scrollToAndTap(tester, find.widgetWithText(FilterChip, label));
 
@@ -506,6 +525,7 @@ void main() {
     await tester.enterText(fieldLabelled('Address'), 'Mandalay');
     await tester.enterText(fieldLabelled('Password'), 'secret123');
     await tapChip(tester, 'Yangon North');
+    await enterBelow(tester, 'Confirm password', 'secret123');
     await tapChip(tester, 'Mandalay');
     await save(tester);
 
@@ -519,6 +539,25 @@ void main() {
       'stationIds': [1, 2],
     });
     expect(find.text('User added.'), findsOneWidget);
+  });
+
+  testWidgets('adding a manager checks the password is 8 characters and '
+      'confirmed before sending anything', (tester) async {
+    final api = signedInAs('owner')..on('GET', '/users', 200, usersPage([]));
+    await openAddUser(tester, api);
+    await tester.tap(find.text('Manager'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(fieldLabelled('Name'), 'Ko Ko');
+    await tester.enterText(fieldLabelled('Email'), 'koko@gmail.com');
+    await tester.enterText(fieldLabelled('Password'), 'secret1');
+    await tapChip(tester, 'Yangon North');
+    await enterBelow(tester, 'Confirm password', 'secret2');
+    await save(tester);
+
+    expect(api.sent('POST', '/users'), isEmpty);
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    expect(find.text('The passwords do not match.'), findsOneWidget);
   });
 
   testWidgets("long station names fit in the user form's pickers", (
@@ -681,6 +720,29 @@ void main() {
     final email = tester.widget<TextField>(fieldLabelled('Email'));
     expect(email.decoration?.errorText, 'The email has already been taken.');
     expect(find.text('Saved.'), findsNothing);
+  });
+
+  testWidgets('editing in a new password with a blank confirm shows only the '
+      'mismatch and sends nothing', (tester) async {
+    final manager = userJson(
+      2,
+      'Ko Ko',
+      role: 'manager',
+      email: 'kk@gmail.com',
+    );
+    final api = signedInAs('owner')
+      ..on('GET', '/users', 200, usersPage([manager]))
+      ..on('GET', '/users/2', 200, envelope(manager));
+    await openUser(tester, api, 'Ko Ko');
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+
+    await enterBelow(tester, 'Password', 'new-password');
+    await save(tester);
+
+    expect(api.sent('PATCH', '/users/2'), isEmpty);
+    expect(find.text('The passwords do not match.'), findsOneWidget);
+    expect(find.text('Use at least 8 characters.'), findsNothing);
   });
 
   testWidgets('editing an employee with no station starts the select empty, '

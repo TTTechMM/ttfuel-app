@@ -458,6 +458,18 @@ class L10nEn extends L10n {
   String get passwordKeepHint => 'Leave blank to keep the current password';
 
   @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get passwordTooShort => 'Use at least 8 characters.';
+
+  @override
+  String get passwordsDiffer => 'The passwords do not match.';
+
+  @override
   String get makeInactive => 'Make inactive';
 
   @override

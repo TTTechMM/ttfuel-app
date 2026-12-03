@@ -9,6 +9,7 @@ import '../../session/role_rules.dart';
 import '../../session/session.dart';
 import '../../widgets/chip_multi_select.dart';
 import '../../widgets/failure_view.dart';
+import '../account/password_rules.dart';
 import '../options/options_data.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
@@ -66,6 +67,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
   late final _phone = TextEditingController(text: widget.user?.phone);
   late final _address = TextEditingController(text: widget.user?.address);
   final _password = TextEditingController();
+  final _passwordConfirmation = TextEditingController();
   late var _role = widget.user?.role ?? UserRole.employee;
 
   /// The employee's station as chosen here; null until a choice is made.
@@ -75,11 +77,21 @@ class _UserFormState extends ConsumerState<_UserForm> {
   /// from the employee's station, so switching roles and back loses neither.
   late var _stationIds = {...?widget.user?.stations.map((s) => s.id)};
   Rejected? _rejected;
+
+  /// Errors found here before sending, keyed like the API's field errors.
+  var _invalid = <String, String>{};
   bool _saving = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _phone, _address, _password]) {
+    for (final c in [
+      _name,
+      _email,
+      _phone,
+      _address,
+      _password,
+      _passwordConfirmation,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -97,6 +109,18 @@ class _UserFormState extends ConsumerState<_UserForm> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    final invalid = {
+      if (_signsIn) ...{
+        'password': ?passwordTooShort(l10n, _password.text),
+        'passwordConfirmation': ?passwordsDiffer(
+          l10n,
+          _password.text,
+          _passwordConfirmation.text,
+        ),
+      },
+    };
+    setState(() => _invalid = invalid);
+    if (invalid.isNotEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final api = ref.read(apiClientProvider);
     final user = widget.user;
@@ -162,7 +186,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
         InputDecoration(
           labelText: label,
           hintText: hint,
-          errorText: _rejected?.errorFor(key),
+          errorText: _invalid[key] ?? _rejected?.errorFor(key),
         );
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? l10n.editUser : l10n.addUser)),
@@ -217,7 +241,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
             controller: _address,
             decoration: field(l10n.address, 'address'),
           ),
-          if (_signsIn)
+          if (_signsIn) ...[
             TextField(
               controller: _password,
               obscureText: true,
@@ -227,6 +251,12 @@ class _UserFormState extends ConsumerState<_UserForm> {
                 hint: _editing ? l10n.passwordKeepHint : null,
               ),
             ),
+            TextField(
+              controller: _passwordConfirmation,
+              obscureText: true,
+              decoration: field(l10n.confirmPassword, 'passwordConfirmation'),
+            ),
+          ],
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _saving ? null : _save,

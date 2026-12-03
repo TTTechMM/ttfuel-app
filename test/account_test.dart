@@ -233,9 +233,14 @@ void main() {
     expect(find.text('No stations'), findsNothing);
   });
 
-  Future<void> changePassword(WidgetTester tester) async {
+  Future<void> changePassword(
+    WidgetTester tester, {
+    String next = 'new-secret',
+    String confirmation = 'new-secret',
+  }) async {
     await tester.enterText(fieldLabelled('Current password'), 'old-secret');
-    await tester.enterText(fieldLabelled('New password'), 'new-secret');
+    await tester.enterText(fieldLabelled('New password'), next);
+    await tester.enterText(fieldLabelled('Confirm new password'), confirmation);
     await tester.tap(find.widgetWithText(FilledButton, 'Change password'));
     await tester.pumpAndSettle();
   }
@@ -276,6 +281,25 @@ void main() {
       api.sent('GET', '/auth/me').last.headers['Authorization'],
       'Bearer access-3',
     );
+  });
+
+  testWidgets('a new password must be 8 characters and confirmed before '
+      'anything is sent', (tester) async {
+    final api = signedInAs('manager');
+    await pumpApp(tester, api: api, tokens: InMemoryTokenStore(signedInTokens));
+    await openMore(tester);
+    await tester.tap(find.text('Change password'));
+    await tester.pumpAndSettle();
+
+    await changePassword(tester, next: 'short', confirmation: 'shorter');
+
+    expect(api.sent('PATCH', '/auth/me/password'), isEmpty);
+    final next = tester.widget<TextField>(fieldLabelled('New password'));
+    expect(next.decoration?.errorText, 'Use at least 8 characters.');
+    final confirmation = tester.widget<TextField>(
+      fieldLabelled('Confirm new password'),
+    );
+    expect(confirmation.decoration?.errorText, 'The passwords do not match.');
   });
 
   testWidgets('a wrong current password shows under that field', (

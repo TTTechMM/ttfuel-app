@@ -6,6 +6,7 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import 'password_rules.dart';
 
 /// Changes the signed-in person's password. This phone stays signed in;
 /// every other device is signed out.
@@ -23,18 +24,33 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _current = TextEditingController();
   final _next = TextEditingController();
+  final _nextConfirmation = TextEditingController();
   Rejected? _rejected;
+
+  /// Errors found here before sending, keyed like the API's field errors.
+  var _invalid = <String, String>{};
   bool _saving = false;
 
   @override
   void dispose() {
     _current.dispose();
     _next.dispose();
+    _nextConfirmation.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final l10n = context.l10n;
+    final invalid = {
+      'newPassword': ?passwordTooShort(l10n, _next.text),
+      'newPasswordConfirmation': ?passwordsDiffer(
+        l10n,
+        _next.text,
+        _nextConfirmation.text,
+      ),
+    };
+    setState(() => _invalid = invalid);
+    if (invalid.isNotEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _saving = true;
@@ -83,7 +99,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             obscureText: true,
             decoration: InputDecoration(
               labelText: l10n.newPassword,
-              errorText: _rejected?.errorFor('newPassword'),
+              errorText:
+                  _invalid['newPassword'] ?? _rejected?.errorFor('newPassword'),
+            ),
+          ),
+          TextField(
+            controller: _nextConfirmation,
+            obscureText: true,
+            decoration: InputDecoration(
+              labelText: l10n.confirmNewPassword,
+              errorText: _invalid['newPasswordConfirmation'],
             ),
           ),
           const SizedBox(height: 24),

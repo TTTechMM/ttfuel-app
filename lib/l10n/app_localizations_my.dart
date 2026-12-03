@@ -448,6 +448,18 @@ class L10nMy extends L10n {
   String get passwordKeepHint => 'လက်ရှိ စကားဝှက်ကို ဆက်ထားရန် ကွက်လပ်ထားပါ';
 
   @override
+  String get confirmPassword => 'စကားဝှက် အတည်ပြုရန်';
+
+  @override
+  String get confirmNewPassword => 'စကားဝှက် အသစ် အတည်ပြုရန်';
+
+  @override
+  String get passwordTooShort => 'အနည်းဆုံး စာလုံး ၈ လုံး ထည့်ပါ။';
+
+  @override
+  String get passwordsDiffer => 'စကားဝှက်များ မကိုက်ညီပါ။';
+
+  @override
   String get makeInactive => 'အလုပ်မဆင်းတော့သူ အဖြစ် သတ်မှတ်ရန်';
 
   @override
