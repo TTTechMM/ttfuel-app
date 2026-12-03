@@ -499,6 +499,18 @@ abstract class L10n {
   /// **'Employee'**
   String get employee;
 
+  /// The employee picker on a new sell, which may be left empty: the sell is then credited to no one.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee (optional)'**
+  String get employeeOptional;
+
+  /// Tooltip on the button that empties an optional picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
   /// No description provided for @noActiveEmployeesAtStation.
   ///
   /// In en, this message translates to:

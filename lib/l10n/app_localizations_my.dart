@@ -216,6 +216,12 @@ class L10nMy extends L10n {
   String get employee => 'ဝန်ထမ်း';
 
   @override
+  String get employeeOptional => 'ဝန်ထမ်း (မထည့်လည်း ရပါသည်)';
+
+  @override
+  String get clear => 'ရှင်းလင်းရန်';
+
+  @override
   String get noActiveEmployeesAtStation =>
       'ဤဆီဆိုင်တွင် အလုပ်ဆင်းနေသော ဝန်ထမ်း မရှိပါ';
 

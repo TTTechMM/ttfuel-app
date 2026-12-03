@@ -160,7 +160,7 @@ class SellForm extends FuelForm {
   /// The pump the fuel was sold from; the server takes its tank.
   int? fuelPumpId;
 
-  /// The employee who sold it.
+  /// The employee who sold it, or none: then it is credited to no one.
   int? userId;
 
   /// When the sell started.
@@ -183,7 +183,6 @@ class SellForm extends FuelForm {
   Map<String, FieldProblem> errors({required DateTime now}) => {
     ..._fuelErrors,
     if (fuelPumpId == null) 'fuelPumpId': FieldProblem.required,
-    if (userId == null) 'userId': FieldProblem.required,
     if (startedAt.isAfter(now)) 'startedAt': FieldProblem.inFuture,
     if (endedAt.isAfter(now))
       'endedAt': FieldProblem.inFuture

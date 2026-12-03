@@ -177,6 +177,45 @@ void main() {
     expect(find.text('Deleted on'), findsNothing);
   });
 
+  testWidgets('a sell credited to no one shows its employee as a dash', (
+    tester,
+  ) async {
+    final unattributed = {...sellJson(1), 'userId': null, 'employee': null};
+    final api = transactionsApi()
+      ..on('GET', '/transactions/1', 200, envelope(unattributed));
+    await openTransactions(tester, api);
+    await tester.tap(find.text('Sell · Hlaing Station'));
+    await tester.pumpAndSettle();
+
+    final row = find.ancestor(
+      of: find.text('Employee'),
+      matching: find.byType(ListTile),
+    );
+    expect(find.descendant(of: row, matching: find.text('-')), findsOneWidget);
+  });
+
+  testWidgets('a buy has no employee row', (tester) async {
+    final buy = {
+      ...sellJson(1),
+      'transactionType': 'buy',
+      'fuelPumpId': null,
+      'fuelPump': null,
+      'userId': null,
+      'employee': null,
+      'startedAt': null,
+      'endedAt': null,
+    };
+    final api = transactionsApi()
+      ..on('GET', '/transactions', 200, pageJson([buy]))
+      ..on('GET', '/transactions/1', 200, envelope(buy));
+    await openTransactions(tester, api);
+    await tester.tap(find.text('Buy · Hlaing Station'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fuel tank'), findsOneWidget);
+    expect(find.text('Employee'), findsNothing);
+  });
+
   testWidgets('an expense leaves out what it has no part in', (tester) async {
     final api = transactionsApi()
       ..on('GET', '/transactions/2', 200, envelope(expenseJson(2)));

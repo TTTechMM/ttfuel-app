@@ -127,16 +127,21 @@ void main() {
       ..literPrice = '3600'
       ..totalLiter = '40';
 
-    test('needs a station, pump, employee, liter price and total liters', () {
+    test('needs a station, pump, liter price and total liters', () {
       expect(SellForm(now: now).errors(now: now), {
         'stationId': FieldProblem.required,
         'fuelPumpId': FieldProblem.required,
-        'userId': FieldProblem.required,
         'literPrice': FieldProblem.required,
         'totalLiter': FieldProblem.required,
         'totalAmount': FieldProblem.required,
       });
       expect(complete().errors(now: now), isEmpty);
+    });
+
+    test('needs no employee: without one the sell is credited to no one', () {
+      final form = complete()..userId = null;
+      expect(form.errors(now: now), isEmpty);
+      expect(form.toApi(), containsPair('userId', null));
     });
 
     test('refuses times in the future', () {

@@ -466,7 +466,21 @@ class _RecordTransactionScreenState
       // A new station starts the picker afresh.
       key: ValueKey(('employee', stationId)),
       initialValue: form.userId,
-      decoration: _decoration(context.l10n.employee, 'userId', helper: helper),
+      // Optional: left empty, the sell is credited to no one.
+      decoration:
+          _decoration(
+            context.l10n.employeeOptional,
+            'userId',
+            helper: helper,
+          ).copyWith(
+            suffixIcon: form.userId == null
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: context.l10n.clear,
+                    onPressed: () => setState(() => form.userId = null),
+                  ),
+          ),
       items: [
         for (final employee in employees)
           DropdownMenuItem(value: employee.id, child: Text(employee.name)),

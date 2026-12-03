@@ -71,8 +71,9 @@ class _Details extends StatelessWidget {
             null => tank,
           }),
         if (t.fuelPumpName case final pump?) _Row(l10n.fuelPump, pump),
-        if (t.employeeName case final employee?) _Row(l10n.employee, employee),
         if (t.type == TransactionType.sell) ...[
+          // A sell without an employee is credited to no one.
+          _Row(l10n.employee, t.employeeName ?? '-'),
           if (t.startedAt case final started?)
             _Row(l10n.startedAt, when(started)),
           if (t.endedAt case final ended?) _Row(l10n.endedAt, when(ended)),

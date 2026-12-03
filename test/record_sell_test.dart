@@ -39,7 +39,7 @@ Future<void> openSellForm(WidgetTester tester, FakeApi api) async {
 Future<void> fillSell(WidgetTester tester) async {
   await choose(tester, 'Station', 'Hlaing Station');
   await choose(tester, 'Fuel pump', 'Pump 1 (Tank A)');
-  await choose(tester, 'Employee', 'Ko Ko');
+  await choose(tester, 'Employee (optional)', 'Ko Ko');
   await tester.enterText(fieldLabelled('Liter price'), '3600');
   await tester.enterText(fieldLabelled('Total liters'), '40');
   await tester.pump();
@@ -105,7 +105,7 @@ void main() {
     await openSellForm(tester, api);
 
     await choose(tester, 'Station', 'Hlaing Station');
-    await choose(tester, 'Employee', long);
+    await choose(tester, 'Employee (optional)', long);
 
     expect(tester.takeException(), isNull);
   });
@@ -169,6 +169,28 @@ void main() {
     expect(api.sent('GET', '/stations').length, greaterThan(stockLoads));
   });
 
+  testWidgets('records a sell with the employee cleared, credited to no one', (
+    tester,
+  ) async {
+    final api = sellApi();
+    await openSellForm(tester, api);
+    expect(find.byTooltip('Clear'), findsNothing);
+
+    await fillSell(tester);
+    await tester.ensureVisible(find.byTooltip('Clear'));
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ko Ko'), findsNothing);
+    expect(find.byTooltip('Clear'), findsNothing);
+
+    await save(tester);
+    expect(
+      api.sent('POST', '/transactions').single.data,
+      containsPair('userId', null),
+    );
+    expect(find.text('Transaction recorded.'), findsOneWidget);
+  });
+
   testWidgets('the not-enough-stock error shows under total liters', (
     tester,
   ) async {
@@ -206,8 +228,9 @@ void main() {
     await save(tester);
 
     expect(api.sent('POST', '/transactions'), isEmpty);
-    // Station, fuel pump, employee, liter price, total liters, total amount.
-    expect(find.text('Required'), findsNWidgets(6));
+    // Station, fuel pump, liter price, total liters, total amount; the
+    // employee is optional.
+    expect(find.text('Required'), findsNWidgets(5));
   });
 
   testWidgets('an end before the start is refused before sending', (
@@ -244,8 +267,8 @@ void main() {
     final api = sellApi();
     await openSellForm(tester, api);
 
-    await tester.ensureVisible(find.text('Employee'));
-    await tester.tap(find.text('Employee'));
+    await tester.ensureVisible(find.text('Employee (optional)'));
+    await tester.tap(find.text('Employee (optional)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Ko Ko'), findsNothing);
@@ -281,7 +304,7 @@ void main() {
       'pagination': 'false',
     });
 
-    await choose(tester, 'Employee', 'Aung Aung');
+    await choose(tester, 'Employee (optional)', 'Aung Aung');
     await choose(tester, 'Fuel pump', 'Pump 2 (Tank B)');
     await tester.enterText(fieldLabelled('Liter price'), '3600');
     await tester.enterText(fieldLabelled('Total liters'), '40');
