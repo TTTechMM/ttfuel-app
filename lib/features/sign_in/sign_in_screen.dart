@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import 'forgot_password_screen.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -81,6 +83,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ],
           const SizedBox(height: 24),
           FilledButton(onPressed: _submit, child: Text(l10n.signIn)),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => context.push(ForgotPasswordScreen.location),
+            child: Text(l10n.forgotPassword),
+          ),
+          Text(
+            l10n.managersAskOwner,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     );

@@ -588,4 +588,46 @@ class L10nMy extends L10n {
 
   @override
   String get fuelPumpDeleted => 'ဆီပန့် ဖျက်ပြီးပါပြီ။';
+
+  @override
+  String get forgotPassword => 'စကားဝှက် မေ့နေပါသလား။';
+
+  @override
+  String get managersAskOwner =>
+      'မန်နေဂျာများသည် စကားဝှက် အသစ် သတ်မှတ်ပေးရန် ပိုင်ရှင်ကို တောင်းဆိုပါ။';
+
+  @override
+  String get resetPassword => 'စကားဝှက် ပြန်သတ်မှတ်ရန်';
+
+  @override
+  String get forgotPasswordExplained =>
+      'ပိုင်ရှင်အဖြစ် အကောင့်ဝင်သည့် အီးမေးလ်ကို ထည့်ပါ။ စကားဝှက် အသစ် သတ်မှတ်ရန် လင့်ခ်တစ်ခု ပို့ပေးပါမည်။';
+
+  @override
+  String get sendResetLink => 'လင့်ခ် ပို့ရန်';
+
+  @override
+  String resetLinkSent(int minutes) {
+    return 'ထိုအီးမေးလ်သည် ပိုင်ရှင်တစ်ဦးနှင့် သက်ဆိုင်ပါက လင့်ခ်တစ်ခု ပို့ပြီးပါပြီ။ ၎င်းကို $minutes မိနစ်အတွင်း တစ်ကြိမ်သာ အသုံးပြုနိုင်ပါသည်။';
+  }
+
+  @override
+  String get backToSignIn => 'အကောင့်ဝင်ရန် ပြန်သွားရန်';
+
+  @override
+  String get createNewPassword => 'စကားဝှက် အသစ် ဖန်တီးရန်';
+
+  @override
+  String get saveNewPassword => 'စကားဝှက် အသစ် သိမ်းရန်';
+
+  @override
+  String get passwordResetDone =>
+      'စကားဝှက် ပြန်သတ်မှတ်ပြီးပါပြီ။ စကားဝှက် အသစ်ဖြင့် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get resetLinkInvalid =>
+      'ဤလင့်ခ် သက်တမ်းကုန်သွားပါပြီ သို့မဟုတ် အသုံးပြုပြီး ဖြစ်ပါသည်။ လင့်ခ်အသစ် တောင်းပါ။';
+
+  @override
+  String get askForNewLink => 'လင့်ခ်အသစ် တောင်းရန်';
 }

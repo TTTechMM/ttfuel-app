@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <!-- Password Reset Links open the app through Android App Links.
+                 The site serves /.well-known/assetlinks.json for
+                 com.tttech.ttfuel. PLACEHOLDER: tttech.example is the
+                 site's placeholder domain; replace it with the real one,
+                 here and in ttfuel-api's PASSWORD_RESET_URL. pathPrefix
+                 matches the link with or without its trailing slash. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="https"
+                    android:host="tttech.example"
+                    android:pathPrefix="/ttfuel/reset-password"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

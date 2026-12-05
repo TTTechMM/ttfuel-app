@@ -111,6 +111,12 @@ Dio bareDio(Ref ref) {
   return dio;
 }
 
+/// A client for the public endpoints (password reset). It never sends the
+/// stored tokens, so a link opened on a signed-in phone acts the same.
+final publicApiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(bareDio(ref)),
+);
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final dio = bareDio(ref);
   final tokens = ref.watch(tokenStoreProvider);

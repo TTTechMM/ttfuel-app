@@ -598,4 +598,46 @@ class L10nEn extends L10n {
 
   @override
   String get fuelPumpDeleted => 'Fuel pump deleted.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get managersAskOwner =>
+      'Managers: ask your owner to set a new password.';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get forgotPasswordExplained =>
+      'Enter the email you sign in with as an owner. We\'ll send you a link to set a new password.';
+
+  @override
+  String get sendResetLink => 'Send link';
+
+  @override
+  String resetLinkSent(int minutes) {
+    return 'If that email belongs to an owner, we\'ve sent a link. It works once, for $minutes minutes.';
+  }
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get createNewPassword => 'Create new password';
+
+  @override
+  String get saveNewPassword => 'Save new password';
+
+  @override
+  String get passwordResetDone =>
+      'Password reset. Sign in with your new password.';
+
+  @override
+  String get resetLinkInvalid =>
+      'This link has expired or was already used. Ask for a new one.';
+
+  @override
+  String get askForNewLink => 'Ask for a new link';
 }

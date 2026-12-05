@@ -1182,6 +1182,78 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Fuel pump deleted.'**
   String get fuelPumpDeleted;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @managersAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Managers: ask your owner to set a new password.'**
+  String get managersAskOwner;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @forgotPasswordExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email you sign in with as an owner. We\'ll send you a link to set a new password.'**
+  String get forgotPasswordExplained;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get sendResetLink;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If that email belongs to an owner, we\'ve sent a link. It works once, for {minutes} minutes.'**
+  String resetLinkSent(int minutes);
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @createNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new password'**
+  String get createNewPassword;
+
+  /// No description provided for @saveNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get saveNewPassword;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. Sign in with your new password.'**
+  String get passwordResetDone;
+
+  /// No description provided for @resetLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired or was already used. Ask for a new one.'**
+  String get resetLinkInvalid;
+
+  /// No description provided for @askForNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a new link'**
+  String get askForNewLink;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -11,6 +11,8 @@ import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
+import 'features/sign_in/forgot_password_screen.dart';
+import 'features/sign_in/reset_password_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
 import 'features/transactions/record_transaction_screen.dart';
 import 'features/transactions/transaction_detail_screen.dart';
@@ -38,6 +40,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final session = ref.read(sessionProvider);
       final location = state.matchedLocation;
+      // Open to anyone, signed in or not, even while the session loads: a
+      // Password Reset Link can start the app.
+      if (_publicLocations.contains(location)) return null;
       if (session.isLoading && !session.hasValue) return '/';
       if (session.hasError && !session.hasValue) return '/unavailable';
       final signedIn = session.value != null;
@@ -64,6 +69,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: ForgotPasswordScreen.location,
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: resetPasswordLocation,
+        builder: (_, state) =>
+            ResetPasswordScreen(token: state.uri.queryParameters['token']),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => ShellScreen(shell: shell, tabs: _tabs),
         branches: [
@@ -82,6 +96,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Screens anyone may open: asking for a Password Reset Link, and where the
+/// link lands.
+const _publicLocations = {ForgotPasswordScreen.location, resetPasswordLocation};
 
 /// Where a [role] that may not see the screen at [state] goes instead: the
 /// screen above it. `null` when it may.

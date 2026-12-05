@@ -213,5 +213,18 @@
   "deleteFuelPumpQuestion": "Delete {name}?",
   "@deleteFuelPumpQuestion": {"placeholders": {"name": {"type": "String"}}},
   "deleteFuelPumpExplained": "It will no longer appear when recording a sell. Transactions already recorded on it are kept.",
-  "fuelPumpDeleted": "Fuel pump deleted."
+  "fuelPumpDeleted": "Fuel pump deleted.",
+  "forgotPassword": "Forgot password?",
+  "managersAskOwner": "Managers: ask your owner to set a new password.",
+  "resetPassword": "Reset password",
+  "forgotPasswordExplained": "Enter the email you sign in with as an owner. We'll send you a link to set a new password.",
+  "sendResetLink": "Send link",
+  "resetLinkSent": "If that email belongs to an owner, we've sent a link. It works once, for {minutes} minutes.",
+  "@resetLinkSent": {"placeholders": {"minutes": {"type": "int"}}},
+  "backToSignIn": "Back to sign in",
+  "createNewPassword": "Create new password",
+  "saveNewPassword": "Save new password",
+  "passwordResetDone": "Password reset. Sign in with your new password.",
+  "resetLinkInvalid": "This link has expired or was already used. Ask for a new one.",
+  "askForNewLink": "Ask for a new link"
 }
