@@ -145,7 +145,7 @@ class _Run {
     await record('Sell', () async {
       await choose('Station', _station);
       await choose('Fuel pump', _fuelPump);
-      await choose('Employee', employeeName);
+      await choose('Employee (optional)', employeeName);
       await tester.enterText(fieldLabelled('Liter price'), '1000');
       await tester.enterText(fieldLabelled('Total liters'), '1');
       await tester.enterText(fieldLabelled('Note'), note('sell'));

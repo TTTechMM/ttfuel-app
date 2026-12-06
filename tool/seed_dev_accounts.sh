@@ -43,8 +43,9 @@ use App\Models\{Company,User,Station,FuelTank,FuelPump};
 use App\Enums\{UserRole,UserStatus};
 $c = Company::firstOrCreate(["name" => "App Integration Test Co"]);
 User::updateOrCreate(["phone" => "09400000101"], ["name" => "App Test Owner", "email" => "app-test-owner@example.com", "role" => UserRole::Owner, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("OWNER_PW")]);
-User::updateOrCreate(["phone" => "09400000102"], ["name" => "App Test Manager", "email" => "app-test-manager@example.com", "role" => UserRole::Manager, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("MANAGER_PW")]);
+$m = User::updateOrCreate(["phone" => "09400000102"], ["name" => "App Test Manager", "email" => "app-test-manager@example.com", "role" => UserRole::Manager, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("MANAGER_PW")]);
 $s = Station::firstOrCreate(["company_id" => $c->id, "name" => "App Test Station"], ["phone" => "09400000103", "address" => "Yangon"]);
+$m->stations()->syncWithoutDetaching([$s->id]); // Station Access, so the manager sees the station.
 $t = FuelTank::firstOrCreate(["station_id" => $s->id, "name" => "App Test Tank"], ["company_id" => $c->id, "fuel_type" => "octane92", "capacity" => 5000]);
 FuelPump::firstOrCreate(["fuel_tank_id" => $t->id, "name" => "App Test Pump"]);
 echo "IDS $s->id $t->id\n";
