@@ -9,7 +9,7 @@ Map<String, String> lastListQuery(FakeApi api) =>
     api.sent('GET', '/stations').last.uri.queryParameters;
 
 void main() {
-  testWidgets('station detail shows its fuel tanks with Current Cost', (
+  testWidgets('an owner sees station detail\'s fuel tanks with Current Cost', (
     tester,
   ) async {
     final api = stationsApi()
@@ -27,6 +27,30 @@ void main() {
     expect(find.text('0 L / 8,000 L'), findsOneWidget);
     expect(find.text('Current Cost: 0 Ks'), findsOneWidget);
   });
+
+  // The API leaves currentCost out for a manager, but one deployed before
+  // that change still sends it: the role decides, not the response.
+  for (final (shape, withCurrentCost) in [
+    ('without currentCost', false),
+    ('from an API that still sends currentCost', true),
+  ]) {
+    testWidgets('a manager sees station detail\'s fuel tanks without Current '
+        'Cost, $shape', (tester) async {
+      final api = stationsApi()
+        ..on('GET', '/auth/me', 200, meJson(role: 'manager'))
+        ..on(
+          'GET',
+          '/stations/1',
+          200,
+          stationDetailJson(withCurrentCost: withCurrentCost),
+        );
+      await openHlaing(tester, api);
+
+      expect(find.text('1,250.5 L / 5,000 L'), findsOneWidget);
+      expect(find.text('0 L / 8,000 L'), findsOneWidget);
+      expect(find.textContaining('Current Cost'), findsNothing);
+    });
+  }
 
   testWidgets(
     'station detail shows each fuel pump and the tank it draws from',

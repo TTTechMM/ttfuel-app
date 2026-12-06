@@ -1,4 +1,7 @@
 /// A signed-in owner's Stations tab and Hlaing Station's detail.
+///
+/// `withCurrentCost: false` shapes the detail as the API sends it to a
+/// manager, with no `currentCost` on its fuel tanks.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +51,7 @@ Map<String, Object?> stationDetailJson({
   String? address = 'Hlaing, Yangon',
   bool withTanks = true,
   List<String> managers = const [],
+  bool withCurrentCost = true,
 }) => envelope({
   'id': 1,
   'companyId': 7,
@@ -65,7 +69,7 @@ Map<String, Object?> stationDetailJson({
         'fuelType': 'octane92',
         'capacity': '5000.00',
         'currentAmount': '1250.50',
-        'currentCost': '4376750.00',
+        if (withCurrentCost) 'currentCost': '4376750.00',
         'fuelPumps': [
           {'id': 101, 'name': 'Pump 1'},
           {'id': 102, 'name': 'Pump 2'},
@@ -77,7 +81,7 @@ Map<String, Object?> stationDetailJson({
         'fuelType': 'diesel',
         'capacity': '8000.00',
         'currentAmount': '0.00',
-        'currentCost': '0.00',
+        if (withCurrentCost) 'currentCost': '0.00',
         'fuelPumps': [
           {'id': 103, 'name': 'Pump 3'},
         ],
