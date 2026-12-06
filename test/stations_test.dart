@@ -28,6 +28,23 @@ void main() {
     expect(find.text('Current Cost: 0 Ks'), findsOneWidget);
   });
 
+  // The role decides whether the line shows; a value the API didn't send is
+  // a dash, as on the profit screen.
+  testWidgets('an owner sees a dash for a fuel tank\'s Current Cost the API '
+      'left out', (tester) async {
+    final api = stationsApi()
+      ..on(
+        'GET',
+        '/stations/1',
+        200,
+        stationDetailJson(withCurrentCost: false),
+      );
+    await openHlaing(tester, api);
+
+    expect(find.text('1,250.5 L / 5,000 L'), findsOneWidget);
+    expect(find.text('Current Cost: –'), findsNWidgets(2));
+  });
+
   // The API leaves currentCost out for a manager, but one deployed before
   // that change still sends it: the role decides, not the response.
   for (final (shape, withCurrentCost) in [

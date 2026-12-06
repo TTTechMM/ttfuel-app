@@ -6,7 +6,6 @@ import '../../api/api_client.dart';
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 import '../home/home_filter.dart';
 import '../home/home_screen.dart';
@@ -19,8 +18,7 @@ import 'stations_data.dart';
 /// shows the API's reason, and the API stays the judge, since a tank can be
 /// added or deleted in the admin panel meanwhile.
 /// Whether the signed-in person may add and delete stations.
-bool canManageStations(WidgetRef ref) =>
-    ref.watch(sessionProvider).value?.role.canManageStations ?? false;
+bool canManageStations(WidgetRef ref) => signedInRole(ref).canManageStations;
 
 class StationMenu extends ConsumerWidget {
   const StationMenu({super.key, required this.station});

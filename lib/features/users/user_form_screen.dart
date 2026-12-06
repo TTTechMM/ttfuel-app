@@ -6,7 +6,6 @@ import '../../api/api_client.dart';
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/chip_multi_select.dart';
 import '../../widgets/failure_view.dart';
 import '../account/password_rules.dart';
@@ -178,9 +177,7 @@ class _UserFormState extends ConsumerState<_UserForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final roles =
-        ref.watch(sessionProvider).value?.role.manageableRoles ??
-        const [UserRole.employee];
+    final roles = signedInRole(ref).manageableRoles;
     InputDecoration field(String label, String key, {String? hint}) =>
         InputDecoration(
           labelText: label,

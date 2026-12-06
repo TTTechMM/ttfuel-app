@@ -8,11 +8,21 @@ import 'package:decimal/decimal.dart';
 /// binary floating point.
 Decimal parseDecimal(String value) => Decimal.parse(value);
 
+/// Reads a decimal string the API may leave out (or send as `null`), as
+/// [parseDecimal] does; `null` when it did.
+Decimal? parseOptionalDecimal(Object? value) =>
+    value == null ? null : parseDecimal(value as String);
+
 /// Money in kyats: `1,250,000 Ks`, with decimals only when they aren't `.00`.
 String formatMoney(Decimal amount) {
   final [whole, cents] = amount.toStringAsFixed(2).split('.');
   return '${_grouped(whole)}${cents == '00' ? '' : '.$cents'} Ks';
 }
+
+/// Money that may be missing: [formatMoney], or a dash when there is none.
+/// A missing figure is shown as missing, never worked out.
+String formatOptionalMoney(Decimal? amount) =>
+    amount == null ? '–' : formatMoney(amount);
 
 /// Liters: `1,250.5 L`, to the API's three places with trailing zeros dropped.
 String formatLiters(Decimal liters) {

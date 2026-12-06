@@ -6,7 +6,6 @@ import '../../api/api_client.dart';
 import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 import 'fuel_tank_form_screen.dart';
 import 'fuel_transfer.dart';
@@ -14,8 +13,7 @@ import 'fuel_tanks_data.dart';
 import 'stations_data.dart';
 
 /// Whether the signed-in person may add, edit and delete fuel tanks.
-bool _canManageFuelTanks(WidgetRef ref) =>
-    ref.watch(sessionProvider).value?.role.canManageFuelTanks ?? false;
+bool _canManageFuelTanks(WidgetRef ref) => signedInRole(ref).canManageFuelTanks;
 
 /// Station detail's "Add fuel tank", for an owner only.
 class AddFuelTankButton extends ConsumerWidget {

@@ -62,10 +62,7 @@ class StationTank {
     return StationTank(
       id: map['id'] as int,
       stock: TankStock.fromJson(map),
-      currentCost: switch (map['currentCost']) {
-        final String cost => parseDecimal(cost),
-        _ => null,
-      },
+      currentCost: parseOptionalDecimal(map['currentCost']),
       pumps: [
         for (final pump in map['fuelPumps'] as List) StationPump.fromJson(pump),
       ],

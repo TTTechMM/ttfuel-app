@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
 import 'fuel_pump_screen.dart';
@@ -67,8 +66,7 @@ class _Detail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final canSeeProfit =
-        ref.watch(sessionProvider).value?.role.canSeeProfit ?? false;
+    final canSeeProfit = signedInRole(ref).canSeeProfit;
     final titleStyle = Theme.of(context).textTheme.titleLarge;
     final pumps = [
       for (final tank in station.tanks)
@@ -129,10 +127,12 @@ class _Detail extends ConsumerWidget {
                   Row(
                     children: [
                       FuelTankMenu(station: station, tank: tank),
-                      if (canSeeProfit && tank.currentCost != null)
+                      if (canSeeProfit)
                         Expanded(
                           child: Text(
-                            l10n.currentCostOf(formatMoney(tank.currentCost!)),
+                            l10n.currentCostOf(
+                              formatOptionalMoney(tank.currentCost),
+                            ),
                             textAlign: TextAlign.end,
                           ),
                         ),

@@ -6,19 +6,14 @@ import 'package:go_router/go_router.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/async_section.dart';
 import '../home/home_filter.dart';
 import 'profit_data.dart';
 
-/// The signed-in role; a manager's view until the session says otherwise,
-/// so no profit figure is ever shown by mistake.
-Role _role(WidgetRef ref) =>
-    ref.watch(sessionProvider).value?.role ?? Role.manager;
-
 /// The card's and screen's title: "Profit and Loss" for a role that can see
 /// profit, "Revenue & Expenses" for one that can't.
-String _title(BuildContext context, WidgetRef ref) => _role(ref).canSeeProfit
+String _title(BuildContext context, WidgetRef ref) =>
+    signedInRole(ref).canSeeProfit
     ? context.l10n.profitAndLoss
     : context.l10n.revenueAndExpenses;
 
@@ -70,7 +65,7 @@ class ProfitScreen extends ConsumerWidget {
     final filter = ref.watch(homeFilterProvider);
     // One station's breakdown by station is just that station: hide it.
     final byStation = filter.stationId == null;
-    final canSeeProfit = _role(ref).canSeeProfit;
+    final canSeeProfit = signedInRole(ref).canSeeProfit;
     final heading = Theme.of(context).textTheme.titleLarge;
     return Scaffold(
       appBar: AppBar(title: Text(_title(context, ref))),
@@ -156,7 +151,7 @@ class _ProfitFigures extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final role = _role(ref);
+    final role = signedInRole(ref);
     return Column(
       children: [
         _Figure(l10n.revenue, figures.revenue),
@@ -187,12 +182,11 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amount = this.amount;
     return ListTile(
       dense: true,
       title: Text(label),
       trailing: Text(
-        amount == null ? '–' : formatMoney(amount),
+        formatOptionalMoney(amount),
         style: Theme.of(context).textTheme.titleMedium,
       ),
     );

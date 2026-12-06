@@ -7,12 +7,6 @@ import '../../formatting.dart';
 import '../../fuel_type.dart';
 import '../home/home_filter.dart';
 
-/// [key] of [map] as a [Decimal], or `null` when the API left it out.
-Decimal? _optional(Map<String, Object?> map, String key) {
-  final value = map[key] as String?;
-  return value == null ? null : parseDecimal(value);
-}
-
 /// Revenue, Cost of Fuel Sold, Gross Profit, Expenses and Net Profit for a
 /// period, as `/profit/summary` and each `/profit/by-station` row send them.
 ///
@@ -33,9 +27,9 @@ class ProfitFigures {
     return ProfitFigures(
       revenue: parseDecimal(map['revenue'] as String),
       expenses: parseDecimal(map['expenses'] as String),
-      costOfFuelSold: _optional(map, 'costOfFuelSold'),
-      grossProfit: _optional(map, 'grossProfit'),
-      netProfit: _optional(map, 'netProfit'),
+      costOfFuelSold: parseOptionalDecimal(map['costOfFuelSold']),
+      grossProfit: parseOptionalDecimal(map['grossProfit']),
+      netProfit: parseOptionalDecimal(map['netProfit']),
     );
   }
 
@@ -79,8 +73,8 @@ class FuelTypeProfit {
     return FuelTypeProfit(
       fuelType: type == null ? null : FuelType.values.fromApi(type),
       revenue: parseDecimal(map['revenue'] as String),
-      costOfFuelSold: _optional(map, 'costOfFuelSold'),
-      grossProfit: _optional(map, 'grossProfit'),
+      costOfFuelSold: parseOptionalDecimal(map['costOfFuelSold']),
+      grossProfit: parseOptionalDecimal(map['grossProfit']),
     );
   }
 
