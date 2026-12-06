@@ -21,6 +21,13 @@ Map<String, Object?> profitSummaryJson({
   'uncostedSellCount': 3,
 });
 
+/// `GET /profit/summary` as the API sends it to a manager: no Cost of Fuel
+/// Sold, Gross Profit, Net Profit or uncosted sell count.
+final managerSummaryJson = envelope({
+  'revenue': '1234567.50',
+  'expenses': '76500.00',
+});
+
 /// A Home whose Profit card loads for [role].
 FakeApi profitApi({String role = 'owner'}) => homeApi()
   ..on('GET', '/auth/me', 200, meJson(role: role))
@@ -56,16 +63,35 @@ void main() {
     expect(find.text('2,450,000.50 Ks'), findsOneWidget);
   });
 
-  testWidgets('a manager\'s card has no Net Profit, even when the API sends '
-      'one, and labels expenses as station expenses', (tester) async {
-    final api = profitApi(role: 'manager');
+  testWidgets('a manager\'s card is "Revenue & Expenses", with Revenue and '
+      'Station expenses only, from a manager-shaped response', (tester) async {
+    final api = profitApi(role: 'manager')
+      ..on('GET', '/profit/summary', 200, managerSummaryJson);
     await pumpHome(tester, api);
     await tester.scrollUntilVisible(find.text('Station expenses'), 200);
 
+    expect(find.text('Revenue & Expenses'), findsOneWidget);
+    expect(find.text('Profit and Loss'), findsNothing);
+    expect(find.text('Revenue'), findsOneWidget);
+    expect(find.text('1,234,567.50 Ks'), findsOneWidget);
+    expect(find.text('76,500 Ks'), findsOneWidget);
+    expect(find.text('Cost of Fuel Sold'), findsNothing);
+    expect(find.text('Gross Profit'), findsNothing);
     expect(find.text('Net Profit'), findsNothing);
-    expect(find.text('2,450,000.50 Ks'), findsNothing);
     expect(find.text('Expenses'), findsNothing);
-    expect(find.text('Gross Profit'), findsOneWidget);
+  });
+
+  testWidgets('a manager sees no profit figure even when the API sends '
+      'them', (tester) async {
+    await pumpHome(tester, profitApi(role: 'manager'));
+    await tester.scrollUntilVisible(find.text('Station expenses'), 200);
+
+    expect(find.text('Cost of Fuel Sold'), findsNothing);
+    expect(find.text('Gross Profit'), findsNothing);
+    expect(find.text('Net Profit'), findsNothing);
+    expect(find.text('7,000,000 Ks'), findsNothing);
+    expect(find.text('2,800,000.50 Ks'), findsNothing);
+    expect(find.text('2,450,000.50 Ks'), findsNothing);
   });
 
   testWidgets('Net Profit is the API\'s figure, never worked out on the '
@@ -158,16 +184,68 @@ void main() {
     expect(onProfit('Revenue'), findsNWidgets(5));
   });
 
-  testWidgets('a manager\'s Profit screen has no Net Profit anywhere', (
+  testWidgets('a manager\'s card opens a "Revenue & Expenses" screen with '
+      'Revenue and Station expenses by station and Revenue by fuel type, '
+      'from manager-shaped responses', (tester) async {
+    final api = profitApi(role: 'manager')
+      ..on('GET', '/profit/summary', 200, managerSummaryJson)
+      ..on('GET', '/profit/by-station', 200, managerByStationJson)
+      ..on('GET', '/profit/by-fuel-type', 200, managerByFuelTypeJson);
+    await pumpHome(tester, api);
+    await openProfit(tester, title: 'Revenue & Expenses');
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Revenue & Expenses'),
+      ),
+      findsOneWidget,
+    );
+    expect(onProfit('Hlaing Station'), findsOneWidget);
+    expect(onProfit('Octane 92'), findsOneWidget);
+    // Two station rows and two fuel type rows.
+    expect(onProfit('Revenue'), findsNWidgets(4));
+    expect(onProfit('Station expenses'), findsNWidgets(2));
+    expect(onProfit('100,000 Ks'), findsOneWidget);
+    expect(onProfit('300,000 Ks'), findsOneWidget);
+    for (final hidden in [
+      'Profit and Loss',
+      'Cost of Fuel Sold',
+      'Gross Profit',
+      'Net Profit',
+      'Expenses',
+    ]) {
+      expect(onProfit(hidden), findsNothing, reason: hidden);
+    }
+  });
+
+  testWidgets('a manager\'s screen shows no profit figure even when the API '
+      'sends them', (tester) async {
+    await pumpHome(tester, screenApi(role: 'manager'));
+    await openProfit(tester, title: 'Revenue & Expenses');
+
+    expect(onProfit('Cost of Fuel Sold'), findsNothing);
+    expect(onProfit('Gross Profit'), findsNothing);
+    expect(onProfit('Net Profit'), findsNothing);
+    expect(onProfit('-50,000 Ks'), findsNothing);
+    expect(onProfit('Station expenses'), findsNWidgets(2));
+  });
+
+  testWidgets('an owner\'s card and screen are titled "Profit and Loss"', (
     tester,
   ) async {
-    final api = screenApi(role: 'manager');
-    await pumpHome(tester, api);
+    await pumpHome(tester, screenApi());
     await openProfit(tester);
 
-    expect(onProfit('Net Profit'), findsNothing);
-    expect(onProfit('Expenses'), findsNothing);
-    expect(onProfit('Station expenses'), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Profit and Loss'),
+      ),
+      findsOneWidget,
+    );
+    expect(onProfit('Cost of Fuel Sold'), findsNWidgets(5));
+    expect(onProfit('Gross Profit'), findsNWidgets(5));
   });
 
   testWidgets('with a station chosen, the screen hides "By station"', (
@@ -292,6 +370,28 @@ final byFuelTypeJson = envelope([
   fuelTypeRow('diesel', '100000.00'),
 ]);
 
+/// `/profit/by-station` as the API sends it to a manager.
+final managerByStationJson = envelope([
+  {
+    'stationId': 1,
+    'stationName': 'Hlaing Station',
+    'revenue': '400000.00',
+    'expenses': '100000.00',
+  },
+  {
+    'stationId': 2,
+    'stationName': 'Mayangone Station',
+    'revenue': '300000.00',
+    'expenses': '20000.00',
+  },
+]);
+
+/// `/profit/by-fuel-type` as the API sends it to a manager.
+final managerByFuelTypeJson = envelope([
+  {'fuelType': 'octane92', 'revenue': '500000.00'},
+  {'fuelType': 'diesel', 'revenue': '200000.00'},
+]);
+
 FakeApi screenApi({String role = 'owner'}) => profitApi(role: role)
   ..on('GET', '/profit/by-station', 200, byStationJson())
   ..on('GET', '/profit/by-fuel-type', 200, byFuelTypeJson);
@@ -304,9 +404,13 @@ Finder onProfit(String text) => find.descendant(
   skipOffstage: false,
 );
 
-Future<void> openProfit(WidgetTester tester) async {
-  await tester.scrollUntilVisible(find.text('Profit and Loss'), 200);
-  await tester.tap(find.text('Profit and Loss'));
+/// Taps Home's card, found by its [title].
+Future<void> openProfit(
+  WidgetTester tester, {
+  String title = 'Profit and Loss',
+}) async {
+  await tester.scrollUntilVisible(find.text(title), 200);
+  await tester.tap(find.text(title));
   await tester.pumpAndSettle();
 }
 

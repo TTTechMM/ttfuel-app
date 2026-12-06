@@ -12,17 +12,23 @@ import '../home/home_filter.dart';
 import 'profit_data.dart';
 
 /// The signed-in role; a manager's view until the session says otherwise,
-/// so Net Profit is never shown by mistake.
+/// so no profit figure is ever shown by mistake.
 Role _role(WidgetRef ref) =>
     ref.watch(sessionProvider).value?.role ?? Role.manager;
 
+/// The card's and screen's title: "Profit and Loss" for a role that can see
+/// profit, "Revenue & Expenses" for one that can't.
+String _title(BuildContext context, WidgetRef ref) => _role(ref).canSeeProfit
+    ? context.l10n.profitAndLoss
+    : context.l10n.revenueAndExpenses;
+
 /// Home's Profit card: the summary for Home's period and station. Tapping
 /// it opens the [ProfitScreen].
-class ProfitCard extends StatelessWidget {
+class ProfitCard extends ConsumerWidget {
   const ProfitCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return AsyncSection(
       provider: profitSummaryProvider,
       builder: (context, summary) => Card(
@@ -35,7 +41,7 @@ class ProfitCard extends StatelessWidget {
               children: [
                 ListTile(
                   title: Text(
-                    context.l10n.profitAndLoss,
+                    _title(context, ref),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   trailing: const Icon(Icons.chevron_right),
@@ -50,7 +56,8 @@ class ProfitCard extends StatelessWidget {
   }
 }
 
-/// Profit by station, then by fuel type, for Home's period and station.
+/// Profit by station, then by fuel type, for Home's period and station. A
+/// role that can't see profit gets Revenue and Station expenses only.
 class ProfitScreen extends ConsumerWidget {
   const ProfitScreen({super.key});
 
@@ -63,9 +70,10 @@ class ProfitScreen extends ConsumerWidget {
     final filter = ref.watch(homeFilterProvider);
     // One station's breakdown by station is just that station: hide it.
     final byStation = filter.stationId == null;
+    final canSeeProfit = _role(ref).canSeeProfit;
     final heading = Theme.of(context).textTheme.titleLarge;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profitAndLoss)),
+      appBar: AppBar(title: Text(_title(context, ref))),
       body: PullToRefresh(
         providers: [
           if (byStation) profitByStationProvider,
@@ -116,11 +124,13 @@ class ProfitScreen extends ConsumerWidget {
                               Column(
                                 children: [
                                   _Figure(l10n.revenue, row.revenue),
-                                  _Figure(
-                                    l10n.costOfFuelSold,
-                                    row.costOfFuelSold,
-                                  ),
-                                  _Figure(l10n.grossProfit, row.grossProfit),
+                                  if (canSeeProfit) ...[
+                                    _Figure(
+                                      l10n.costOfFuelSold,
+                                      row.costOfFuelSold,
+                                    ),
+                                    _Figure(l10n.grossProfit, row.grossProfit),
+                                  ],
                                 ],
                               ),
                             ),
@@ -135,8 +145,9 @@ class ProfitScreen extends ConsumerWidget {
   }
 }
 
-/// The figures a role sees: Net Profit for the owner only, and a manager's
-/// expenses labelled as station expenses.
+/// The figures a role sees: Cost of Fuel Sold, Gross Profit and Net Profit
+/// for the owner only, and a manager's expenses labelled as station
+/// expenses.
 class _ProfitFigures extends ConsumerWidget {
   const _ProfitFigures(this.figures);
 
@@ -149,13 +160,15 @@ class _ProfitFigures extends ConsumerWidget {
     return Column(
       children: [
         _Figure(l10n.revenue, figures.revenue),
-        _Figure(l10n.costOfFuelSold, figures.costOfFuelSold),
-        _Figure(l10n.grossProfit, figures.grossProfit),
+        if (role.canSeeProfit) ...[
+          _Figure(l10n.costOfFuelSold, figures.costOfFuelSold),
+          _Figure(l10n.grossProfit, figures.grossProfit),
+        ],
         _Figure(
           role.seesCompanyLevelExpenses ? l10n.expenses : l10n.stationExpenses,
           figures.expenses,
         ),
-        if (role.canSeeNetProfit) ...[
+        if (role.canSeeProfit) ...[
           const Divider(),
           _Figure(l10n.netProfit, figures.netProfit),
         ],

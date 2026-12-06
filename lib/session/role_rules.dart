@@ -14,8 +14,9 @@ extension RoleRules on Role {
     Role.manager => const [UserRole.employee],
   };
 
-  /// Net Profit is the owner's alone.
-  bool get canSeeNetProfit => this == Role.owner;
+  /// Gross Profit, Net Profit, Cost of Fuel Sold and Current Cost are the
+  /// owner's alone.
+  bool get canSeeProfit => this == Role.owner;
 
   /// A manager's expenses never include Company-level Expenses, so they are
   /// station expenses only.

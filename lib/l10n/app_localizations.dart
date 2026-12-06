@@ -1021,11 +1021,17 @@ abstract class L10n {
   /// **'User deleted.'**
   String get userDeleted;
 
-  /// The title of Home's card of Revenue, Cost of Fuel Sold, Gross Profit, Expenses and Net Profit, and of the breakdown screen it opens.
+  /// The title, for an owner, of Home's card of Revenue, Cost of Fuel Sold, Gross Profit, Expenses and Net Profit, and of the breakdown screen it opens.
   ///
   /// In en, this message translates to:
   /// **'Profit and Loss'**
   String get profitAndLoss;
+
+  /// The title, for a manager, of Home's card of Revenue and Station Expenses, and of the breakdown screen it opens. A manager sees no profit figure, so it has no profit wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue & Expenses'**
+  String get revenueAndExpenses;
 
   /// No description provided for @revenue.
   ///
