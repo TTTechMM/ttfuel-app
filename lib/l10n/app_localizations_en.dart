@@ -517,6 +517,9 @@ class L10nEn extends L10n {
   String get profitAndLoss => 'Profit and Loss';
 
   @override
+  String get revenueAndExpenses => 'Revenue & Expenses';
+
+  @override
   String get revenue => 'Revenue';
 
   @override

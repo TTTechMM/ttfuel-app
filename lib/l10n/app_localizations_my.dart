@@ -507,6 +507,9 @@ class L10nMy extends L10n {
   String get profitAndLoss => 'အရှုံးအမြတ်';
 
   @override
+  String get revenueAndExpenses => 'ဝင်ငွေနှင့် အသုံးစရိတ်';
+
+  @override
   String get revenue => 'ဝင်ငွေ';
 
   @override

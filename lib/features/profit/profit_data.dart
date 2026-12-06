@@ -7,37 +7,42 @@ import '../../formatting.dart';
 import '../../fuel_type.dart';
 import '../home/home_filter.dart';
 
-/// Revenue, Cost of Fuel Sold, Gross Profit and Expenses for a period, as
-/// `/profit/summary` and each `/profit/by-station` row send them.
+/// [key] of [map] as a [Decimal], or `null` when the API left it out.
+Decimal? _optional(Map<String, Object?> map, String key) {
+  final value = map[key] as String?;
+  return value == null ? null : parseDecimal(value);
+}
+
+/// Revenue, Cost of Fuel Sold, Gross Profit, Expenses and Net Profit for a
+/// period, as `/profit/summary` and each `/profit/by-station` row send them.
+///
+/// The API leaves Cost of Fuel Sold, Gross Profit and Net Profit out for a
+/// manager, so they are `null` when left out. Whether they are shown is for
+/// the role rules to say, not for whether they were sent.
 class ProfitFigures {
   const ProfitFigures({
     required this.revenue,
-    required this.costOfFuelSold,
-    required this.grossProfit,
     required this.expenses,
+    this.costOfFuelSold,
+    this.grossProfit,
     this.netProfit,
   });
 
   factory ProfitFigures.fromJson(Object? json) {
     final map = json as Map<String, Object?>;
-    Decimal field(String key) => parseDecimal(map[key] as String);
-    final net = map['netProfit'] as String?;
     return ProfitFigures(
-      revenue: field('revenue'),
-      costOfFuelSold: field('costOfFuelSold'),
-      grossProfit: field('grossProfit'),
-      expenses: field('expenses'),
-      netProfit: net == null ? null : parseDecimal(net),
+      revenue: parseDecimal(map['revenue'] as String),
+      expenses: parseDecimal(map['expenses'] as String),
+      costOfFuelSold: _optional(map, 'costOfFuelSold'),
+      grossProfit: _optional(map, 'grossProfit'),
+      netProfit: _optional(map, 'netProfit'),
     );
   }
 
   final Decimal revenue;
-  final Decimal costOfFuelSold;
-  final Decimal grossProfit;
   final Decimal expenses;
-
-  /// As the API sent it; `null` when left out. Whether Net Profit is shown
-  /// is for the role rules to say, not for whether it was sent.
+  final Decimal? costOfFuelSold;
+  final Decimal? grossProfit;
   final Decimal? netProfit;
 }
 
@@ -57,32 +62,33 @@ class StationProfit {
   final ProfitFigures figures;
 }
 
-/// One `/profit/by-fuel-type` row: sells only, so no expenses.
+/// One `/profit/by-fuel-type` row: sells only, so no expenses. Cost of
+/// Fuel Sold and Gross Profit are `null` when the API left them out, as it
+/// does for a manager.
 class FuelTypeProfit {
   const FuelTypeProfit({
     required this.fuelType,
     required this.revenue,
-    required this.costOfFuelSold,
-    required this.grossProfit,
+    this.costOfFuelSold,
+    this.grossProfit,
   });
 
   factory FuelTypeProfit.fromJson(Object? json) {
     final map = json as Map<String, Object?>;
-    Decimal field(String key) => parseDecimal(map[key] as String);
     final type = map['fuelType'];
     return FuelTypeProfit(
       fuelType: type == null ? null : FuelType.values.fromApi(type),
-      revenue: field('revenue'),
-      costOfFuelSold: field('costOfFuelSold'),
-      grossProfit: field('grossProfit'),
+      revenue: parseDecimal(map['revenue'] as String),
+      costOfFuelSold: _optional(map, 'costOfFuelSold'),
+      grossProfit: _optional(map, 'grossProfit'),
     );
   }
 
   /// `null` for sells whose fuel tank is gone from the record.
   final FuelType? fuelType;
   final Decimal revenue;
-  final Decimal costOfFuelSold;
-  final Decimal grossProfit;
+  final Decimal? costOfFuelSold;
+  final Decimal? grossProfit;
 }
 
 /// The profit endpoints take Home's filter, always with explicit dates: the
