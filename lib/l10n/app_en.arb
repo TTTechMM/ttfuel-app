@@ -10,6 +10,7 @@
   "signIn": "Sign in",
   "signOut": "Sign out",
   "emailOrPhone": "Email or phone",
+  "emailOrPhoneHint": "…@gmail.com or 09…",
   "phoneHint": "09…",
   "password": "Password",
   "sessionEnded": "Your session has ended. Please sign in again.",

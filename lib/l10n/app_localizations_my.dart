@@ -40,6 +40,9 @@ class L10nMy extends L10n {
   String get emailOrPhone => 'အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်';
 
   @override
+  String get emailOrPhoneHint => '…@gmail.com သို့မဟုတ် 09…';
+
+  @override
   String get phoneHint => '09…';
 
   @override

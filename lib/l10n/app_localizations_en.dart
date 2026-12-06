@@ -40,6 +40,9 @@ class L10nEn extends L10n {
   String get emailOrPhone => 'Email or phone';
 
   @override
+  String get emailOrPhoneHint => '…@gmail.com or 09…';
+
+  @override
   String get phoneHint => '09…';
 
   @override

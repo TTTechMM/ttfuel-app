@@ -157,6 +157,12 @@ abstract class L10n {
   /// **'Email or phone'**
   String get emailOrPhone;
 
+  /// No description provided for @emailOrPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'…@gmail.com or 09…'**
+  String get emailOrPhoneHint;
+
   /// No description provided for @phoneHint.
   ///
   /// In en, this message translates to:

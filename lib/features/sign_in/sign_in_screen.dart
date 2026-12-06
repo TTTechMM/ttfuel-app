@@ -66,7 +66,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             controller: _login,
             decoration: InputDecoration(
               labelText: l10n.emailOrPhone,
-              hintText: l10n.phoneHint,
+              hintText: l10n.emailOrPhoneHint,
             ),
           ),
           TextField(
