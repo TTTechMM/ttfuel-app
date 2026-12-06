@@ -53,7 +53,7 @@ class StationTank {
   const StationTank({
     required this.id,
     required this.stock,
-    required this.currentCost,
+    this.currentCost,
     required this.pumps,
   });
 
@@ -62,7 +62,10 @@ class StationTank {
     return StationTank(
       id: map['id'] as int,
       stock: TankStock.fromJson(map),
-      currentCost: parseDecimal(map['currentCost'] as String),
+      currentCost: switch (map['currentCost']) {
+        final String cost => parseDecimal(cost),
+        _ => null,
+      },
       pumps: [
         for (final pump in map['fuelPumps'] as List) StationPump.fromJson(pump),
       ],
@@ -71,7 +74,9 @@ class StationTank {
 
   final int id;
   final TankStock stock;
-  final Decimal currentCost;
+
+  /// Left out of a manager's response: Current Cost is the owner's alone.
+  final Decimal? currentCost;
 
   /// The fuel pumps that draw from this tank.
   final List<StationPump> pumps;

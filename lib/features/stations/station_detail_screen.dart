@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
+import '../../session/role_rules.dart';
+import '../../session/session.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
 import 'fuel_pump_screen.dart';
@@ -13,7 +15,7 @@ import 'station_edit_screen.dart';
 import 'stations_data.dart';
 
 /// One station: its phone and address, its managers (read-only), its fuel
-/// tanks (stock, capacity and Current Cost) and its fuel pumps with the tank
+/// tanks (stock, capacity and, for an owner, Current Cost) and its fuel pumps with the tank
 /// each draws from.
 class StationDetailScreen extends ConsumerWidget {
   const StationDetailScreen({super.key, required this.id});
@@ -57,14 +59,16 @@ class StationDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Detail extends StatelessWidget {
+class _Detail extends ConsumerWidget {
   const _Detail(this.station);
 
   final StationDetail station;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final canSeeProfit =
+        ref.watch(sessionProvider).value?.role.canSeeProfit ?? false;
     final titleStyle = Theme.of(context).textTheme.titleLarge;
     final pumps = [
       for (final tank in station.tanks)
@@ -125,12 +129,13 @@ class _Detail extends StatelessWidget {
                   Row(
                     children: [
                       FuelTankMenu(station: station, tank: tank),
-                      Expanded(
-                        child: Text(
-                          l10n.currentCostOf(formatMoney(tank.currentCost)),
-                          textAlign: TextAlign.end,
+                      if (canSeeProfit && tank.currentCost != null)
+                        Expanded(
+                          child: Text(
+                            l10n.currentCostOf(formatMoney(tank.currentCost!)),
+                            textAlign: TextAlign.end,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
