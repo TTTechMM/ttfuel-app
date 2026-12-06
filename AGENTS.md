@@ -1,6 +1,6 @@
 # ttfuel_app
 
-Flutter Android client for `../ttfuel-api`, for owners and managers.
+Flutter client for `../ttfuel-api`, for owners and managers: the Android app, and the same code in a browser as the Web App (`web/`, see README).
 
 ## Agent skills
 

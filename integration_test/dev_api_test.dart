@@ -16,8 +16,7 @@ import 'package:ttfuel_app/language.dart';
 import 'package:ttfuel_app/session/token_store.dart';
 import 'package:ttfuel_app/widgets/tank_bar.dart';
 
-import '../test/support/harness.dart'
-    show InMemoryLanguageStore, InMemoryTokenStore, fieldLabelled;
+import 'support/stores.dart';
 
 const _config = {
   'OWNER_LOGIN': String.fromEnvironment('OWNER_LOGIN'),
@@ -67,13 +66,38 @@ void main() {
       timeout: const Timeout(Duration(minutes: 10)),
     );
   }
+
+  testWidgets(
+    'the owner stays signed in when the app starts again, until signing out',
+    (tester) async {
+      // The device's real storage: the Keystore on Android, browser storage
+      // for the Web App (ADR "Web App keeps its sign-in in browser storage").
+      await SecureTokenStore().clear();
+      final run = _Run(tester, 'owner', realStorage: true);
+      await run.signIn();
+
+      await run.startAgain();
+      await run.waitFor(find.byType(NavigationBar));
+
+      await run.openTab('More');
+      await tester.tap(find.text('Sign out'));
+      await run.waitFor(fieldLabelled('Email or phone'));
+
+      await run.startAgain();
+      await run.waitFor(fieldLabelled('Email or phone'));
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }
 
 class _Run {
-  _Run(this.tester, this.role);
+  _Run(this.tester, this.role, {this.realStorage = false});
 
   final WidgetTester tester;
   final String role;
+
+  /// Keep the session in the device's real storage instead of in memory.
+  final bool realStorage;
 
   /// Marks everything this run creates, so it can be found again in dev data.
   final stamp = DateTime.now().millisecondsSinceEpoch.toString();
@@ -83,21 +107,31 @@ class _Run {
   // Employees are exempt from phone uniqueness, but keep it distinct anyway.
   String get employeePhone => '09${stamp.substring(stamp.length - 9)}';
 
-  Future<void> signIn() async {
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: noAutomaticRetry,
-        overrides: [
-          // Real HTTP and clock. A fresh, signed-out session each run, in
-          // English so the finders below read the same every time.
+  /// Starts the app. Real HTTP and clock, in English so the finders below
+  /// read the same every time. The session is fresh and signed out each run,
+  /// unless [realStorage] keeps it on the device.
+  Future<void> _start() => tester.pumpWidget(
+    ProviderScope(
+      retry: noAutomaticRetry,
+      overrides: [
+        if (!realStorage)
           tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
-          languageStoreProvider.overrideWithValue(
-            InMemoryLanguageStore(AppLanguage.en),
-          ),
-        ],
-        child: const TtFuelApp(),
-      ),
-    );
+        languageStoreProvider.overrideWithValue(
+          InMemoryLanguageStore(AppLanguage.en),
+        ),
+      ],
+      child: const TtFuelApp(),
+    ),
+  );
+
+  /// Closes the app and starts it again, as a reload does in a browser.
+  Future<void> startAgain() async {
+    await tester.pumpWidget(const SizedBox());
+    await _start();
+  }
+
+  Future<void> signIn() async {
+    await _start();
     await waitFor(fieldLabelled('Email or phone'));
 
     await tester.enterText(
@@ -145,7 +179,7 @@ class _Run {
     await record('Sell', () async {
       await choose('Station', _station);
       await choose('Fuel pump', _fuelPump);
-      await choose('Employee', employeeName);
+      await choose('Employee (optional)', employeeName);
       await tester.enterText(fieldLabelled('Liter price'), '1000');
       await tester.enterText(fieldLabelled('Total liters'), '1');
       await tester.enterText(fieldLabelled('Note'), note('sell'));

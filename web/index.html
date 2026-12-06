@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- The Web App is served from the root of its own address. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="TT Fuel for owners and managers: every station's fuel, sells and profit in one app.">
+  <meta name="theme-color" content="#16569c">
+  <!-- A reset token can be in the address: never send it on as a referrer. -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+
+  <!-- Add to Home Screen on iPhone: TT Fuel's name and icon, full screen. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TT Fuel">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>TT Fuel</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body style="background-color: #16569c;">
+  <!--
+    No third-party scripts, ever: the sign-in lives in browser storage, which
+    any script on the page can read (docs/adr/0001-web-app-token-in-browser-storage.md
+    in TTTechMM/tttech). Build with --no-web-resources-cdn so the engine is
+    served from here too; vercel.json's Content-Security-Policy enforces it.
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
