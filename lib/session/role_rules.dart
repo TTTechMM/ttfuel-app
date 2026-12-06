@@ -1,5 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../features/users/user.dart';
 import 'session.dart';
+
+/// The signed-in role, watched. Fails closed: a manager's view until the
+/// session says otherwise, so nothing owner-only shows by mistake. Screens
+/// read the role through this, then ask [RoleRules].
+Role signedInRole(WidgetRef ref) =>
+    ref.watch(sessionProvider).value?.role ?? Role.manager;
 
 /// The one place that answers "can this role see X". Screens ask these,
 /// never whether a field happened to be in a response.

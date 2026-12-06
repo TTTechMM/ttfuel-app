@@ -7,7 +7,6 @@ import '../../api/api_failure.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
 import '../../session/role_rules.dart';
-import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
 import 'fuel_tanks_data.dart';
 import 'stations_data.dart';
@@ -30,7 +29,7 @@ bool canTransferFuel(
   StationDetail station,
   StationTank source,
 ) =>
-    (ref.watch(sessionProvider).value?.role.canTransferFuel ?? false) &&
+    signedInRole(ref).canTransferFuel &&
     source.stock.currentAmount > Decimal.zero &&
     transferTargets(station, source).isNotEmpty;
 

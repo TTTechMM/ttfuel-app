@@ -39,10 +39,7 @@ class Transaction {
       return value == null ? null : parseApiDateTime(value);
     }
 
-    Decimal? decimal(String key) {
-      final value = map[key] as String?;
-      return value == null ? null : parseDecimal(value);
-    }
+    Decimal? decimal(String key) => parseOptionalDecimal(map[key]);
 
     final tank = relation('fuelTank');
     return Transaction(
