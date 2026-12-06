@@ -636,4 +636,11 @@ class L10nMy extends L10n {
 
   @override
   String get askForNewLink => 'လင့်ခ်အသစ် တောင်းရန်';
+
+  @override
+  String get useAndroidAppTitle => 'TT Fuel Android အက်ပ်ကို သုံးပါ';
+
+  @override
+  String get useAndroidAppBody =>
+      'Android ဖုန်းတွင် TT Fuel ကို ဘရောက်ဇာထဲတွင် မဟုတ်ဘဲ အက်ပ်အဖြစ် သုံးရပါသည်။ ဤလိပ်စာမှ ဒေါင်းလုဒ်လုပ်ပါ -';
 }

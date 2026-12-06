@@ -11,10 +11,16 @@ import 'package:ttfuel_app/app.dart';
 import 'package:ttfuel_app/clock.dart';
 import 'package:ttfuel_app/language.dart';
 import 'package:ttfuel_app/router.dart';
+import 'package:ttfuel_app/running_on.dart';
 import 'package:ttfuel_app/session/token_store.dart';
 import 'package:ttfuel_app/theme.dart';
 import 'package:ttfuel_app/transaction_type.dart';
 import 'package:ttfuel_app/widgets/transaction_type_icon.dart';
+
+import '../../integration_test/support/stores.dart';
+
+// Shared with integration_test/, which a web build can't import from test/.
+export '../../integration_test/support/stores.dart';
 
 /// Seam 1: the HTTP boundary. Each test scripts the responses it needs and
 /// can inspect every request the app sent.
@@ -111,32 +117,8 @@ class _Reply {
   final bool offline;
 }
 
-/// Seam 2: token storage, in memory.
-class InMemoryTokenStore implements TokenStore {
-  InMemoryTokenStore([this.tokens]);
-  TokenPair? tokens;
-
-  @override
-  Future<TokenPair?> read() async => tokens;
-
-  @override
-  Future<void> write(TokenPair pair) async => tokens = pair;
-
-  @override
-  Future<void> clear() async => tokens = null;
-}
-
-/// Also seam 2: the language choice, kept on the phone beside the tokens.
-class InMemoryLanguageStore implements LanguageStore {
-  InMemoryLanguageStore([this.language]);
-  AppLanguage? language;
-
-  @override
-  Future<AppLanguage?> read() async => language;
-
-  @override
-  Future<void> write(AppLanguage language) async => this.language = language;
-}
+/// Seam 2 (token and language storage, in memory) is InMemoryTokenStore and
+/// InMemoryLanguageStore, exported above.
 
 /// Seam 3: a fixed "now" (10:00 Yangon time, 22 Nov 2026).
 final fixedNow = DateTime.utc(2026, 11, 22, 3, 30);
@@ -152,6 +134,7 @@ Future<void> pumpApp(
   InMemoryTokenStore? tokens,
   InMemoryLanguageStore? language,
   DateTime? now,
+  RunningOn runningOn = RunningOn.phone,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -163,6 +146,7 @@ Future<void> pumpApp(
           language ?? InMemoryLanguageStore(AppLanguage.en),
         ),
         clockProvider.overrideWithValue(() => now ?? fixedNow),
+        runningOnProvider.overrideWithValue(runningOn),
       ],
       child: const TtFuelApp(),
     ),
@@ -257,9 +241,6 @@ Map<String, Object?> meJson({
   'companyId': 7,
   'company': {'id': 7, 'name': 'TT Fuel Co'},
 });
-
-Finder fieldLabelled(String label) =>
-    find.ancestor(of: find.text(label), matching: find.byType(TextField));
 
 /// Opens [location] as a link from outside the app would, past the screens
 /// that lead to it.

@@ -1266,6 +1266,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Ask for a new link'**
   String get askForNewLink;
+
+  /// The Web App opened in a browser on an Android phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the TT Fuel Android app'**
+  String get useAndroidAppTitle;
+
+  /// No description provided for @useAndroidAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:'**
+  String get useAndroidAppBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

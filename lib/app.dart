@@ -5,6 +5,7 @@ import 'features/home/home_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'language.dart';
 import 'router.dart';
+import 'running_on.dart';
 import 'session/session.dart';
 import 'theme.dart';
 
@@ -58,6 +59,38 @@ class _TtFuelAppState extends ConsumerState<TtFuelApp> {
       darkTheme: appTheme(Brightness.dark),
       themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
+      builder: ref.watch(runningOnProvider) == RunningOn.browser
+          ? (context, child) => PhoneWidth(child: child!)
+          : null,
+    );
+  }
+}
+
+/// The Web App on a screen wider than a phone: the phone layout in a centered
+/// column, on the brand blue.
+class PhoneWidth extends StatelessWidget {
+  const PhoneWidth({super.key, required this.child});
+
+  /// The widest the app is laid out, in logical pixels.
+  static const maxWidth = 480.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    if (media.size.width <= maxWidth) return child;
+    return ColoredBox(
+      color: brandBlue,
+      child: Center(
+        child: SizedBox(
+          width: maxWidth,
+          child: MediaQuery(
+            data: media.copyWith(size: Size(maxWidth, media.size.height)),
+            child: ClipRect(child: child),
+          ),
+        ),
+      ),
     );
   }
 }

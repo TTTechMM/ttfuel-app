@@ -229,5 +229,8 @@
   "saveNewPassword": "Save new password",
   "passwordResetDone": "Password reset. Sign in with your new password.",
   "resetLinkInvalid": "This link has expired or was already used. Ask for a new one.",
-  "askForNewLink": "Ask for a new link"
+  "askForNewLink": "Ask for a new link",
+  "useAndroidAppTitle": "Use the TT Fuel Android app",
+  "@useAndroidAppTitle": {"description": "The Web App opened in a browser on an Android phone."},
+  "useAndroidAppBody": "On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:"
 }

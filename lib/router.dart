@@ -24,6 +24,8 @@ import 'features/stations/station_routes.dart';
 import 'features/users/user_detail_screen.dart';
 import 'features/users/user_form_screen.dart';
 import 'features/users/users_screen.dart';
+import 'features/web/use_android_app_screen.dart';
+import 'running_on.dart';
 import 'session/role_rules.dart';
 import 'session/session.dart';
 import 'transaction_type.dart';
@@ -38,8 +40,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final session = ref.read(sessionProvider);
       final location = state.matchedLocation;
+      // Android users get the Android app; in their browser the Web App
+      // shows nothing else.
+      if (ref.read(runningOnProvider) == RunningOn.androidBrowser) {
+        return location == UseAndroidAppScreen.location
+            ? null
+            : UseAndroidAppScreen.location;
+      }
+      if (location == UseAndroidAppScreen.location) return '/';
+      final session = ref.read(sessionProvider);
       // Open to anyone, signed in or not, even while the session loads: a
       // Password Reset Link can start the app.
       if (_publicLocations.contains(location)) return null;
@@ -69,6 +79,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: UseAndroidAppScreen.location,
+        builder: (_, _) => const UseAndroidAppScreen(),
+      ),
       GoRoute(
         path: ForgotPasswordScreen.location,
         builder: (_, _) => const ForgotPasswordScreen(),

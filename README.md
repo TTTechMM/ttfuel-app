@@ -1,6 +1,6 @@
 # TT Fuel
 
-The Android phone app owners and managers use to run their fuel company's stations, backed by [`ttfuel-api`](../ttfuel-api). Burmese-first, online-only (see `../docs/adr/ttfuel_app/`).
+The app owners and managers use to run their fuel company's stations, backed by [`ttfuel-api`](../ttfuel-api): an Android app, and the same code in a browser as the **Web App** (for iPhones and computers). Burmese-first, online-only (see `../docs/adr/ttfuel_app/`).
 
 ## Flavors
 
@@ -79,6 +79,32 @@ flutter install --flavor prod --release                      # install that APK 
 
 A prod release build needs the release key (see below): without `android/key.properties` it fails with an error saying so. Dev release builds and debug builds don't need it; they are signed with the debug key.
 
+## The Web App
+
+The same app built for the browser (`web/`). Android browsers get a screen pointing to the Android app instead (`lib/running_on.dart`); every other browser gets the app, laid out phone-width in a centered column on wide screens. The sign-in is kept in browser storage (`../docs/adr/0001-web-app-token-in-browser-storage.md`), so **the Web App loads no third-party scripts**: build with `--no-web-resources-cdn`, and `web/vercel.json` sets a Content-Security-Policy that enforces it.
+
+Web builds have no flavors: pass `--dart-define=FLAVOR=prod` for prod. Without it the build is dev, and talks to `http://localhost:3000/api/v1`, or `API_BASE_URL` if given.
+
+The API only accepts browser calls from the origins in its `CORS_ORIGINS` (`../ttfuel-api/.env`), so serve the dev Web App on a fixed port that is listed there, such as `http://localhost:8080`.
+
+```bash
+flutter run -d web-server --web-port 8080                   # dev, open http://localhost:8080 in Safari
+flutter build web --release --no-web-resources-cdn --dart-define=FLAVOR=prod   # build/web
+```
+
+Browser storage needs a secure context (HTTPS, or `localhost`). An iPhone opening the dev Web App at the Mac's LAN address over plain HTTP can't sign in; test on an iPhone through HTTPS.
+
+### Deploying to Vercel
+
+The Web App is its own Vercel project, separate from `tttech-website`, on the free Hobby plan for testing and the pilot only (Hobby forbids commercial use): move it to Alibaba Cloud before the first paying company. Vercel has no Flutter, so build here and deploy the output; `web/vercel.json` is copied into it and sends every app path to `index.html`.
+
+```bash
+flutter build web --release --no-web-resources-cdn --dart-define=FLAVOR=prod
+cd build/web && vercel deploy --prod                        # first time: links or creates the project
+```
+
+When the Web App's address changes, update it in three places: `CORS_ORIGINS` in the API's environment, and the two links on `tttech-website` (the TT Fuel page and the reset-password page).
+
 ## Releasing
 
 A prod APK to share internally is signed with the release key. The key and its passwords never go in the repo: `android/key.properties`, `*.jks` and `*.keystore` are git-ignored.
@@ -143,6 +169,17 @@ It is run by hand, never in CI, and **it changes dev data**: the deleted transac
    ```
 
    Add `--plain-name owner` or `--plain-name manager` to run one role only. Without the file, the test stops at once and names the missing keys.
+
+To run it as the Web App in desktop Safari instead (no Xcode needed): turn on Safari's Develop → Allow Remote Automation and run `safaridriver --enable` once, start `safaridriver -p 4444`, make sure the API's `CORS_ORIGINS` includes `http://localhost:8080`, then:
+
+```sh
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/dev_api_test.dart \
+  -d web-server --web-port=8080 --browser-name=safari --driver-port=4444 \
+  --dart-define-from-file=integration_test/dev_accounts.json
+```
+
+One test also checks that the owner stays signed in when the app starts again, using the device's real storage (browser storage in Safari).
 
 ## Branding
 

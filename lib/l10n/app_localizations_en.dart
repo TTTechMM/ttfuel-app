@@ -646,4 +646,11 @@ class L10nEn extends L10n {
 
   @override
   String get askForNewLink => 'Ask for a new link';
+
+  @override
+  String get useAndroidAppTitle => 'Use the TT Fuel Android app';
+
+  @override
+  String get useAndroidAppBody =>
+      'On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:';
 }
