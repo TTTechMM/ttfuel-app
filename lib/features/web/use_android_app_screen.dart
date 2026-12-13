@@ -5,7 +5,7 @@ import '../../l10n/l10n.dart';
 /// Where the Android app is downloaded: the TT Fuel page on TT Tech's site.
 /// Moves with the site's address.
 const androidAppDownloadUrl =
-    'https://tttech-website-yvzi.vercel.app/ttfuel/#download';
+    'https://tttech-myanmar.com/ttfuel/#download';
 
 /// All the Web App shows in a browser on an Android phone: Android users get
 /// the Android app instead.

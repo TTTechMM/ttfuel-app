@@ -12,7 +12,7 @@ const devWebApiBaseUrl = 'http://localhost:3000/api/v1';
 /// real HTTPS URL once it is supplied; prod takes its URL from here only.
 /// While the word PLACEHOLDER stays in this file, prod release builds print
 /// a warning (android/app/build.gradle.kts).
-const prodApiBaseUrl = 'https://api.ttfuel.example/api/v1';
+const prodApiBaseUrl = 'https://ttfuel-api.tttech-myanmar.com/api/v1';
 
 /// The API base URL for a build [flavor] (`dev` or `prod`; `null` when built
 /// without one, which counts as dev). In dev an [override] from

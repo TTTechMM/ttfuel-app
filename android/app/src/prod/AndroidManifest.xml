@@ -13,7 +13,7 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="https"
-                    android:host="tttech-website-yvzi.vercel.app"
+                    android:host="tttech-myanmar.com"
                     android:pathPrefix="/ttfuel/reset-password"/>
             </intent-filter>
         </activity>
