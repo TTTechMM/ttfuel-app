@@ -156,10 +156,10 @@ class L10nMy extends L10n {
       'စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်ပြီး ဖြစ်ပါသည်။';
 
   @override
-  String get transactionTypeBuy => 'ဝယ်';
+  String get transactionTypeBuy => 'ဆီဝယ်';
 
   @override
-  String get transactionTypeSell => 'ရောင်း';
+  String get transactionTypeSell => 'ဆီရောင်း';
 
   @override
   String get transactionTypeExpense => 'အသုံးစရိတ်';
