@@ -223,6 +223,41 @@ void main() {
       expect(fieldLabelled('New password'), findsNothing);
     });
 
+    for (final (name, link) in [
+      ('the form', _resetLink),
+      ('a link without a token', '/ttfuel/reset-password'),
+    ]) {
+      testWidgets('cancel on $name goes to sign-in', (tester) async {
+        final api = FakeApi();
+        await pumpApp(tester, api: api);
+        await openLink(tester, link);
+
+        await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+        await tester.pumpAndSettle();
+
+        expect(fieldLabelled('Email or phone'), findsOneWidget);
+        expect(api.sent('POST', '/auth/password-reset/confirm'), isEmpty);
+      });
+    }
+
+    testWidgets('cancel keeps someone signed in, and goes home', (
+      tester,
+    ) async {
+      final api = FakeApi()
+        ..on('POST', '/auth/refresh', 200, renewedTokenJson)
+        ..on('GET', '/auth/me', 200, meJson());
+      final tokens = InMemoryTokenStore(signedInTokens);
+      await pumpApp(tester, api: api, tokens: tokens);
+      await openLink(tester, _resetLink);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Create new password'), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(tokens.tokens, isNotNull);
+    });
+
     testWidgets('shows the API password error under the field', (tester) async {
       final api = FakeApi()
         ..on('POST', '/auth/password-reset/confirm', 400, {

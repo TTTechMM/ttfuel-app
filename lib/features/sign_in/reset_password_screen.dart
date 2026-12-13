@@ -97,6 +97,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Leaves the password as it was. The router sends someone signed in on
+    // to home instead.
+    final cancel = TextButton(
+      onPressed: _saving ? null : () => context.go('/sign-in'),
+      child: Text(l10n.cancel),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.createNewPassword)),
       body: ListView(
@@ -109,6 +115,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   onPressed: () => context.go(ForgotPasswordScreen.location),
                   child: Text(l10n.askForNewLink),
                 ),
+                const SizedBox(height: 8),
+                cancel,
               ]
             : [
                 TextField(
@@ -134,6 +142,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   onPressed: _saving ? null : _submit,
                   child: Text(l10n.saveNewPassword),
                 ),
+                const SizedBox(height: 8),
+                cancel,
               ],
       ),
     );
