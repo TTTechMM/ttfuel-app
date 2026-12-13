@@ -11,13 +11,11 @@ There are two build flavors. They install side by side and can't be confused.
 | Application ID | `com.tttech.ttfuel.dev` | `com.tttech.ttfuel` |
 | Name on the phone | TT Fuel Dev | TT Fuel |
 | Launcher icon | logo with a red DEV banner | logo |
-| API base URL | `http://10.0.2.2:3000/api/v1` (the Mac, as the emulator sees it) | `https://api.ttfuel.example/api/v1`, a **placeholder** |
+| API base URL | `http://10.0.2.2:3000/api/v1` (the Mac, as the emulator sees it) | `https://ttfuel-api.tttech-myanmar.com/api/v1` |
 | Plain HTTP | allowed | not allowed (HTTPS only) |
 | Firebase | none | `android/app/src/prod/google-services.json` |
 
 Every `flutter run` and `flutter build` needs `--flavor dev` or `--flavor prod`. A dev build can point at another API with `--dart-define=API_BASE_URL=…`; prod ignores it and always uses `prodApiBaseUrl` in `lib/flavor.dart`.
-
-The prod URL is a placeholder until the real API is hosted. Replace `prodApiBaseUrl` in `lib/flavor.dart` when it is.
 
 ### Dev and prod at a glance
 
@@ -26,7 +24,7 @@ Files to change:
 | For | File | What |
 |---|---|---|
 | Dev against the local API | nothing | the default `http://10.0.2.2:3000/api/v1` is the Mac's `localhost:3000` as the emulator sees it |
-| Prod against your server | `lib/flavor.dart` | set `prodApiBaseUrl` to the server's HTTPS URL ending in `/api/v1`, and drop the `PLACEHOLDER` comment |
+| Prod against the live API | nothing | `prodApiBaseUrl` in `lib/flavor.dart` is the live API's HTTPS URL, ending in `/api/v1`. If the API moves, change it there and build the app again |
 | Signing the prod APK | `android/key.properties` (git-ignored) | copy `android/key.properties.example` and fill it in (see "Releasing") |
 
 Run and build:
@@ -125,17 +123,13 @@ Do this once, on the machine that builds releases. Keep the keystore and its pas
 
 2. Copy `android/key.properties.example` to `android/key.properties` and fill it in. `storeFile` is an absolute path, or relative to `android/app`.
 
-### Before a real release: the API URL
-
-The prod API URL in `lib/flavor.dart` is still a **placeholder**. A prod release built with it can't reach a real server. Replace `prodApiBaseUrl` (and drop its `PLACEHOLDER` comment) once the API is hosted; prod takes its URL from there only. Until then the build prints a warning.
-
 ### Build the signed prod APK
 
 ```sh
 flutter build apk --flavor prod --release
 ```
 
-The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails if `android/key.properties` is missing, and prints a `WARNING:` while it still uses the placeholder URL. To check which key signed it:
+The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails if `android/key.properties` is missing. To check which key signed it:
 
 ```sh
 "$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-prod-release.apk
