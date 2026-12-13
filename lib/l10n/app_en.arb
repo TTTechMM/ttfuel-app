@@ -226,6 +226,7 @@
   "@resetLinkSent": {"placeholders": {"minutes": {"type": "int"}}},
   "backToSignIn": "Back to sign in",
   "createNewPassword": "Create new password",
+  "createOwnPasswordExplained": "You signed in with a temporary password. Create your own to start using TT Fuel.",
   "saveNewPassword": "Save new password",
   "passwordResetDone": "Password reset. Sign in with your new password.",
   "resetLinkInvalid": "This link has expired or was already used. Ask for a new one.",

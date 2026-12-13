@@ -230,6 +230,7 @@ Map<String, Object?> tokenPairJson({
 Map<String, Object?> meJson({
   String role = 'owner',
   String name = 'Aung Aung',
+  bool hasTemporaryPassword = false,
 }) => envelope({
   'id': 1,
   'name': name,
@@ -239,6 +240,7 @@ Map<String, Object?> meJson({
   'status': 'active',
   'address': null,
   'companyId': 7,
+  'hasTemporaryPassword': hasTemporaryPassword,
   'company': {'id': 7, 'name': 'TT Fuel Co'},
 });
 

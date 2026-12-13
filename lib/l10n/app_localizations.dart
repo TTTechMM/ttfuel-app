@@ -1243,6 +1243,12 @@ abstract class L10n {
   /// **'Create new password'**
   String get createNewPassword;
 
+  /// No description provided for @createOwnPasswordExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in with a temporary password. Create your own to start using TT Fuel.'**
+  String get createOwnPasswordExplained;
+
   /// No description provided for @saveNewPassword.
   ///
   /// In en, this message translates to:

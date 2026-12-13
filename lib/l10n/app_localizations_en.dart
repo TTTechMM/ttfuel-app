@@ -634,6 +634,10 @@ class L10nEn extends L10n {
   String get createNewPassword => 'Create new password';
 
   @override
+  String get createOwnPasswordExplained =>
+      'You signed in with a temporary password. Create your own to start using TT Fuel.';
+
+  @override
   String get saveNewPassword => 'Save new password';
 
   @override

@@ -42,7 +42,8 @@ IDS="$(cd "$PANEL_DIR" && php artisan tinker --execute='
 use App\Models\{Company,User,Station,FuelTank,FuelPump};
 use App\Enums\{UserRole,UserStatus};
 $c = Company::firstOrCreate(["name" => "App Integration Test Co"]);
-User::updateOrCreate(["phone" => "09400000101"], ["name" => "App Test Owner", "email" => "app-test-owner@example.com", "role" => UserRole::Owner, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("OWNER_PW")]);
+$o = User::updateOrCreate(["phone" => "09400000101"], ["name" => "App Test Owner", "email" => "app-test-owner@example.com", "role" => UserRole::Owner, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("OWNER_PW")]);
+$o->forceFill(["password_is_temporary" => false])->save(); // The panel makes it a Temporary Password, which the API would refuse.
 $m = User::updateOrCreate(["phone" => "09400000102"], ["name" => "App Test Manager", "email" => "app-test-manager@example.com", "role" => UserRole::Manager, "status" => UserStatus::Active, "company_id" => $c->id, "password" => getenv("MANAGER_PW")]);
 $s = Station::firstOrCreate(["company_id" => $c->id, "name" => "App Test Station"], ["phone" => "09400000103", "address" => "Yangon"]);
 $m->stations()->syncWithoutDetaching([$s->id]); // Station Access, so the manager sees the station.

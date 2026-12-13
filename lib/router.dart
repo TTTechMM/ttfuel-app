@@ -11,6 +11,7 @@ import 'features/language/language_screen.dart';
 import 'features/more/more_screen.dart';
 import 'features/profit/profit_screen.dart';
 import 'features/shell/shell_screen.dart';
+import 'features/sign_in/create_own_password_screen.dart';
 import 'features/sign_in/forgot_password_screen.dart';
 import 'features/sign_in/reset_password_screen.dart';
 import 'features/sign_in/sign_in_screen.dart';
@@ -57,7 +58,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (session.hasError && !session.hasValue) return '/unavailable';
       final signedIn = session.value != null;
       if (!signedIn) return location == '/sign-in' ? null : '/sign-in';
-      const entryPoints = {'/', '/sign-in', '/unavailable'};
+      // Nothing else opens until the owner replaces a Temporary Password.
+      const createOwnPassword = CreateOwnPasswordScreen.location;
+      if (session.requireValue!.hasTemporaryPassword) {
+        return location == createOwnPassword ? null : createOwnPassword;
+      }
+      const entryPoints = {'/', '/sign-in', '/unavailable', createOwnPassword};
       if (entryPoints.contains(location)) return '/home';
       return _awayFromOwnerOnly(session.requireValue!.role, state);
     },
@@ -91,6 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: resetPasswordLocation,
         builder: (_, state) =>
             ResetPasswordScreen(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: CreateOwnPasswordScreen.location,
+        builder: (_, _) => const CreateOwnPasswordScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => ShellScreen(shell: shell, tabs: _tabs),

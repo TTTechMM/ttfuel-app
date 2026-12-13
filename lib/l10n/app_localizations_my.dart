@@ -624,6 +624,10 @@ class L10nMy extends L10n {
   String get createNewPassword => 'စကားဝှက် အသစ် ဖန်တီးရန်';
 
   @override
+  String get createOwnPasswordExplained =>
+      'ယာယီ စကားဝှက်ဖြင့် အကောင့်ဝင်ထားပါသည်။ TT Fuel ကို စတင်အသုံးပြုရန် ကိုယ်ပိုင် စကားဝှက် ဖန်တီးပါ။';
+
+  @override
   String get saveNewPassword => 'စကားဝှက် အသစ် သိမ်းရန်';
 
   @override

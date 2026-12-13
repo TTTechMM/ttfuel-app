@@ -11,19 +11,28 @@ enum Role { owner, manager }
 
 /// The signed-in owner or manager.
 class CurrentUser {
-  const CurrentUser({required this.name, required this.role});
+  const CurrentUser({
+    required this.name,
+    required this.role,
+    required this.hasTemporaryPassword,
+  });
 
   factory CurrentUser.fromJson(Object? json) {
     final map = json as Map<String, Object?>;
     return CurrentUser(
       name: map['name'] as String,
       role: Role.values.fromApi(map['role']),
+      hasTemporaryPassword: map['hasTemporaryPassword'] as bool,
     );
   }
 
   final String name;
 
   final Role role;
+
+  /// Whether an admin set this owner's password, so they must create their
+  /// own before anything else. Never true for a manager.
+  final bool hasTemporaryPassword;
 }
 
 /// The session: `null` when signed out.
@@ -83,6 +92,26 @@ class SessionController extends AsyncNotifier<CurrentUser?> {
       'newPassword': next,
     }, decode: TokenPair.fromJson);
     await _tokens.write(pair);
+  }
+
+  /// Replaces the owner's Temporary Password with their own. Like
+  /// [changePassword], but signing in already proved the temporary one.
+  Future<void> createOwnPassword(String password) async {
+    final pair = await _api.post('/auth/me/own-password', {
+      'newPassword': password,
+    }, decode: TokenPair.fromJson);
+    await _tokens.write(pair);
+    // Known without asking the API, so losing the connection now can't leave
+    // the owner on a screen that would refuse them.
+    if (state.value case final user?) {
+      state = AsyncData(
+        CurrentUser(
+          name: user.name,
+          role: user.role,
+          hasTemporaryPassword: false,
+        ),
+      );
+    }
   }
 
   /// Renews a signed-in session, as on each return to the app. A refusal
