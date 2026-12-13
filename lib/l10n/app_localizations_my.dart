@@ -411,7 +411,7 @@ class L10nMy extends L10n {
   }
 
   @override
-  String get users => 'အသုံးပြုသူများ';
+  String get users => 'ဝန်ထမ်းများ';
 
   @override
   String get roleEmployee => 'ဝန်ထမ်း';
@@ -432,16 +432,16 @@ class L10nMy extends L10n {
   String get searchUsers => 'အမည်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် ရှာရန်';
 
   @override
-  String get noUsers => 'အသုံးပြုသူ မရှိပါ';
+  String get noUsers => 'ဝန်ထမ်း မရှိပါ';
 
   @override
-  String get addUser => 'အသုံးပြုသူ ထည့်ရန်';
+  String get addUser => 'ဝန်ထမ်း ထည့်ရန်';
 
   @override
-  String get userAdded => 'အသုံးပြုသူ ထည့်ပြီးပါပြီ။';
+  String get userAdded => 'ဝန်ထမ်း ထည့်ပြီးပါပြီ။';
 
   @override
-  String get editUser => 'အသုံးပြုသူ ပြင်ရန်';
+  String get editUser => 'ဝန်ထမ်း ပြင်ရန်';
 
   @override
   String get edit => 'ပြင်ရန်';
@@ -451,7 +451,7 @@ class L10nMy extends L10n {
 
   @override
   String get userNotFound =>
-      'ဤအသုံးပြုသူ မရှိတော့ပါ သို့မဟုတ် သင် စီမံခွင့် မရှိပါ။';
+      'ဤဝန်ထမ်း မရှိတော့ပါ သို့မဟုတ် သင် စီမံခွင့် မရှိပါ။';
 
   @override
   String get passwordKeepHint => 'လက်ရှိ စကားဝှက်ကို ဆက်ထားရန် ကွက်လပ်ထားပါ';
@@ -487,7 +487,7 @@ class L10nMy extends L10n {
   }
 
   @override
-  String get deleteUser => 'အသုံးပြုသူ ဖျက်ရန်';
+  String get deleteUser => 'ဝန်ထမ်း ဖျက်ရန်';
 
   @override
   String deleteUserConfirm(String name) {
@@ -501,7 +501,7 @@ class L10nMy extends L10n {
   String get delete => 'ဖျက်ရန်';
 
   @override
-  String get userDeleted => 'အသုံးပြုသူ ဖျက်ပြီးပါပြီ။';
+  String get userDeleted => 'ဝန်ထမ်း ဖျက်ပြီးပါပြီ။';
 
   @override
   String get profitAndLoss => 'အရှုံးအမြတ်';
