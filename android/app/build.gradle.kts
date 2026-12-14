@@ -90,6 +90,18 @@ android {
     }
 }
 
+// People download the prod APK over mobile data, so keep it small: leave out
+// x86_64, which only emulators on Intel computers need, and compress the native
+// libraries (Android unpacks them when it installs the app).
+androidComponents {
+    onVariants(
+        selector().withFlavor("environment" to "prod").withBuildType("release")
+    ) { variant ->
+        variant.packaging.jniLibs.excludes.add("lib/x86_64/**")
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
