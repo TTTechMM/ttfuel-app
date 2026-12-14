@@ -657,4 +657,19 @@ class L10nEn extends L10n {
   @override
   String get useAndroidAppBody =>
       'On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:';
+
+  @override
+  String appVersion(String version, int build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get newVersionAvailable => 'A new version is available.';
+
+  @override
+  String get updateApp => 'Update';
+
+  @override
+  String get updateLosesUnsaved =>
+      'Update now? What you\'ve entered but not saved will be lost.';
 }

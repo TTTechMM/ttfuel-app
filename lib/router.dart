@@ -186,6 +186,7 @@ final _tabs = [
     (l) => l.tabMore,
     Icons.menu,
     screen: (_) => const MoreScreen(),
+    offersUpdate: true,
     routes: [
       GoRoute(
         path: UsersScreen.path,

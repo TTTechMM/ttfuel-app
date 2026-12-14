@@ -233,5 +233,10 @@
   "askForNewLink": "Ask for a new link",
   "useAndroidAppTitle": "Use the TT Fuel Android app",
   "@useAndroidAppTitle": {"description": "The Web App opened in a browser on an Android phone."},
-  "useAndroidAppBody": "On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:"
+  "useAndroidAppBody": "On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:",
+  "appVersion": "Version {version} ({build})",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}, "build": {"type": "int"}}},
+  "newVersionAvailable": "A new version is available.",
+  "updateApp": "Update",
+  "updateLosesUnsaved": "Update now? What you've entered but not saved will be lost."
 }

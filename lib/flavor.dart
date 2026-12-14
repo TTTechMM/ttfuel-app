@@ -28,12 +28,15 @@ String apiBaseUrlFor(String? flavor, {String override = '', bool web = false}) {
 String? flavorOf({String? platformFlavor, String define = ''}) =>
     platformFlavor ?? (define.isEmpty ? null : define);
 
+/// The flavor this build was made with.
+final String? buildFlavor = flavorOf(
+  platformFlavor: appFlavor,
+  define: const String.fromEnvironment('FLAVOR'),
+);
+
 /// The base URL this build talks to.
 final String apiBaseUrl = apiBaseUrlFor(
-  flavorOf(
-    platformFlavor: appFlavor,
-    define: const String.fromEnvironment('FLAVOR'),
-  ),
+  buildFlavor,
   override: const String.fromEnvironment('API_BASE_URL'),
   web: kIsWeb,
 );

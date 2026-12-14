@@ -1284,6 +1284,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'On an Android phone, TT Fuel runs as an app, not in the browser. Download it from this address:'**
   String get useAndroidAppBody;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String appVersion(String version, int build);
+
+  /// No description provided for @newVersionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available.'**
+  String get newVersionAvailable;
+
+  /// No description provided for @updateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateApp;
+
+  /// No description provided for @updateLosesUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now? What you\'ve entered but not saved will be lost.'**
+  String get updateLosesUnsaved;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

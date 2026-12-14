@@ -14,6 +14,7 @@ import '../../transaction_type.dart';
 import '../../widgets/failure_view.dart';
 import '../../widgets/transaction_type_avatar.dart';
 import '../options/options_data.dart';
+import 'open_transaction_forms.dart';
 import 'transaction.dart';
 import 'transaction_changes.dart';
 import 'transaction_form.dart';
@@ -70,6 +71,7 @@ class _RecordTransactionScreenState
     companyLevelAllowed: (ref.read(sessionProvider).value?.role ?? Role.manager)
         .canRecordCompanyLevelExpenses,
   );
+  late final OpenTransactionForms _openForms;
   final _literPrice = TextEditingController();
   final _totalLiter = TextEditingController();
   final _totalAmount = TextEditingController();
@@ -85,6 +87,7 @@ class _RecordTransactionScreenState
   @override
   void initState() {
     super.initState();
+    _openForms = ref.read(openTransactionFormsProvider)..opened();
     // Home keeps the station list loaded; a station added since then (in the
     // admin panel, say) must still be offered here.
     ref.invalidate(stationOptionsProvider);
@@ -92,6 +95,7 @@ class _RecordTransactionScreenState
 
   @override
   void dispose() {
+    _openForms.closed();
     for (final c in [_literPrice, _totalLiter, _totalAmount, _note]) {
       c.dispose();
     }

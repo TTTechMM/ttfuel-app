@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../account/change_password_screen.dart';
 import '../account/company_screen.dart';
 import '../account/profile_screen.dart';
+import '../app_version/version_footer.dart';
 import '../language/language_screen.dart';
 import '../users/users_screen.dart';
 import '../../language.dart';
@@ -63,6 +64,7 @@ class MoreScreen extends ConsumerWidget {
             title: Text(l10n.signOut),
             onTap: () => ref.read(sessionProvider.notifier).signOut(),
           ),
+          const VersionFooter(),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import '../../api/api_failure.dart';
 import '../../l10n/l10n.dart';
 import '../../session/session.dart';
 import '../../widgets/failure_view.dart';
+import '../app_version/version_footer.dart';
 import 'forgot_password_screen.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -93,6 +94,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          const SizedBox(height: 16),
+          const VersionFooter(),
         ],
       ),
     );

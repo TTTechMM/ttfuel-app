@@ -97,11 +97,25 @@ Browser storage needs a secure context (HTTPS, or `localhost`). An iPhone openin
 The Web App is its own Vercel project, separate from `tttech-website`, on the free Hobby plan for testing and the pilot only (Hobby forbids commercial use): move it to Alibaba Cloud before the first paying company. Vercel has no Flutter, so build here and deploy the output; `web/vercel.json` is copied into it and sends every app path to `index.html`.
 
 ```bash
+tool/bump_version.sh                                        # or open Web Apps won't offer the update
 flutter build web --release --no-web-resources-cdn --dart-define=FLAVOR=prod
 cd build/web && vercel deploy --prod                        # first time: links or creates the project
 ```
 
+`version.json` and `index.html` must never be served from a cache without checking (`web/vercel.json` sees to it): the first is how an open Web App learns it is outdated, the second is what its Update button reloads.
+
 When the Web App's address changes, update it in three places: `CORS_ORIGINS` in the API's environment, and the two links on `tttech-website` (the TT Fuel page and the reset-password page).
+
+## Versions and updates
+
+Sign-in and More show the version, such as `Version 1.0.0 (2)`: `version: 1.0.0+2` in `pubspec.yaml`, compiled into the build. A prod app compares its build number, the part after `+`, with the published one at launch and on return to the app, at most once an hour. When the published one is higher, it offers an update. It never blocks, and a failed check shows nothing. Dev builds never check.
+
+| | Published build number | Update button |
+|---|---|---|
+| Android app | `https://tttech-myanmar.com/ttfuel/version.json` (`../tttech-website/ttfuel/version.json`, by hand) | opens the TT Fuel download page |
+| Web App | `/version.json` at its own address (written by `flutter build web`) | reloads the page |
+
+**Run `tool/bump_version.sh` before every release build** (`tool/bump_version.sh 1.1.0` to change the version too) and commit it. Without it nobody is told about the update.
 
 ## Releasing
 
@@ -126,6 +140,7 @@ Do this once, on the machine that builds releases. Keep the keystore and its pas
 ### Build the signed prod APK
 
 ```sh
+tool/bump_version.sh
 flutter build apk --flavor prod --release
 ```
 
@@ -134,6 +149,10 @@ The APK is `build/app/outputs/flutter-apk/app-prod-release.apk`. The build fails
 ```sh
 "$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-prod-release.apk
 ```
+
+### Publish it
+
+Follow "New APK version" in `../tttech-website/README.md`. Its `ttfuel/version.json` goes live in the same commit as the APK, so phones are never told about an update they can't download yet.
 
 ## Tests
 

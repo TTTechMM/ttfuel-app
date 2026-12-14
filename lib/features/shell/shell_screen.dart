@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/l10n.dart';
+import '../app_version/outdated.dart';
 
 /// One bottom tab: where it lives, how it's labelled, and what it shows.
 class ShellTab {
@@ -11,6 +13,7 @@ class ShellTab {
     this.icon, {
     this.screen,
     this.routes = const [],
+    this.offersUpdate = false,
   });
 
   final String path;
@@ -25,19 +28,24 @@ class ShellTab {
   /// Screens pushed on top of this tab, kept inside it.
   final List<RouteBase> routes;
 
+  /// Whether the update is offered on this tab, so its icon wears a dot while
+  /// the app is Outdated.
+  final bool offersUpdate;
+
   Widget build(BuildContext context) =>
       screen?.call(context) ?? PlaceholderTab(title: label(context.l10n));
 }
 
 /// The bottom tab bar around the four main areas.
-class ShellScreen extends StatelessWidget {
+class ShellScreen extends ConsumerWidget {
   const ShellScreen({super.key, required this.shell, required this.tabs});
 
   final StatefulNavigationShell shell;
   final List<ShellTab> tabs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final outdated = ref.watch(outdatedProvider);
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -46,7 +54,14 @@ class ShellScreen extends StatelessWidget {
         destinations: [
           for (final tab in tabs)
             NavigationDestination(
-              icon: Icon(tab.icon),
+              icon: tab.offersUpdate && outdated
+                  ? Badge(
+                      child: Icon(
+                        tab.icon,
+                        semanticLabel: context.l10n.newVersionAvailable,
+                      ),
+                    )
+                  : Icon(tab.icon),
               label: tab.label(context.l10n),
             ),
         ],

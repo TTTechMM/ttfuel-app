@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/app_version/outdated.dart';
 import 'features/home/home_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'language.dart';
@@ -28,12 +31,17 @@ class _TtFuelAppState extends ConsumerState<TtFuelApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _resumed);
+    _checkVersion();
   }
 
-  /// Renews the session, then reloads Home, which may be stale after time
+  void _checkVersion() =>
+      unawaited(ref.read(outdatedProvider.notifier).check());
+
+  /// Looks for a newer version, renews the session, then reloads Home, which may be stale after time
   /// away: stations, tanks or transactions may have been added elsewhere.
   /// Renewing first keeps the reloads from racing it with an expired token.
   Future<void> _resumed() async {
+    _checkVersion();
     await ref.read(sessionProvider.notifier).renew();
     if (!mounted) return;
     for (final provider in homeProviders) {

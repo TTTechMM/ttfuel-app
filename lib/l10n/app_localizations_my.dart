@@ -647,4 +647,19 @@ class L10nMy extends L10n {
   @override
   String get useAndroidAppBody =>
       'Android ဖုန်းတွင် TT Fuel ကို ဘရောက်ဇာထဲတွင် မဟုတ်ဘဲ အက်ပ်အဖြစ် သုံးရပါသည်။ ဤလိပ်စာမှ ဒေါင်းလုဒ်လုပ်ပါ -';
+
+  @override
+  String appVersion(String version, int build) {
+    return 'ဗားရှင်း $version ($build)';
+  }
+
+  @override
+  String get newVersionAvailable => 'ဗားရှင်းအသစ် ရနိုင်ပါပြီ။';
+
+  @override
+  String get updateApp => 'အပ်ဒိတ်လုပ်ရန်';
+
+  @override
+  String get updateLosesUnsaved =>
+      'ယခု အပ်ဒိတ်လုပ်မလား။ မသိမ်းရသေးသော အချက်အလက်များ ပျောက်သွားပါမည်။';
 }
