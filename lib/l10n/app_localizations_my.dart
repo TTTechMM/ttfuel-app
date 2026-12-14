@@ -83,10 +83,10 @@ class L10nMy extends L10n {
   String get allStations => 'ဆီဆိုင်အားလုံး';
 
   @override
-  String get buyAmount => 'ဝယ်ယူငွေ';
+  String get buyAmount => 'ဆီဝယ်ယူငွေ';
 
   @override
-  String get sellAmount => 'ရောင်းရငွေ';
+  String get sellAmount => 'ဆီရောင်းရငွေ';
 
   @override
   String get expenseAmount => 'အသုံးစရိတ်';
@@ -407,7 +407,7 @@ class L10nMy extends L10n {
 
   @override
   String currentCostOf(String amount) {
-    return 'လက်ရှိကုန်ကျစရိတ်: $amount';
+    return 'လက်ကျန်ဆီကုန်ကျစရိတ်: $amount';
   }
 
   @override
