@@ -24,14 +24,15 @@ Map<String, Object?> tankJson(
   String name,
   String fuelType,
   String currentAmount,
-  String capacity,
-) => {
+  String capacity, {
+  String currentCost = '0.00',
+}) => {
   'id': id,
   'name': name,
   'fuelType': fuelType,
   'capacity': capacity,
   'currentAmount': currentAmount,
-  'currentCost': '0.00',
+  'currentCost': currentCost,
   'fuelPumps': <Object?>[],
 };
 
@@ -41,7 +42,14 @@ final hlaingStock = {
   'fuelTanksCount': 2,
   'fuelPumpsCount': 0,
   'fuelTanks': [
-    tankJson(11, 'Tank A', 'octane92', '1250.50', '5000.00'),
+    tankJson(
+      11,
+      'Tank A',
+      'octane92',
+      '1250.50',
+      '5000.00',
+      currentCost: '4376750.00',
+    ),
     tankJson(12, 'Tank B', 'diesel', '0.00', '8000.00'),
   ],
 };

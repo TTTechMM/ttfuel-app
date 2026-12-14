@@ -131,7 +131,7 @@ class _Detail extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             l10n.currentCostOf(
-                              formatOptionalMoney(tank.currentCost),
+                              formatOptionalMoney(tank.stock.currentCost),
                             ),
                             textAlign: TextAlign.end,
                           ),

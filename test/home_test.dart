@@ -110,6 +110,23 @@ void main() {
     expect(find.text('5 Oct 2026 – 20 Oct 2026'), findsOneWidget);
   });
 
+  testWidgets('an owner sees each fuel tank\'s Current Cost', (tester) async {
+    await pumpHome(tester, homeApi());
+
+    expect(find.text('Current Cost: 4,376,750 Ks'), findsOneWidget);
+    expect(find.text('Current Cost: 0 Ks'), findsNWidgets(2));
+  });
+
+  testWidgets('a manager sees no Current Cost even when the API sends it', (
+    tester,
+  ) async {
+    final api = homeApi()..on('GET', '/auth/me', 200, meJson(role: 'manager'));
+    await pumpHome(tester, api);
+
+    expect(find.text('1,250.5 L / 5,000 L'), findsOneWidget);
+    expect(find.textContaining('Current Cost'), findsNothing);
+  });
+
   testWidgets('each fuel tank shows its stock against capacity by station', (
     tester,
   ) async {

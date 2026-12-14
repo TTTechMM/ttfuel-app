@@ -1,9 +1,7 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
 import '../../api/paged_list.dart';
-import '../../formatting.dart';
 import '../home/home_data.dart';
 import '../options/options_data.dart';
 
@@ -47,13 +45,12 @@ class StationDetail {
   final List<PickerOption> managers;
 }
 
-/// A fuel tank on station detail: its stock, its Current Cost, and the fuel
-/// pumps that draw from it.
+/// A fuel tank on station detail: its stock, and the fuel pumps that draw
+/// from it.
 class StationTank {
   const StationTank({
     required this.id,
     required this.stock,
-    this.currentCost,
     required this.pumps,
   });
 
@@ -62,7 +59,6 @@ class StationTank {
     return StationTank(
       id: map['id'] as int,
       stock: TankStock.fromJson(map),
-      currentCost: parseOptionalDecimal(map['currentCost']),
       pumps: [
         for (final pump in map['fuelPumps'] as List) StationPump.fromJson(pump),
       ],
@@ -71,9 +67,6 @@ class StationTank {
 
   final int id;
   final TankStock stock;
-
-  /// Left out of a manager's response: Current Cost is the owner's alone.
-  final Decimal? currentCost;
 
   /// The fuel pumps that draw from this tank.
   final List<StationPump> pumps;

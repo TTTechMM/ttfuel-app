@@ -65,13 +65,15 @@ class StationStock {
   final List<TankStock> tanks;
 }
 
-/// A fuel tank's Current Amount against its capacity, in liters.
+/// A fuel tank's Current Amount against its capacity, in liters, and its
+/// Current Cost.
 class TankStock {
   const TankStock({
     required this.name,
     required this.fuelType,
     required this.currentAmount,
     required this.capacity,
+    this.currentCost,
   });
 
   factory TankStock.fromJson(Object? json) {
@@ -81,6 +83,7 @@ class TankStock {
       fuelType: FuelType.values.fromApi(map['fuelType']),
       currentAmount: parseDecimal(map['currentAmount'] as String),
       capacity: parseDecimal(map['capacity'] as String),
+      currentCost: parseOptionalDecimal(map['currentCost']),
     );
   }
 
@@ -88,6 +91,9 @@ class TankStock {
   final FuelType fuelType;
   final Decimal currentAmount;
   final Decimal capacity;
+
+  /// Left out of a manager's response: Current Cost is the owner's alone.
+  final Decimal? currentCost;
 
   /// How full the tank is, from 0 to 1, for drawing its bar only.
   double get fill {

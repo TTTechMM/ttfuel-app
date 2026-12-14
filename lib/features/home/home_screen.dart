@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../clock.dart';
 import '../../formatting.dart';
 import '../../l10n/l10n.dart';
+import '../../session/role_rules.dart';
 import '../../transaction_type.dart';
 import '../../widgets/async_section.dart';
 import '../../widgets/tank_bar.dart';
@@ -24,7 +25,7 @@ final homeProviders = <FutureProvider<Object?>>[
 ];
 
 /// Home: transaction totals for a period and station, then every fuel
-/// tank's stock.
+/// tank's stock and, for an owner, its Current Cost.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -191,13 +192,14 @@ class _Figure extends StatelessWidget {
   }
 }
 
-class _Stock extends StatelessWidget {
+class _Stock extends ConsumerWidget {
   const _Stock(this.stations);
 
   final List<StationStock> stations;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canSeeProfit = signedInRole(ref).canSeeProfit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -217,7 +219,16 @@ class _Stock extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(context.l10n.noFuelTanks),
                     ),
-                  for (final tank in station.tanks) TankBar(tank),
+                  for (final tank in station.tanks) ...[
+                    TankBar(tank),
+                    if (canSeeProfit)
+                      Text(
+                        context.l10n.currentCostOf(
+                          formatOptionalMoney(tank.currentCost),
+                        ),
+                        textAlign: TextAlign.end,
+                      ),
+                  ],
                 ],
               ),
             ),
