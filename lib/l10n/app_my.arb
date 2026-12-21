@@ -75,6 +75,7 @@
   "startedAt": "စတင်ချိန်",
   "endedAt": "ပြီးဆုံးချိန်",
   "literPrice": "တစ်လီတာဈေး",
+  "transportChargePerLiter": "တစ်လီတာ သယ်ယူစရိတ်",
   "liters": "လီတာ",
   "amount": "ငွေပမာဏ",
   "note": "မှတ်ချက်",

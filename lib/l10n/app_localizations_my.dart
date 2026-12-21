@@ -241,6 +241,9 @@ class L10nMy extends L10n {
   String get literPrice => 'တစ်လီတာဈေး';
 
   @override
+  String get transportChargePerLiter => 'တစ်လီတာ သယ်ယူစရိတ်';
+
+  @override
   String get liters => 'လီတာ';
 
   @override

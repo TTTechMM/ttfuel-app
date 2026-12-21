@@ -82,6 +82,7 @@
   "startedAt": "Started",
   "endedAt": "Ended",
   "literPrice": "Liter price",
+  "transportChargePerLiter": "Transport charge per liter",
   "liters": "Liters",
   "amount": "Amount",
   "note": "Note",

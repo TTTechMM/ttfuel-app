@@ -16,6 +16,7 @@ Map<String, Object?> buyJson(int id) => {
   'startedAt': null,
   'endedAt': null,
   'literPrice': '3500.00',
+  'transportCharge': '0.00',
   'totalLiter': '120.50',
   'totalAmount': '421750.00',
   'note': null,
@@ -186,6 +187,25 @@ void main() {
     await save(tester);
     expect(api.sent('POST', '/transactions'), isEmpty);
     expect(find.text("Can't be in the future"), findsOneWidget);
+  });
+
+  testWidgets('a transport charge is added to each liter and sent', (
+    tester,
+  ) async {
+    final api = recordApi();
+    await openBuyForm(tester, api);
+    await fillBuy(tester);
+    await tester.enterText(fieldLabelled('Transport charge per liter'), '50');
+    await tester.pump();
+
+    expect(
+      tester.widget<TextField>(fieldLabelled('Total amount')).controller!.text,
+      '427775',
+    );
+    await save(tester);
+    final body = api.sent('POST', '/transactions').single.data as Map;
+    expect(body['transportCharge'], '50');
+    expect(body['totalAmount'], '427775');
   });
 
   testWidgets('an edited total amount is sent as typed', (tester) async {

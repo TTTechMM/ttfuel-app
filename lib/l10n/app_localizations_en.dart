@@ -239,6 +239,9 @@ class L10nEn extends L10n {
   String get literPrice => 'Liter price';
 
   @override
+  String get transportChargePerLiter => 'Transport charge per liter';
+
+  @override
   String get liters => 'Liters';
 
   @override

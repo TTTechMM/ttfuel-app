@@ -21,6 +21,7 @@ Map<String, Object?> sellJson(
   'startedAt': '2026-11-20T08:00:00+06:30',
   'endedAt': '2026-11-20T15:00:00+06:30',
   'literPrice': '3500.00',
+  'transportCharge': null,
   'totalLiter': '120.50',
   'totalAmount': '421750.00',
   'note': 'Morning shift',

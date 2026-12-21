@@ -81,6 +81,8 @@ class _Details extends StatelessWidget {
           _Row(l10n.date, when(t.transactedAt)),
         if (t.literPrice case final price?)
           _Row(l10n.literPrice, formatMoney(price)),
+        if (t.transportCharge case final charge?)
+          _Row(l10n.transportChargePerLiter, formatMoney(charge)),
         if (t.totalLiter case final liters?)
           _Row(l10n.liters, formatLiters(liters)),
         _Row(l10n.amount, formatMoney(t.totalAmount)),

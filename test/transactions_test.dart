@@ -216,6 +216,35 @@ void main() {
     expect(find.text('Employee'), findsNothing);
   });
 
+  testWidgets("a buy shows its transport charge per liter", (tester) async {
+    final buy = {
+      ...sellJson(1),
+      'transactionType': 'buy',
+      'fuelPumpId': null,
+      'fuelPump': null,
+      'userId': null,
+      'employee': null,
+      'startedAt': null,
+      'endedAt': null,
+      'transportCharge': '50.00',
+    };
+    final api = transactionsApi()
+      ..on('GET', '/transactions', 200, pageJson([buy]))
+      ..on('GET', '/transactions/1', 200, envelope(buy));
+    await openTransactions(tester, api);
+    await tester.tap(find.text('Buy · Hlaing Station'));
+    await tester.pumpAndSettle();
+
+    final row = find.ancestor(
+      of: find.text('Transport charge per liter'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('50 Ks')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('an expense leaves out what it has no part in', (tester) async {
     final api = transactionsApi()
       ..on('GET', '/transactions/2', 200, envelope(expenseJson(2)));
@@ -232,6 +261,7 @@ void main() {
       'Employee',
       'Started',
       'Liter price',
+      'Transport charge per liter',
       'Liters',
       'Note',
     ]) {

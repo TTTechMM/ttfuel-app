@@ -547,6 +547,12 @@ abstract class L10n {
   /// **'Liter price'**
   String get literPrice;
 
+  /// No description provided for @transportChargePerLiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport charge per liter'**
+  String get transportChargePerLiter;
+
   /// No description provided for @liters.
   ///
   /// In en, this message translates to:

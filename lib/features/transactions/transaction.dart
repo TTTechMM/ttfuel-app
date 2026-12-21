@@ -21,6 +21,7 @@ class Transaction {
     required this.startedAt,
     required this.endedAt,
     required this.literPrice,
+    required this.transportCharge,
     required this.totalLiter,
     required this.totalAmount,
     required this.note,
@@ -54,6 +55,7 @@ class Transaction {
       startedAt: instant('startedAt'),
       endedAt: instant('endedAt'),
       literPrice: decimal('literPrice'),
+      transportCharge: decimal('transportCharge'),
       totalLiter: decimal('totalLiter'),
       totalAmount: decimal('totalAmount')!,
       note: map['note'] as String?,
@@ -78,6 +80,9 @@ class Transaction {
   final DateTime? startedAt;
   final DateTime? endedAt;
   final Decimal? literPrice;
+
+  /// A buy's Transport Charge per liter; `null` for a sell or an expense.
+  final Decimal? transportCharge;
   final Decimal? totalLiter;
   final Decimal totalAmount;
   final String? note;

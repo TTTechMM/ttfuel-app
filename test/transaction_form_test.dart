@@ -30,6 +30,17 @@ void main() {
       expect(form.totalAmount, '349000');
     });
 
+    test("adds a buy's transport charge to each liter", () {
+      final form = BuyForm(now: now)
+        ..literPrice = '3000'
+        ..transportCharge = '50'
+        ..totalLiter = '1000';
+      expect(form.totalAmount, '3050000');
+
+      form.transportCharge = '';
+      expect(form.totalAmount, '3000000');
+    });
+
     test('stays empty until both factors are numbers', () {
       final form = BuyForm(now: now)..literPrice = '3500';
       expect(form.totalAmount, '');
@@ -99,6 +110,14 @@ void main() {
         'note': 'Delivery',
       });
       expect(complete().toApi()['note'], isNull);
+    });
+
+    test('sends a transport charge only when one is entered', () {
+      expect(complete().toApi().containsKey('transportCharge'), isFalse);
+      expect(
+        (complete()..transportCharge = '45.5').toApi()['transportCharge'],
+        '45.5',
+      );
     });
   });
 

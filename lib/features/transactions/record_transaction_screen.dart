@@ -73,6 +73,7 @@ class _RecordTransactionScreenState
   );
   late final OpenTransactionForms _openForms;
   final _literPrice = TextEditingController();
+  final _transportCharge = TextEditingController();
   final _totalLiter = TextEditingController();
   final _totalAmount = TextEditingController();
   final _note = TextEditingController();
@@ -96,7 +97,13 @@ class _RecordTransactionScreenState
   @override
   void dispose() {
     _openForms.closed();
-    for (final c in [_literPrice, _totalLiter, _totalAmount, _note]) {
+    for (final c in [
+      _literPrice,
+      _transportCharge,
+      _totalLiter,
+      _totalAmount,
+      _note,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -201,6 +208,7 @@ class _RecordTransactionScreenState
     'startedAt',
     'endedAt',
     'literPrice',
+    'transportCharge',
     'totalLiter',
     'totalAmount',
     'note',
@@ -511,7 +519,8 @@ class _RecordTransactionScreenState
     ),
   );
 
-  /// Liter price, total liters and the total amount they fill in.
+  /// Liter price, a buy's transport charge, total liters and the total
+  /// amount they fill in.
   List<Widget> _fuelAmountFields(FuelForm form) {
     final l10n = context.l10n;
     return [
@@ -522,6 +531,15 @@ class _RecordTransactionScreenState
         (v) => _amountChanged(() => form.literPrice = v),
       ),
       _gap,
+      if (form is BuyForm) ...[
+        _decimalField(
+          _transportCharge,
+          l10n.transportChargePerLiter,
+          'transportCharge',
+          (v) => _amountChanged(() => form.transportCharge = v),
+        ),
+        _gap,
+      ],
       _decimalField(
         _totalLiter,
         l10n.totalLiter,

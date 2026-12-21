@@ -80,7 +80,8 @@ sealed class FuelForm extends TransactionForm {
     _follow();
   }
 
-  /// Filled in as liter price × total liters, rounded to 2 places, until
+  /// Filled in as total liters × what each liter costs ([_perLiter]: the
+  /// liter price, plus a buy's transport charge), rounded to 2 places, until
   /// it is set directly; from then on it keeps what was set.
   @override
   String get totalAmount => _totalAmount;
@@ -90,13 +91,22 @@ sealed class FuelForm extends TransactionForm {
     _amountEdited = true;
   }
 
+  /// What each liter adds to the total amount, beyond its liter price.
+  Decimal get _extraPerLiter => Decimal.zero;
+
+  /// The liter price plus [_extraPerLiter], or null while it isn't a number.
+  Decimal? get _perLiter {
+    final price = Decimal.tryParse(_literPrice);
+    return price == null ? null : price + _extraPerLiter;
+  }
+
   void _follow() {
     if (_amountEdited) return;
-    final price = Decimal.tryParse(_literPrice);
+    final perLiter = _perLiter;
     final liters = Decimal.tryParse(_totalLiter);
-    _totalAmount = price == null || liters == null
+    _totalAmount = perLiter == null || liters == null
         ? ''
-        : (price * liters).round(scale: 2).toString();
+        : (perLiter * liters).round(scale: 2).toString();
   }
 
   Map<String, FieldProblem> get _fuelErrors => {
@@ -126,6 +136,22 @@ class BuyForm extends FuelForm {
 
   int? fuelTankId;
 
+  String _transportCharge = '';
+
+  /// MMK per liter to bring the fuel to the station. Optional: left blank,
+  /// none is sent and the server stores 0. Counted in the total amount it
+  /// fills in.
+  String get transportCharge => _transportCharge;
+  set transportCharge(String value) {
+    _transportCharge = value;
+    _follow();
+  }
+
+  Decimal? get _transportChargeOrNull => Decimal.tryParse(_transportCharge);
+
+  @override
+  Decimal get _extraPerLiter => _transportChargeOrNull ?? Decimal.zero;
+
   /// When the buy happened, as an instant.
   DateTime transactedAt;
 
@@ -142,6 +168,7 @@ class BuyForm extends FuelForm {
   @override
   Map<String, Object?> toApi() => {
     ..._fuelApi,
+    if (_transportChargeOrNull != null) 'transportCharge': _transportCharge,
     'fuelTankId': fuelTankId,
     'transactedAt': apiDateTime(transactedAt),
   };

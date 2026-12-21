@@ -115,6 +115,8 @@ void main() {
     await openSellForm(tester, api);
 
     expect(find.text('New Sell'), findsOneWidget);
+    // Only a buy has a transport charge.
+    expect(find.text('Transport charge per liter'), findsNothing);
     // Started now, ended when it started.
     expect(find.text('22 Nov 2026, 10:00 AM'), findsNWidgets(2));
     expect(find.text('Choose a station first'), findsNWidgets(2));
