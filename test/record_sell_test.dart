@@ -191,17 +191,13 @@ void main() {
     expect(find.text('Transaction recorded.'), findsOneWidget);
   });
 
-  testWidgets('the not-enough-stock error shows under total liters', (
-    tester,
-  ) async {
-    const shortfall =
-        'Total liters cannot exceed the available fuel tank amount of '
-        '25.00 L.';
+  testWidgets('the no-buy-yet error shows under total liters', (tester) async {
+    const noBuy = 'Record a buy into this fuel tank before selling from it.';
     final api = sellApi()
       ..on('POST', '/transactions', 400, {
         'message': 'Validation failed',
         'errors': {
-          'totalLiter': [shortfall],
+          'totalLiter': [noBuy],
         },
       });
     await openSellForm(tester, api);
@@ -214,7 +210,7 @@ void main() {
         matching: find.byType(InputDecorator),
       ),
     );
-    expect(liters.decoration.errorText, shortfall);
+    expect(liters.decoration.errorText, noBuy);
     expect(find.text('New Sell'), findsOneWidget);
     expect(find.text('Pump 1 (Tank A)'), findsOneWidget);
     expect(find.text('Ko Ko'), findsOneWidget);
